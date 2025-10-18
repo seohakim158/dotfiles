@@ -40,6 +40,9 @@ local function updateLabel(workspaceName)
     local item = spaces[spaceName]
     if not item then return end
 
+    -- Only update if visible
+    if not isShowingSpaces then return end
+
     local cmd = 'aerospace list-windows --workspace "' .. workspaceName .. '" --json | jq -r ".[].\\\"app-name\\\""'
     sbar.exec(cmd, function(output)
         local icons_str = ""
@@ -47,23 +50,19 @@ local function updateLabel(workspaceName)
             local icon = settings.icons.apps[appName] or settings.icons.apps["default"]
             icons_str = icons_str .. icon .. " "
         end
-        if icons_str ~= "" or workspaceName == focusedWorkspace then
-            sbar.animate("tanh", 7, function()
-                item:set({ label = { string = icons_str } })
-            end)
-            sbar.animate("tanh", 7, function()
-                item:set({ label = { width = (workspaceName == focusedWorkspace) and 0 or "dynamic" } })
-            end)
-            item:set({
-                drawing = isShowingSpaces,
-            })
-            sbar.set(spaceName .. ".padding", { drawing = isShowingSpaces })
-        else
-            sbar.delay(0.2, function()
+
+        sbar.animate("tanh", 7, function()
+            if icons_str ~= "" or workspaceName == focusedWorkspace then
+                item:set({
+                    label = { string = icons_str, width = (workspaceName == focusedWorkspace) and 0 or "dynamic" },
+                    drawing = isShowingSpaces
+                })
+                sbar.set(spaceName .. ".padding", { drawing = isShowingSpaces })
+            else
                 item:set({ drawing = false })
                 sbar.set(spaceName .. ".padding", { drawing = false })
-            end)
-        end
+            end
+        end)
     end)
 end
 
@@ -178,12 +177,15 @@ end
 currentWorkspaceWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, function(env)
     isShowingSpaces = env.isShowingMenu == "off"
 
-    for spaceName, _ in pairs(spaces) do
-        local workspaceName = spaceName:match("%.([^.]+)$")
-        if workspaceName then
-            updateLabel(workspaceName)
+    -- Batch update labels
+    sbar.delay(0, function()
+        for spaceName, _ in pairs(spaces) do
+            local workspaceName = spaceName:match("%.([^.]+)$")
+            if workspaceName then
+                updateLabel(workspaceName)
+            end
         end
-    end
+    end)
 
     if isShowingSpaces then
         sbar.trigger("aerospace_workspace_change")
@@ -200,7 +202,8 @@ currentWorkspaceWatcher:subscribe("aerospace_workspace_change", function(env)
         selectCurrentWorkspace(focused)
     end
 
-    sbar.delay(0.1, function()
+    -- Batch update labels
+    sbar.delay(0, function()
         for spaceName, _ in pairs(spaces) do
             local wsName = spaceName:match("%.([^.]+)$")
             if wsName then
