@@ -1,7 +1,7 @@
 local constants       = require("constants")
 local settings        = require("config.settings")
 
-local reminder_file   = os.getenv("HOME") .. "/.config/reminders.txt"
+local reminder_file   = os.getenv("HOME") .. "/.dotfiles/.config/reminders.txt"
 
 local todos           = {}
 local dailies         = {}

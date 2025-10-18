@@ -1,7 +1,7 @@
 #!/bin/bash
 
-STATE_FILE="$HOME/.config/aerospace_sticky_toggle.txt"
-FOCUSED_FILE="$HOME/.config/aerospace_focused_window"
+STATE_FILE="$HOME/.dotfiles/.config/aerospace_sticky_toggle.txt"
+FOCUSED_FILE="$HOME/.dotfiles/.config/aerospace_focused_window.txt"
 
 # Exit if sticky mode is disabled
 if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE")" = "0" ]; then

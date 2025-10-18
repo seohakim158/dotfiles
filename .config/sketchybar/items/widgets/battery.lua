@@ -116,7 +116,7 @@ battery:subscribe({ "routine", "power_source_change", "system_woke" }, function(
                 label = {
                     string = lead .. label,
                     color = color,
-                },
+                }
             })
 
             local hours, minutes = batteryInfo:match("(%d+):(%d+) remaining")

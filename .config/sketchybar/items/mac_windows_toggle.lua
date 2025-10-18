@@ -1,7 +1,7 @@
 local constants = require("constants")
 local settings = require("config.settings")
 
-local state_file = os.getenv("HOME") .. "/.config/startup.txt"
+local state_file = os.getenv("HOME") .. "/.dotfiles/.config/startup.txt"
 
 local function read_state()
     local file = io.open(state_file, "r")
@@ -106,11 +106,11 @@ else
     sbar.exec("sketchybar --bar color=0xff000000")
     sbar.delay(0.1, function()
         sbar.exec(
-            "sketchybar -m --query bar | jq -r '.items[]' | xargs -I{} sketchybar -m --set {} drawing=off && yabai -m config menubar_opacity 1.0")
+            "sketchybar -m --query bar | jq -r '.items[]' | xargs -I{} sketchybar -m --set {} drawing=off updates=false && yabai -m config menubar_opacity 1.0")
     end)
 end
 
--- local state_file_2 = os.getenv("HOME") .. "/.config/mac_fullscreen_state.txt"
+-- local state_file_2 = os.getenv("HOME") .. "/.dotfiles/.config/mac_fullscreen_state.txt"
 
 -- -- Helper: read current state
 -- local function read_state_2()

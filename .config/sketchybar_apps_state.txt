@@ -1,0 +1,2 @@
+1:91121:qutebrowser
+1:92764:iTerm2

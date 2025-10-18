@@ -67,7 +67,7 @@ current_list=$(echo "$windows" | while IFS= read -r line; do
     echo "$ws:$id:$app"
 done | sort)
 
-state_file="$HOME/.config/sketchybar_apps_state.txt"
+state_file="$HOME/.dotfiles/.config/sketchybar_apps_state.txt"
 prev_list=""
 [ -f "$state_file" ] && prev_list=$(cat "$state_file")
 

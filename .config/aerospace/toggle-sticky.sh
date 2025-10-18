@@ -1,7 +1,7 @@
 #!/bin/bash
 
-STATE_FILE="$HOME/.config/aerospace_sticky_toggle.txt"
-FOCUSED_FILE="$HOME/.config/aerospace_focused_window.txt"
+STATE_FILE="$HOME/.dotfiles/.config/aerospace_sticky_toggle.txt"
+FOCUSED_FILE="$HOME/.dotfiles/.config/aerospace_focused_window.txt"
 
 # Get currently focused window ID
 focused_window=$(aerospace list-windows --focused | awk -F '|' '{print $1}' | xargs)

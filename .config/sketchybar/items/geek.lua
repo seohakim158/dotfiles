@@ -57,7 +57,7 @@ local function enter_zen_mode()
         sketchybar -m --query bar | jq -r '.items[]' | while read item; do
             case "]] .. keep_args .. [[" in
                 *"$item"*) continue ;;
-                *) sketchybar -m --set "$item" drawing=off ;;
+                *) sketchybar -m --set "$item" drawing=off updates=false ;;
             esac
         done
     ]])

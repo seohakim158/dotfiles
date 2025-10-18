@@ -1,0 +1,3 @@
+daily:Solve SAT|0
+daily:Reading|0
+daily:Homework|0
