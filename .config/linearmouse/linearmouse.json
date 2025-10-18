@@ -2,23 +2,6 @@
   "$schema" : "https:\/\/schema.linearmouse.app\/0.10.2",
   "schemes" : [
     {
-      "buttons" : {
-        "mappings" : [
-          {
-            "action" : {
-              "keyPress" : [
-                "control",
-                "m"
-              ]
-            },
-            "button" : 2,
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "shift" : false
-          }
-        ]
-      },
       "if" : {
         "device" : {
           "category" : "trackpad",
@@ -27,15 +10,15 @@
           "vendorID" : "0x0"
         }
       },
+      "pointer" : {
+        "acceleration" : "unset",
+        "disableAcceleration" : false,
+        "redirectsToScroll" : false,
+        "speed" : "unset"
+      },
       "scrolling" : {
         "acceleration" : {
           "vertical" : 7
-        },
-        "distance" : {
-          "vertical" : "auto"
-        },
-        "reverse" : {
-          "vertical" : false
         },
         "speed" : {
           "vertical" : 15
