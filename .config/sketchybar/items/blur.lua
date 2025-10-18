@@ -1,6 +1,6 @@
 local bar_width = 1710
 local fade_height = 38
-local fade_image = os.getenv("HOME") .. "/.config/fade_gradient.png"
+local fade_image = os.getenv("HOME") .. "/.dotfiles/.config/fade_gradient.png"
 
 sbar.add("item", "BAR_FADE", {
     position = "center",
