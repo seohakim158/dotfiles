@@ -15,25 +15,27 @@ Descriptions regarding specific attributes are attached below for:
 
 ## System Info
 
-                        ..'                                   PC: MacBook Air (13-inch, M4, 2025)
-                    ,xNMM.				     │ ├󰍛 CPU: Apple M4 (10) @ 4.46 GHz
-                  .OMMMMo                                    │ ├󰍛 GPU: Apple M4 (10) @ 1.47 GHz [Integrated]
-                  lMM"                                       │ ├󰍛 MEM: 11.66 GiB / 16.00 GiB (73%)
-        .;loddo:.  .olloddol;.                               └ └ DIS: 327.66 GiB / 460.43 GiB (71%) - apfs [Read-only]
+```
+                        ..'                                  PC: MacBook Air (13-inch, M4, 2025)
+                    ,xNMM.				                           │ ├ CPU: Apple M4 (10) @ 4.46 GHz
+                  .OMMMMo                                    │ ├ GPU: Apple M4 (10) @ 1.47 GHz [Integrated]
+                  lMM"                                       │ ├ MEM: 11.66 GiB / 16.00 GiB (73%)
+        .;loddo:.  .olloddol;.                               └ └ DIS: 327.66 GiB / 460.43 GiB (71%) - apfs [Read-only]
       cKMMMMMMMMMMNWMMMMMMMMMM0:                             
     .KMMMMMMMMMMMMMMMMMMMMMMMWd.                             
-    XMMMMMMMMMMMMMMMMMMMMMMMX.				      OS: macOS Tahoe 26.0.1 arm64
-   ;MMMMMMMMMMMMMMMMMMMMMMMM:                                │ ├ KRN: Darwin 25.0.0
-   :MMMMMMMMMMMMMMMMMMMMMMMM:                                │ ├ BIO: 13822.1.2
-   .MMMMMMMMMMMMMMMMMMMMMMMMX.                               │ ├󰏖 PKG: 295 (brew), 24 (brew-cask)
-    kMMMMMMMMMMMMMMMMMMMMMMMMWd.                             └ └ SHL: zsh 5.9
+    XMMMMMMMMMMMMMMMMMMMMMMMX.				                      OS: macOS Tahoe 26.0.1 arm64
+   ;MMMMMMMMMMMMMMMMMMMMMMMM:                                │ ├ KRN: Darwin 25.0.0
+   :MMMMMMMMMMMMMMMMMMMMMMMM:                                │ ├ BIO: 13822.1.2
+   .MMMMMMMMMMMMMMMMMMMMMMMMX.                               │ ├ PKG: 295 (brew), 24 (brew-cask)
+    kMMMMMMMMMMMMMMMMMMMMMMMMWd.                             └ └ SHL: zsh 5.9
     'XMMMMMMMMMMMMMMMMMMMMMMMMMMk                            
      'XMMMMMMMMMMMMMMMMMMMMMMMMK.
-       kMMMMMMMMMMMMMMMMMMMMMMd                               DE: Liquid Glass
-        ;KMMMMMMMWXXWMMMMMMMk.                               │ ├ DSP: 3420x2224 @ 2x in 14", 60 Hz [Built-in]
-          "cooc*"    "*coo'"                                 │ ├󰉼 WTM: Multicolor (Dark)
-                                                             └ └ TRM: tmux 3.5a
+       kMMMMMMMMMMMMMMMMMMMMMMd                              DE: Liquid Glass
+        ;KMMMMMMMWXXWMMMMMMMk.                               │ ├ DSP: 3420x2224 @ 2x in 14", 60 Hz [Built-in]
+          "cooc*"    "*coo'"                                 │ ├ WTM: Multicolor (Dark)
+                                                             └ └ TRM: tmux 3.5a
 
+```
 
 ## Sketchybar Items & Functions
 ### Inspired by many sketchybar configs
