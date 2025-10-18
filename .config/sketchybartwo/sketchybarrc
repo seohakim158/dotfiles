@@ -1,0 +1,36 @@
+#!/bin/bash
+
+CONFIG_DIR="$HOME/.config/sketchybartwo"
+ITEM_DIR="$CONFIG_DIR/items"
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+STATE_FILE="$HOME/.config/startup.txt"
+STATE=$(cat "$STATE_FILE" 2>/dev/null || echo "0")
+
+if [ "$STATE" -eq 0 ]; then
+    sketchybartwo --bar hidden=on
+else
+    sketchybartwo --bar hidden=off
+fi
+
+sketchybartwo --bar height=36 color=0xff092351 position=bottom topmost=on \
+                                padding_left=10 padding_right=10
+
+sketchybartwo --default icon.font="SF Pro:Regular:12.0" \
+                                icon.font="SF Pro:Regular:11.0" \
+                                label.font="SF Pro:Regular:11.0" \
+                                background.corner_radius=0 \
+                                popup.blur_radius=10 \
+                                popup.background.color=0xcc505050 \
+
+source "$ITEM_DIR/clock.sh"
+source "$ITEM_DIR/battery.sh"
+source "$ITEM_DIR/volume.sh"
+source "$ITEM_DIR/inputsource.sh"
+source "$ITEM_DIR/toggle_windows_and_mac.sh"
+source "$ITEM_DIR/apps.sh"
+source "$ITEM_DIR/windows.sh"
+source "$ITEM_DIR/borders.sh"
+source "$ITEM_DIR/weather.sh"
+
+sketchybartwo --hotload on
+sketchybartwo --update

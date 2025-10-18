@@ -1,0 +1,163 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "builtin",
+        "height": 15,
+        "width": 30,
+        "padding": {
+            "top": 5,
+            "left": 3
+        }
+    },
+    "modules": [
+        // {
+        //     "type": "title"
+        // },
+        "break",
+        // {
+        //     "type": "custom",
+        //     "format": "\u001b[90m┌────────────────────────────Hardware────────────────────────────┐"
+        // },
+        {
+            "type": "host",
+            "key": " PC",
+            "keyColor": "green"
+        },
+        {
+            "type": "cpu",
+            "key": "│ ├󰍛 CPU",
+            "keyColor": "green"
+        },
+        {
+            "type": "gpu",
+            "key": "│ ├󰍛 GPU",
+            "keyColor": "green"
+        },
+        {
+            "type": "memory",
+            "key": "│ ├󰍛 MEM",
+            "keyColor": "green"
+        },
+        {
+            "type": "disk",
+            "key": "└ └ DIS",
+            "keyColor": "green"
+        },
+        // {
+        //     "type": "custom",
+        //     "format": "\u001b[90m└────────────────────────────────────────────────────────────────┘"
+        // },
+        "break",
+        // {
+        //     "type": "custom",
+        //     "format": "\u001b[90m┌────────────────────────────Software────────────────────────────┐"
+        // },
+        {
+            "type": "os",
+            "key": " OS",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "kernel",
+            "key": "│ ├ KRN",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "bios",
+            "key": "│ ├ BIO",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "packages",
+            "key": "│ ├󰏖 PKG",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "shell",
+            "key": "└ └ SHL",
+            "keyColor": "yellow"
+        },
+        "break",
+        {
+            "type": "de",
+            "key": " DE",
+            "keyColor": "blue"
+        },
+        // {
+        //     "type": "lm",
+        //     "key": "│ ├ LM",
+        //     "keyColor": "blue"
+        // },
+        {
+            "type": "display",
+            "key": "│ ├ DSP",
+            "keyColor": "blue"
+        },
+        {
+            "type": "wm",
+            "key": "│ ├ WM",
+            "keyColor": "blue"
+        },
+        {
+            "type": "wmtheme",
+            "key": "│ ├󰉼 WTM",
+            "keyColor": "blue"
+        },
+        {
+            "type": "terminal",
+            "key": "└ └ TRM",
+            "keyColor": "blue"
+        },
+        // {
+        //     "type": "custom",
+        //     "format": "\u001b[90m└────────────────────────────────────────────────────────────────┘"
+        // },
+        "break",
+        // {
+        //     "type": "custom",
+        //     "format": "\u001b[90m┌─────────────────────────Upt / Age / DT─────────────────────────┐"
+        // },
+        {
+            "type": "custom",
+            "key": " MS",
+            "keyColor": "magenta"
+        },
+        {
+            "type": "command",
+            "key": "│ ├ Host Age ",
+            "keyColor": "magenta",
+            "text": "start=$(date -j -f \"%Y-%m-%d\" \"2025-04-10\" +%s); current=$(date +%s); total_days=$(( (current - start) / 86400 )); years=$(( total_days / 365 )); months=$(( (total_days % 365) / 30 )); days=$(( total_days % 365 % 30 )); echo \"$years yrs $months mns $days dys\""
+        },
+        {
+            "type": "command",
+            "key": "│ ├ OS Age ",
+            "keyColor": "magenta",
+            "text": "birth_install=$(date -j -f \"%Y-%m-%d\" \"2025-09-15\" +%s); current=$(date +%s); total_days=$(( (current - birth_install) / 86400 )); years=$(( total_days / 365 )); months=$(( (total_days % 365) / 30 )); days=$(( total_days % 365 % 30 )); echo \"$years yrs $months mns $days dys\""
+        },
+        {
+            "type": "uptime",
+            "key": "│ ├ Uptime ",
+            "keyColor": "magenta"
+        },
+        {
+            "type": "datetime",
+            "key": "└ └ DateTime ",
+            "keyColor": "magenta"
+        },
+        // {
+        //     "type": "custom",
+        //     "format": "\u001b[90m└────────────────────────────────────────────────────────────────┘"
+        // },
+
+//        {
+//            "type": "colors"
+//        },
+        "break",
+        {
+            "type": "colors",
+            "paddingLeft": 2,
+            "symbol": "circle"
+        }
+ 
+    ]
+}
