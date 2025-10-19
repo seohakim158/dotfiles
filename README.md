@@ -17,13 +17,13 @@ Descriptions regarding specific attributes are attached below for:
 
 ```
                         ..'              PC: MacBook Air (13-inch, M4, 2025)
-                    ,xNMM.				       │ ├ CPU: Apple M4 (10) @ 4.46 GHz
+                    ,xNMM.				 │ ├ CPU: Apple M4 (10) @ 4.46 GHz
                   .OMMMMo                │ ├ GPU: Apple M4 (10) @ 1.47 GHz [Integrated]
                   lMM"                   │ ├ MEM: 11.66 GiB / 16.00 GiB (73%)
         .;loddo:.  .olloddol;.           └ └ DIS: 327.66 GiB / 460.43 GiB (71%) - apfs [Read-only]
       cKMMMMMMMMMMNWMMMMMMMMMM0:
     .KMMMMMMMMMMMMMMMMMMMMMMMWd.
-    XMMMMMMMMMMMMMMMMMMMMMMMX.		       OS: macOS Tahoe 26.0.1 arm64
+    XMMMMMMMMMMMMMMMMMMMMMMMX.		     OS: macOS Tahoe 26.0.1 arm64
    ;MMMMMMMMMMMMMMMMMMMMMMMM:            │ ├ KRN: Darwin 25.0.0
    :MMMMMMMMMMMMMMMMMMMMMMMM:            │ ├ BIO: 13822.1.2
    .MMMMMMMMMMMMMMMMMMMMMMMMX.           │ ├ PKG: 295 (brew), 24 (brew-cask)
@@ -42,7 +42,7 @@ Descriptions regarding specific attributes are attached below for:
 
 Apple, Menu, Menu-switcher (from default)
 
-From below are the items and their functions in the format **Item **(hover, left click, right click)
+From below are the items and their functions in the format **Item** (hover, left click, right click)
 
 **Aerospace** (show label, move to workspace, __)
 
@@ -76,4 +76,4 @@ From below are the items and their functions in the format **Item **(hover, left
 
 **Clock** (show full date, toggle date, toggle seconds)
 
-/* A star indicates an item that will update and expand label on a specific change (volume change, brightness change, etc)
+\* A star indicates an item that will update and expand label on a specific change (volume change, brightness change, etc)
