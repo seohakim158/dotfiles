@@ -19,8 +19,8 @@ Descriptions regarding specific attributes are attached below for:
                         ..'              PC: MacBook Air (13-inch, M4, 2025)
                     ,xNMM.				 │ ├ CPU: Apple M4 (10) @ 4.46 GHz
                   .OMMMMo                │ ├ GPU: Apple M4 (10) @ 1.47 GHz [Integrated]
-                  lMM"                   │ ├ MEM: 11.66 GiB / 16.00 GiB (73%)
-        .;loddo:.  .olloddol;.           └ └ DIS: 327.66 GiB / 460.43 GiB (71%) - apfs [Read-only]
+                  lMM"                   │ ├ MEM: 16.00 GiB
+        .;loddo:.  .olloddol;.           └ └ DIS: 460.43 GiB - apfs [Read-only]
       cKMMMMMMMMMMNWMMMMMMMMMM0:
     .KMMMMMMMMMMMMMMMMMMMMMMMWd.
     XMMMMMMMMMMMMMMMMMMMMMMMX.		     OS: macOS Tahoe 26.0.1 arm64
@@ -54,25 +54,25 @@ From below are the items and their functions in the format **Item** (hover, left
 
 **mem** (show swap used, activity monitor, __)
 
-**net** (show numbers in front -default is graph-, **__, __)**
+**net** (show numbers in front -default is graph-, __, __)
 
 **sto** (show gb used, open disk util, __)
 
-**Bluetooth** (show popup, **__, __)**
+**Bluetooth** (show name of device, show popup, show bluetooth settings)
 
-**Reminder** (show number of incomplete tasks, show tasks, __)
+**Reminder** (show number of incomplete tasks, show tasks, show daily items)
 
-**Calender** (show nubmer of events, show events -up to 7-, __)
+**Calender** (show nubmer of events, show events -up to 7-, open calendar app)
 
-**Input Source*** (show name of input source, change input source, __)
+**Input Source*** (show name of input source, change input source, open input source settings)
 
-**Brightness*** (show brightness, show popup, __)
+**Brightness*** (show brightness, show popup, open brightness settings)
 
-**Volume***(show volume, show popup, __)
+**Volume***(show volume, show popup, open volume settings)
 
-**Wifi*** (show ssid, show popup, __)
+**Wifi*** (show ssid, show popup, open wifi settings)
 
-**Battery** (show time remaining, open battery settings, __)
+**Battery** (show time remaining, show popup, open battery settings)
 
 **Clock** (show full date, toggle date, toggle seconds)
 
