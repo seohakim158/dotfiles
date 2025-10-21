@@ -99,7 +99,7 @@ local function toggleBrightnessPopup(env)
         brightnessBracket:set({ popup = { drawing = true } })
         brightnessSlider:set({ drawing = true })
         sbar.animate("tanh", 15, function()
-            brightnessBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0) } } })
+            brightnessBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } } })
         end)
     else
         sbar.animate("tanh", 15, function()

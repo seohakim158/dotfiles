@@ -25,6 +25,7 @@ local graphics <const> = {
     popup = {
         width = 200,
         large_width = 300,
+        height = 30,
     },
     blur_radius = 12,
 }

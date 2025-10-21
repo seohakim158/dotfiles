@@ -1,2 +1,9 @@
-1:91121:qutebrowser
-1:92957:iTerm2
+1:1951:Zed
+1:2307:Finder
+1:3080:Finder
+1:3465:iTerm2
+1:3511:ChatGPT
+1:3566:Finder
+1:3692:Finder
+1:3848:iTerm2
+1:47:qutebrowser

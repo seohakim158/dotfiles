@@ -74,7 +74,7 @@ local colors <const> = {
         border = 0x00000000,
     },
     popup = {
-        bg = 0xff9798a5,
+        bg = 0xaa9798a5,
         border = 0xff2c2e34,
         text = 0xff000000,
     },

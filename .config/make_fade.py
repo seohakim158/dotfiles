@@ -4,7 +4,7 @@ import os
 width = 1710
 height = 38
 filename = "fade_gradient.png"
-output_dir = os.path.expanduser("~/.config")
+output_dir = os.path.expanduser("~/.dotfiles/.config")
 
 start_alpha = 0
 end_alpha = 255

@@ -1,3 +1,4 @@
-daily:Solve SAT|0
-daily:Reading|0
-daily:Homework|0
+daily:SAT Practice|0
+todo:Math Exam
+todo:KH Exam
+todo:Add zsh to dots

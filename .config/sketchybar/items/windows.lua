@@ -21,7 +21,7 @@ local anchor = sbar.add("item", "WINDOWS_ANCHOR", {
 local windowsBracket = sbar.add("bracket", "WINDOWS_BRACKET", { anchor.name }, {
     popup = {
         align = "left",
-        background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0), border_width = 0 },
+        background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7), border_width = 0 },
         drawing = false,
         horizontal = true,
     },
@@ -114,7 +114,7 @@ local function updateWindows(animate)
                                     padding_right = 0,
                                     position = "popup." .. windowsBracket.name,
                                     align = "center",
-                                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0), height = 36 },
+                                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7), height = 36 },
                                 })
 
                                 item:subscribe("mouse.entered", function()
@@ -128,7 +128,7 @@ local function updateWindows(animate)
                                 item:subscribe("mouse.exited", function()
                                     sbar.animate("tanh", 15, function()
                                         item:set({
-                                            background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0) }
+                                            background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) }
                                         })
                                     end)
                                 end)

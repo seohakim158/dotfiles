@@ -125,7 +125,7 @@ airpodsItem:subscribe("mouse.clicked", function()
         sbar.animate("tanh", 15, function()
             airpodsBracket:set({
                 popup = {
-                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0) },
+                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) },
                 },
             })
         end)

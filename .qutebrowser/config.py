@@ -21,6 +21,9 @@ c.downloads.location.directory = "~/Downloads"
 c.content.javascript.clipboard = "access"
 c.content.register_protocol_handler = True
 c.auto_save.session = True
+c.completion.web_history.max_items = 10000
+c.history_gap_interval = -1
+c.content.fullscreen.window = True
 
 # Search engines
 c.url.searchengines = {
@@ -186,7 +189,7 @@ bilingual("w", "tab-close -f")
 bilingual("e", "tab-next")
 bilingual("r", "reload")
 bilingual("t", "cmd-set-text -s :open -t -r")
-config.bind("y", "yank")
+bilingual("y", "yank")
 bilingual("u", "undo")
 bilingual("i", "hint inputs -f ;; cmd-later 10 mode-enter insert")
 bilingual("o", "cmd-set-text -s :open ")
@@ -214,7 +217,7 @@ config.bind(
 )
 bilingual("d", "tab-move +")
 bilingual("f", "hint all")
-config.bind("g", "tab-give")
+bilingual("g", "tab-give")
 bilingual("h", "scroll left")
 bilingual("j", "scroll down")
 bilingual("k", "scroll up")
@@ -228,7 +231,7 @@ bilingual("c", "cmd-set-text -s :session-load")
 bilingual("v", "cmd-set-text -s :session-save")
 bilingual(
     "b",
-    "config-cycle statusbar.show never always ;; config-cycle tabs.show never multiple",
+    "config-cycle statusbar.show in-mode always ;; config-cycle tabs.show switching multiple",
 )
 bilingual("n", "jump-mark scroll")
 bilingual("m", "tab-mute")
@@ -272,7 +275,9 @@ config.bind("Tb", "cmd-set-text -s :open -b")
 config.bind("Tc", "yank selection ;; cmd-later 1 :open -t -r -- {clipboard}")
 config.bind("Ts", "cmd-set-text -s :tab-select")
 config.bind("Tl", "cmd-set-text -s :open -t")
-config.bind("Y", "open -t -r qute://history")
+config.bind("Yd", "yank domain")
+config.bind("Ys", "yank selection")
+config.bind("Yt", "yank title")
 config.bind("U", "undo -w")
 config.bind("O", "cmd-set-text :open {url:pretty}")
 config.bind("V", "cmd-set-text -s :session-delete")
@@ -283,6 +288,7 @@ config.bind("Dc", "download-clear")
 config.bind("Dr", "download-retry")
 config.bind("F", "hint all -r")
 config.bind("G", "cmd-set-text -s :tab-give")
+config.bind("H", "open -t -r qute://history")
 config.bind("J", "scroll-to-perc")
 config.bind("K", "scroll-to-perc 0")
 config.bind("Z", "back -t")

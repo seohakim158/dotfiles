@@ -29,7 +29,6 @@ local events = sbar.add("item", constants.items.EVENTS, {
             color = settings.colors.black,
             border_color = settings.colors.evt,
         },
-        height = 30,
     },
 })
 
@@ -180,7 +179,7 @@ events:subscribe("mouse.clicked", function()
         events:set({ popup = { drawing = true } })
         sbar.animate("tanh", 15, function()
             events:set({
-                popup = { label = { color = settings.colors.with_alpha(settings.colors.white, 1.0) }, background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0) } },
+                popup = { label = { color = settings.colors.with_alpha(settings.colors.white, 1.0) }, background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } },
             })
         end)
     else

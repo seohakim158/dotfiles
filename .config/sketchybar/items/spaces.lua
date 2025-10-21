@@ -81,7 +81,7 @@ local function addWorkspaceItem(workspaceName)
             color = settings.colors.white,
             font = {
                 style = "Regular",
-                size = 14.0,
+                size = 15.0,
             },
         },
         background = {
@@ -177,18 +177,24 @@ end
 currentWorkspaceWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, function(env)
     isShowingSpaces = env.isShowingMenu == "off"
 
-    -- Batch update labels
-    sbar.delay(0, function()
-        for spaceName, _ in pairs(spaces) do
-            local workspaceName = spaceName:match("%.([^.]+)$")
-            if workspaceName then
-                updateLabel(workspaceName)
-            end
-        end
-    end)
-
     if isShowingSpaces then
+        -- Show all workspaces and update labels
+        sbar.delay(0, function()
+            for spaceName, _ in pairs(spaces) do
+                local workspaceName = spaceName:match("%.([^.]+)$")
+                if workspaceName then
+                    updateLabel(workspaceName)
+                end
+            end
+        end)
+
         sbar.trigger("aerospace_workspace_change")
+    else
+        -- Hide all workspace items and their paddings immediately
+        for spaceName, _ in pairs(spaces) do
+            sbar.set(spaceName, { drawing = false })
+            sbar.set(spaceName .. ".padding", { drawing = false })
+        end
     end
 end)
 

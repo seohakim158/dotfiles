@@ -23,7 +23,7 @@ local wifiBracket = sbar.add("bracket", constants.items.WIFI .. ".bracket", { wi
             drawing = true,
             height = 28,
             border_color = settings.colors.wfi,
-            color = settings.colors.with_alpha(settings.colors.popup.bg, 0),
+            color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0),
         },
     },
 })
@@ -147,12 +147,12 @@ local function toggleDetails()
     if shouldDraw then
         wifiBracket:set({ popup = { drawing = true } })
         sbar.animate("tanh", 15, function()
-            wifiBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1) } } })
+            wifiBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } } })
         end)
         populatePopup()
     else
         sbar.animate("tanh", 15, function()
-            wifiBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0) } } })
+            wifiBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } } })
         end)
         sbar.delay(0.2, function()
             wifiBracket:set({ popup = { drawing = false } })
@@ -173,9 +173,9 @@ wifi:subscribe("popup_escape", function()
         wifi:set({
             icon = { color = currentWifiColor },
             label = { width = 0 },
-            background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0) },
+            background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
         })
-        wifiBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0) } } })
+        wifiBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } } })
     end)
     sbar.delay(0.2, function()
         wifiBracket:set({ popup = { drawing = false } })

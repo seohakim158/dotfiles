@@ -116,7 +116,7 @@ local function toggleVolumeDetails(env)
     if shouldDraw then
         volumeBracket:set({ popup = { drawing = true } })
         sbar.animate("tanh", 15, function()
-            volumeBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 1.0) } } })
+            volumeBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } } })
         end)
 
         sbar.exec("SwitchAudioSource -t output -c", function(result)

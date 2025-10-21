@@ -42,6 +42,7 @@ sbar.default({
             padding_right = settings.dimens.padding.icon,
         },
         blur_radius = settings.dimens.graphics.blur_radius,
+        height = settings.dimens.graphics.popup.height,
     },
     slider = {
         highlight_color = settings.colors.orange,
