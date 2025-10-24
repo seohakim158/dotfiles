@@ -10,7 +10,6 @@ local isShowingMenu    = false
 local frontAppWatcher  = sbar.add("item", { drawing = false, updates = true })
 local swapWatcher      = sbar.add("item", { drawing = false, updates = true })
 
-sbar.add("event", "menu_closed")
 local menuCloseWatcher = sbar.add("item", { drawing = false, updates = true })
 menuCloseWatcher:subscribe("menu_closed", function(env)
     local idx = tonumber(env.INDEX)
@@ -161,7 +160,6 @@ swapWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, function(env)
     updateMenus()
 end)
 
-sbar.add("event", "popup_escape")
 local escapeWatcher = sbar.add("item", { drawing = false, updates = true })
 escapeWatcher:subscribe("popup_escape", function()
     closeAllMenus()

@@ -25,7 +25,7 @@ sbar.default({
     background = {
         height = settings.dimens.graphics.background.height,
         corner_radius = settings.dimens.graphics.background.corner_radius,
-        border_width = 0,
+        border_width = settings.dimens.graphics.background.border_width,
         image = {
             corner_radius = settings.dimens.graphics.background.corner_radius
         }

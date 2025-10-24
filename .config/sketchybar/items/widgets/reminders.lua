@@ -114,8 +114,19 @@ local function update_todo_popup()
     })
     table.insert(popup_items, header)
     for i, item in ipairs(todos) do
-        add_wrapped_item(constants.items.REMINDERS .. ".popup.todo_" .. i, "• " .. item, settings.colors.white, nil,
-            string.format("sketchybar --trigger delete_todo index=%d", i))
+        add_wrapped_item(
+            constants.items.REMINDERS .. ".popup.todo_" .. i,
+            "• " .. item,
+            settings.colors.white,
+            nil,
+            string.format([[
+                if [ "$BUTTON" = "left" ]; then
+                    sketchybar --trigger delete_todo index=%d
+                elif [ "$BUTTON" = "right" ]; then
+                    sketchybar --trigger edit_todo index=%d
+                fi
+            ]], i, i)
+        )
     end
     add_wrapped_item(constants.items.REMINDERS .. ".popup.add", "+ Add...", settings.colors.gray, nil,
         "sketchybar --trigger add_reminder")
@@ -191,10 +202,8 @@ reminders_item:subscribe("mouse.clicked", function(env)
     if env.BUTTON == "left" then toggle_popup("todo") elseif env.BUTTON == "right" then toggle_popup("daily") end
 end)
 
-sbar.add("event", "add_reminder")
 sbar.subscribe(constants.items.REMINDERS, "add_reminder", add_reminder)
 
-sbar.add("event", "add_daily")
 sbar.subscribe(constants.items.REMINDERS, "add_daily", add_daily)
 
 sbar.subscribe(constants.items.REMINDERS, "toggle_daily", function(env)
@@ -207,6 +216,30 @@ sbar.subscribe(constants.items.REMINDERS, "toggle_daily", function(env)
     local done = daily_completed[item]
     sbar.set(row_name,
         { label = { string = (done and "✓ " or "• ") .. item, color = done and settings.colors.gray or settings.colors.white, font = { size = 11, style = done and "italic" or "" } } })
+end)
+
+sbar.subscribe(constants.items.REMINDERS, "edit_todo", function(env)
+    local index = tonumber(env.index)
+    if not index or not todos[index] then return end
+
+    local old = todos[index]
+    local cmd = string.format(
+        [[osascript -e 'display dialog "Edit To-Do:" default answer "%s"' -e 'text returned of result']],
+        old:gsub('"', '\\"')
+    )
+
+    local input = io.popen(cmd):read("*a"):gsub("^%s+", ""):gsub("%s+$", "")
+    if input ~= "" and input ~= old then
+        todos[index] = input
+        save_reminders()         -- persist the change
+        -- rebuild popup after SketchyBar's auto-close; your double-toggle works:
+        toggle_popup("todo")     -- close (if open)
+        sbar.delay(0.2, function()
+            toggle_popup("todo") -- reopen and rebuild the popup
+            -- or, if you prefer not to rely on toggle, explicitly refresh:
+            -- if popup_mode == "todo" then update_todo_popup() end
+        end)
+    end
 end)
 
 sbar.subscribe(constants.items.REMINDERS, "delete_todo", function(env)

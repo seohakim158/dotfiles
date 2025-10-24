@@ -3,7 +3,6 @@ local settings = require("config.settings")
 
 local isCharging = false
 
--- Base items
 local batteryDetail = sbar.add("item", constants.items.BATTERY .. ".detail", {
     position = "right",
     y_offset = -5,
@@ -43,7 +42,7 @@ local battery = sbar.add("item", constants.items.BATTERY, {
     padding_right = -5,
 })
 
-local popupWidth = 250
+local popupWidth = 196
 local batteryBracket = sbar.add("bracket", constants.items.BATTERY .. ".bracket", { battery.name }, {
     popup = {
         align = "center",
@@ -82,33 +81,28 @@ local header       = sbar.add("item", {
     label = { drawing = false },
 })
 
-local currentCap   = makePopupItem("Current Capacity", true)
-
--- Existing rows
-local capacity     = makePopupItem("Max Capacity:", true)
-local designCap    = makePopupItem("Design Capacity:", true)
+local currentCap   = makePopupItem("Current:", true)
+local capacity     = makePopupItem("Max:", true)
+local designCap    = makePopupItem("Design:", true)
 local cycleCount   = makePopupItem("Cycle Count:", true)
 local temp         = makePopupItem("Temperature:", true)
 local health       = makePopupItem("Health:", true)
 local chargerWatts = makePopupItem("Charger Power:", true)
 local manufacturer = makePopupItem("Manufacturer:", true)
 
--- Popup data population
 local function populatePopup()
     sbar.exec("ioreg -r -c AppleSmartBattery", function(output)
-        local rawMax       = output:match('"AppleRawMaxCapacity"%s*=%s*(%d+)')     -- max mAh
-        local rawCurrent   = output:match('"AppleRawCurrentCapacity"%s*=%s*(%d+)') -- current mAh
+        local rawMax       = output:match('"AppleRawMaxCapacity"%s*=%s*(%d+)')
+        local rawCurrent   = output:match('"AppleRawCurrentCapacity"%s*=%s*(%d+)')
         local design       = output:match('"DesignCapacity"%s*=%s*(%d+)')
         local cycles       = output:match('"CycleCount"%s*=%s*(%d+)')
         local tempVal      = output:match('"Temperature"%s*=%s*(%d+)')
         local adapterWatts = output:match('"Watts"=%s*(%d+)')
         local manuf        = output:match('"Manufacturer"="([^"]+)"')
 
-        -- Compute current percentage
         local percent      = (rawCurrent and rawMax) and
             string.format("%.0f%%", (tonumber(rawCurrent) / tonumber(rawMax)) * 100) or "?"
 
-        -- Health percentage
         local healthPct    = (rawMax and design) and string.format("%.1f%%", (tonumber(rawMax) / tonumber(design)) * 100) or
             "Unknown"
         local temperature  = tempVal and string.format("%.1f°C", tonumber(tempVal) / 100) or "Unknown"
@@ -116,8 +110,6 @@ local function populatePopup()
         header:set({ icon = { string = "Remaining: " .. percent } })
 
         currentCap:set({ label = rawCurrent and (rawCurrent .. " mAh") or "Unknown" })
-
-        -- Max capacity row
         capacity:set({ label = rawMax and (rawMax .. " mAh") or "Unknown" })
         designCap:set({ label = design and (design .. " mAh") or "Unknown" })
         cycleCount:set({ label = cycles or "Unknown" })
@@ -128,7 +120,6 @@ local function populatePopup()
     end)
 end
 
--- Animations
 local function hide_detail()
     batteryDetail:set({ label = { width = 0 } })
     battery:set({
@@ -154,10 +145,9 @@ local function show_detail()
     })
 end
 
--- Main battery update
 battery:subscribe({ "routine", "power_source_change", "system_woke" }, function()
     sbar.exec("pmset -g batt", function(batteryInfo)
-        local icon = "!"
+        local icon
         local label = "?"
         local color = settings.colors.bat
 
@@ -219,25 +209,25 @@ battery:subscribe({ "routine", "power_source_change", "system_woke" }, function(
     end)
 end)
 
--- Hover animation
 battery:subscribe("mouse.entered", function()
     sbar.animate("tanh", 15, show_detail)
 end)
 
 battery:subscribe("mouse.exited", function()
-    local popupVisible = batteryBracket:query().popup.drawing == "on"
-    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.popup.bg, 0.3)
-        or settings.colors.with_alpha(settings.colors.popup.bg, 0.0)
-
-    sbar.animate("tanh", 15, function()
-        battery:set({ background = { color = bgColor } })
-        hide_detail()
-    end)
+    sbar.animate("tanh", 15, hide_detail)
 end)
 
 local function togglePopup()
     local popup = batteryBracket:query().popup
     local shouldDraw = popup.drawing == "off"
+
+    local bgColor = shouldDraw
+        and settings.colors.with_alpha(settings.colors.bat, 0.3)
+        or settings.colors.with_alpha(settings.colors.bat, 0.0)
+
+    sbar.animate("tanh", 15, function()
+        battery:set({ background = { color = bgColor } })
+    end)
 
     if shouldDraw then
         batteryBracket:set({ popup = { drawing = true } })

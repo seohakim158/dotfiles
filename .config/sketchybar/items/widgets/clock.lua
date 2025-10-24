@@ -6,7 +6,22 @@ os.execute("pgrep -f 'helpers/event_providers/clock' >/dev/null || ~/.config/ske
 local show_seconds = false
 local show_date = true
 
-local clock_spacer = sbar.add("item", constants.items.CALENDAR .. ".spacer", {
+local clockBorder = sbar.add("item", constants.items.CALENDAR .. ".border", {
+    position = "right",
+    icon = { drawing = false },
+    padding_left = -142,
+    label = {
+        width = 142,
+        color = settings.colors.transparent
+    },
+    background = {
+        drawing = true,
+        height = 28,
+        border_color = settings.colors.clk,
+    },
+})
+
+sbar.add("item", constants.items.CALENDAR .. ".spacer", {
     position = "right",
     width = 10,
     icon = { drawing = false },
@@ -27,32 +42,28 @@ local clock = sbar.add("item", constants.items.CALENDAR, {
         width = 48,
         color = settings.colors.clk,
     },
+    padding_left = 9 + settings.dimens.graphics.background.border_width * 2,
+    padding_right = -1,
     background = { drawing = false },
 })
 
-sbar.add("bracket", { constants.items.CALENDAR, constants.items.CALENDAR .. ".spacer" }, {
-    background = {
-        drawing = true,
-        height = 28,
-        border_color = settings.colors.clk,
-    },
-})
-
-clock:subscribe("mouse.entered", function(env)
+clock:subscribe("mouse.entered", function()
     sbar.animate("tanh", 15, function()
         clock:set({
             icon = { width = 84 },
             label = { width = 70 },
         })
+        clockBorder:set({ padding_left = -164, label = { width = 164 } })
     end)
 end)
 
-clock:subscribe("mouse.exited", function(env)
+clock:subscribe("mouse.exited", function()
     sbar.animate("tanh", 15, function()
         clock:set({
             icon = { width = show_date and 84 or 0 },
             label = { width = show_seconds and 70 or 48 },
         })
+        clockBorder:set({ padding_left = show_seconds and (show_date and -164 or -80) or (show_date and -142 or -58), label = { width = (show_date and 84 or 0) + (show_seconds and 70 or 48) + 10 } })
     end)
 end)
 

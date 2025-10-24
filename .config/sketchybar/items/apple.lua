@@ -52,7 +52,6 @@ apple:subscribe("mouse.exited", function()
     setAppleVisual()
 end)
 
-sbar.add("event", "popup_escape")
 local escapeWatcher = sbar.add("item", { drawing = false, updates = true })
 escapeWatcher:subscribe("popup_escape", function()
     appleOpen = false

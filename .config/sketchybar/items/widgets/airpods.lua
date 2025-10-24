@@ -18,7 +18,6 @@ local airpodsItem = sbar.add("item", constants.items.AIRPODS, {
         width = 0,
     },
     padding_right = settings.dimens.padding.spacing - 9, --HARD CODED
-    -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
     background = {
         drawing = true,
         height = 28,
@@ -80,39 +79,27 @@ airpodsItem:subscribe("volume_change", function()
 end)
 
 airpodsItem:subscribe("mouse.entered", function()
-    -- sbar.animate("tanh", 15, function()
-    --     airpodsItem:set({
-    --         icon = { color = settings.colors.black },
-    --         background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 1.0) },
-    --     })
-    -- end)
-
     sbar.animate("tanh", 15, function()
         airpodsItem:set({ label = { width = "dynamic" } })
     end)
 end)
 
 airpodsItem:subscribe("mouse.exited", function()
-    -- sbar.animate("tanh", 15, function()
-    --     airpodsItem:set({
-    --         icon = { color = settings.colors.arp },
-    --         background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
-    --     })
-    -- end)
-
     sbar.animate("tanh", 15, function()
-        airpodsItem:set({
-            label = { width = 0 },
-            background = {
-                color = popupVisible
-                    and settings.colors.with_alpha(settings.colors.arp, 0.3)
-                    or settings.colors.with_alpha(settings.colors.arp, 0.0)
-            },
-        })
+        airpodsItem:set({ label = { width = 0 } })
     end)
 end)
 
 airpodsItem:subscribe("mouse.clicked", function()
+    -- animate background color on click
+    local bgColor = not popupVisible
+        and settings.colors.with_alpha(settings.colors.arp, 0.3)
+        or settings.colors.with_alpha(settings.colors.arp, 0.0)
+
+    sbar.animate("tanh", 15, function()
+        airpodsItem:set({ background = { color = bgColor } })
+    end)
+
     if not popupVisible then
         popupVisible = true
 

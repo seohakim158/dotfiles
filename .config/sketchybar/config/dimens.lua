@@ -6,8 +6,8 @@ local padding <const> = {
     left = 7,
     right = 7,
     item = 10,
-    popup = 10,
-    spacing = 0,
+    popup = 7,
+    spacing = 7,
 }
 
 local graphics <const> = {
@@ -18,6 +18,7 @@ local graphics <const> = {
     background = {
         height = 24,
         corner_radius = 12,
+        border_width = 0,
     },
     slider = {
         height = 20,

@@ -71,10 +71,6 @@ local tempRow = sbar.add("item", {
     },
 })
 
-local currentTemp = "??"
-local currentIcon = "􀇃"
-local currentCondition = "Unknown"
-
 local function getWeatherIcon(condition)
     local icon = "􀇃"
     local cond = condition:lower()
@@ -131,13 +127,11 @@ local function populatePopup()
             echo "${TEMP}|${COND}"
         done
     ]], function(output)
-        -- Split lines (one per day)
         local lines = {}
         for line in output:gmatch("[^\n]+") do
             table.insert(lines, line:match("^%s*(.-)%s*$"))
         end
 
-        -- Parse temperature and condition for each day
         local temps, icons = {}, {}
         for i = 1, 3 do
             local temp, cond = lines[i]:match("([^|]+)|([^|]+)")
@@ -147,7 +141,6 @@ local function populatePopup()
             table.insert(icons, getWeatherIcon(cond))
         end
 
-        -- Build two-row strings with proper spacing
         local iconString = table.concat(icons, "   ")
         local tempString = table.concat(temps, "°    ") .. "°"
 
@@ -181,19 +174,14 @@ local function updateWeather()
 
         echo "${TEMP}|${ICON}|${COND}"
     ]], function(output)
-        local temp, icon, condition = output:match("([^|]*)|([^|]*)|([^|]*)")
+        local temp, icon = output:match("([^|]*)|([^|]*)")
         temp = temp or "??"
         icon = icon or "􀇃"
-        condition = condition or "Unknown"
 
         icon = icon:match("^%s*(.-)%s*$")
 
-        currentTemp = temp
-        currentCondition = condition
-
         local hour = tonumber(os.date("%H"))
         icon = adjustIconForNighttime(icon, hour)
-        currentIcon = icon
 
         weatherItem:set({
             icon = { string = icon },
@@ -223,14 +211,7 @@ weatherItem:subscribe("mouse.entered", function()
 end)
 
 weatherItem:subscribe("mouse.exited", function()
-    local popupVisible = weatherBracket:query().popup.drawing == "on"
-    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.wtr, 0.3)
-        or settings.colors.with_alpha(settings.colors.wtr, 0.0)
-
-    sbar.animate("tanh", 15, function()
-        weatherItem:set({ background = { color = bgColor } })
-        hide_detail()
-    end)
+    sbar.animate("tanh", 15, hide_detail)
 end)
 
 local function togglePopup()
@@ -267,6 +248,14 @@ weatherItem:subscribe("mouse.clicked", function(env)
     else
         togglePopup()
     end
+
+    local popupVisible = weatherBracket:query().popup.drawing == "on"
+    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.wtr, 0.3)
+        or settings.colors.with_alpha(settings.colors.wtr, 0.0)
+
+    sbar.animate("tanh", 15, function()
+        weatherItem:set({ background = { color = bgColor } })
+    end)
 end)
 
 weatherItem:subscribe("popup_escape", function()

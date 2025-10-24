@@ -132,11 +132,8 @@ wifi:subscribe("mouse.entered", function()
 end)
 
 wifi:subscribe("mouse.exited", function()
-    local popupVisible = wifiBracket:query().popup.drawing == "on"
-    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.wfi, 0.3)
-        or settings.colors.with_alpha(settings.colors.wfi, 0)
     sbar.animate("tanh", 15, function()
-        wifi:set({ background = { color = bgColor }, label = { width = 0 } })
+        wifi:set({ label = { width = 0 } })
     end)
 end)
 
@@ -163,9 +160,19 @@ end
 wifi:subscribe("mouse.clicked", function(env)
     if env.BUTTON == "right" then
         sbar.exec("open 'x-apple.systempreferences:com.apple.Network-Settings.extension'")
-    else
-        toggleDetails()
+        return
     end
+
+    local shouldDraw = wifiBracket:query().popup.drawing == "off"
+    local bgColor = shouldDraw
+        and settings.colors.with_alpha(settings.colors.wfi, 0.3)
+        or settings.colors.with_alpha(settings.colors.wfi, 0.0)
+
+    sbar.animate("tanh", 15, function()
+        wifi:set({ background = { color = bgColor } })
+    end)
+
+    toggleDetails()
 end)
 
 wifi:subscribe("popup_escape", function()

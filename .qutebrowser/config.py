@@ -9,21 +9,33 @@ c.window.hide_decoration = True
 c.content.pdfjs = True
 c.scrolling.smooth = True
 c.tabs.close_mouse_button = "right"
-c.tabs.favicons.show = "pinned"
+c.tabs.favicons.show = "always"
 c.tabs.last_close = "close"
 c.tabs.mousewheel_switching = False
 c.tabs.new_position.unrelated = "last"
 c.url.default_page = "https://www.google.com"
 c.url.start_pages = ["https://www.google.com"]
 c.content.tls.certificate_errors = "load-insecurely"
+c.downloads.position = "bottom"
 c.downloads.location.prompt = False
-c.downloads.location.directory = "~/Downloads"
+c.downloads.location.directory = "/Users/davidseohakim/Downloads"
+c.downloads.remove_finished = -1
 c.content.javascript.clipboard = "access"
 c.content.register_protocol_handler = True
 c.auto_save.session = True
-c.completion.web_history.max_items = 10000
 c.history_gap_interval = -1
 c.content.fullscreen.window = True
+c.editor.command = [
+    "/Applications/iTerm.app/Contents/MacOS/iTerm2",
+    "/opt/homebrew/bin/nvim",
+    "{file}",
+]
+c.content.headers.do_not_track = True
+c.content.headers.accept_language = "en-US,en;q=0.9"
+c.content.headers.referer = "same-domain"
+c.content.headers.user_agent = "Mozilla/5.0 ({os_info}) AppleWebKit/{webkit_version} (KHTML, like Gecko) {upstream_browser_key}/{upstream_browser_version_short} Safari/{webkit_version}"
+c.content.headers.custom = {}
+c.content.canvas_reading = True
 
 # Search engines
 c.url.searchengines = {
@@ -39,14 +51,14 @@ c.completion.show = "always"
 c.completion.height = "10%"
 c.completion.shrink = True
 c.completion.scrollbar.width = 5
-c.completion.open_categories = ["history"]  # Only history
-c.completion.web_history.max_items = 10
+c.completion.open_categories = ["history"]
 
 c.fonts.hints = "10pt monospace"
 c.hints.selectors["all"] = ["*"]
+c.hints.selectors["src"] = ["[src]"]
 
 c.hints.mode = "letter"
-c.hints.chars = "qwertyuiopasdfghjklzxcvbnm"
+c.hints.chars = "qwertasdfgxzcvb"
 
 # ==============================
 # Tab colors
@@ -94,10 +106,6 @@ c.colors.statusbar.url.hover.fg = "#8caaee"
 c.colors.statusbar.url.success.http.fg = "#626880"
 c.colors.statusbar.url.success.https.fg = "#ffffff"
 c.colors.statusbar.url.warn.fg = "#e5c890"
-
-c.downloads.position = "bottom"
-c.downloads.remove_finished = 1000
-c.downloads.location.directory = "/Users/davidseohakim/Downloads"
 
 # Pinned tabs
 c.colors.tabs.pinned.selected.odd.bg = "#333333"
@@ -197,7 +205,7 @@ bilingual("p", "tab-pin")
 bilingual("a", "tab-move -")
 config.bind(
     "ss",
-    "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=50%:50% --force-window=immediate --ontop {hint-url}",
+    "hint src spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=50%:50% --force-window=immediate --ontop {hint-url}",
 )
 config.bind(
     "sq",
@@ -224,7 +232,7 @@ bilingual("k", "scroll up")
 bilingual("l", "scroll right")
 config.bind(";", "cmd-set-text -s :quickmark-load -t")
 config.bind("'", "cmd-repeat-last")
-config.bind('"', "cmd-set-text -s :help")
+config.bind('"', "cmd-set-text -s :help -t")
 bilingual("z", "back -q")
 bilingual("x", "forward -q")
 bilingual("c", "cmd-set-text -s :session-load")
@@ -296,6 +304,7 @@ config.bind("X", "forward -t")
 config.bind("C", "config-cycle -p -u {url} content.cookies.accept never all ;; reload")
 config.bind("N", "set-mark scroll")
 
+config.bind("<Escape>", "mode-leave", mode="command")
 config.bind("<Escape>", "mode-leave", mode="passthrough")
 config.unbind("<Shift-Escape>", mode="passthrough")
 

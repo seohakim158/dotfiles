@@ -18,7 +18,6 @@ local events = sbar.add("item", constants.items.EVENTS, {
         color = settings.colors.evt,
     },
     padding_right = settings.dimens.padding.spacing,
-    -- background = { color = settings.colors.bg1 },
     background = {
         drawing = true,
         height = 28,
@@ -46,7 +45,7 @@ local function get_upcoming_events()
             title = title:match("^%s*(.-)%s*$")
             datetime = datetime:match("^%s*(.-)%s*$")
 
-            local date_part, time_part = "", ""
+            local date_part, time_part
             datetime = datetime:lower()
             time_part = datetime:match("(%d%d:%d%d)")
             local base = datetime:gsub("(%d%d:%d%d)", ""):gsub("%s+", " ")
@@ -88,7 +87,6 @@ local function get_upcoming_events()
 end
 
 local function count_today_events()
-    local today = os.date("%Y-%m-%d")
     local handle = io.popen(
         "icalbuddy -n -nc -npn -b '' -ps '|%|' -po title,datetime -iep title,datetime -tf '%H:%M' -df '%Y-%m-%d' eventsToday")
     if not handle then return 0 end
@@ -151,9 +149,7 @@ events:subscribe("mouse.entered", function()
 
     sbar.animate("tanh", 15, function()
         events:set({
-            -- icon = { color = settings.colors.black },
             label = { width = "dynamic" },
-            -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 1.0) },
         })
     end)
 end)
@@ -164,7 +160,6 @@ events:subscribe("mouse.exited", function()
     local bgAlpha = popup_visible and 0.3 or 0.0
     sbar.animate("tanh", 15, function()
         events:set({
-            -- icon = { color = settings.colors.evt },
             label = { width = 0 },
             background = { color = settings.colors.with_alpha(settings.colors.evt, bgAlpha) },
         })

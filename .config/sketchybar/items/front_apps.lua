@@ -71,8 +71,6 @@ local function selectFocusedWindow(focusedWindowId)
                 sbar.animate("tanh", 15, function()
                     app:set({
                         label = { padding_right = isSelected and 0 or 10, string = app._label_full, width = "dynamic" },
-                        -- icon = { color = hoverColor },
-                        -- background = { color = isSelected and settings.colors.with_alpha(settings.colors.dirty_white, 0.0) or settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
                     })
                 end)
             end)
@@ -85,8 +83,6 @@ local function selectFocusedWindow(focusedWindowId)
             sbar.animate("tanh", 15, function()
                 app:set({
                     label = { padding_right = isSelected and 0 or 10, string = app._label_full, color = color, width = width },
-                    -- icon = { color = color },
-                    -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
                 })
             end)
         end)

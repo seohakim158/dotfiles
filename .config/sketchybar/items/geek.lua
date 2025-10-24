@@ -17,7 +17,6 @@ local geek_items = {
     "ssd.detail",
 }
 
--- Items to keep visible in zen mode
 local zen_keep = { "widgets.clock", "widgets.clock.spacer", "widgets.clock.border", "apple", "geek.toggle" }
 
 local geek_toggle = sbar.add("item", "geek.toggle", {
@@ -69,10 +68,6 @@ local function exit_zen_mode()
     sbar.exec("sketchybar --reload")
 end
 
--- Geek events
-sbar.add("event", "geek_on")
-sbar.add("event", "geek_off")
-
 geek_toggle:subscribe("geek_on", function()
     if not clicked then sbar.delay(0.3, function() show_all() end) end
 end)
@@ -81,7 +76,6 @@ geek_toggle:subscribe("geek_off", function()
     hide_all()
 end)
 
--- Mouse click handler
 geek_toggle:subscribe("mouse.clicked", function(env)
     if env.BUTTON == "right" then
         enter_zen_mode()

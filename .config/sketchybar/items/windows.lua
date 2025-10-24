@@ -88,7 +88,7 @@ local function updateWindows(animate)
 
                             local itemWidth = barWidth / numWindows
 
-                            for i, w in ipairs(windows) do
+                            for _, w in ipairs(windows) do
                                 local itemId = "window_" .. w.id
 
                                 local displayTitle = w.title
@@ -231,6 +231,6 @@ anchor:subscribe({
     "aerospace_workspace_changed",
     "front_app_switched",
     "update_windows",
-}, function(env)
+}, function()
     updateWindows(false)
 end)

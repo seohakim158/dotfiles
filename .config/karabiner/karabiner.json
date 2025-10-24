@@ -5,6 +5,25 @@
             "complex_modifications": {
                 "rules": [
                     {
+                        "manipulators": [
+                            {
+                                "description": "Remap shift backspace to function backspace",
+                                "from": {
+                                    "key_code": "delete_or_backspace",
+                                    "modifiers": { "mandatory": ["shift"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "delete_or_backspace",
+                                        "modifiers": ["fn"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ],
+                        "title": "Confirm Quit Safari Once"
+                    },
+                    {
                         "description": "F1/F2/F10/F11/F12 instant media control via Lunar and osascript",
                         "enabled": false,
                         "manipulators": [
@@ -141,6 +160,34 @@
                                     {
                                         "key_code": "c",
                                         "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^org\\.qutebrowser\\.qutebrowser$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "up_arrow",
+                                    "modifiers": {
+                                        "mandatory": ["command"],
+                                        "optional": ["any"]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "up_arrow",
+                                        "modifiers": ["command"]
+                                    },
+                                    {
+                                        "key_code": "up_arrow",
+                                        "modifiers": ["control"]
                                     }
                                 ],
                                 "type": "basic"
@@ -717,7 +764,7 @@
                                 "from": {
                                     "key_code": "k",
                                     "modifiers": {
-                                        "mandatory": ["command"],
+                                        "mandatory": ["left_command"],
                                         "optional": ["any"]
                                     }
                                 },

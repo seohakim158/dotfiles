@@ -40,7 +40,6 @@ local function updateLabel(workspaceName)
     local item = spaces[spaceName]
     if not item then return end
 
-    -- Only update if visible
     if not isShowingSpaces then return end
 
     local cmd = 'aerospace list-windows --workspace "' .. workspaceName .. '" --json | jq -r ".[].\\\"app-name\\\""'
@@ -178,7 +177,6 @@ currentWorkspaceWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, functio
     isShowingSpaces = env.isShowingMenu == "off"
 
     if isShowingSpaces then
-        -- Show all workspaces and update labels
         sbar.delay(0, function()
             for spaceName, _ in pairs(spaces) do
                 local workspaceName = spaceName:match("%.([^.]+)$")
@@ -190,7 +188,6 @@ currentWorkspaceWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, functio
 
         sbar.trigger("aerospace_workspace_change")
     else
-        -- Hide all workspace items and their paddings immediately
         for spaceName, _ in pairs(spaces) do
             sbar.set(spaceName, { drawing = false })
             sbar.set(spaceName .. ".padding", { drawing = false })
@@ -208,7 +205,6 @@ currentWorkspaceWatcher:subscribe("aerospace_workspace_change", function(env)
         selectCurrentWorkspace(focused)
     end
 
-    -- Batch update labels
     sbar.delay(0, function()
         for spaceName, _ in pairs(spaces) do
             local wsName = spaceName:match("%.([^.]+)$")

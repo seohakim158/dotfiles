@@ -93,7 +93,7 @@ local function updateBrightness()
     )
 end
 
-local function toggleBrightnessPopup(env)
+local function toggleBrightnessPopup()
     local shouldDraw = brightnessBracket:query().popup.drawing == "off"
     if shouldDraw then
         brightnessBracket:set({ popup = { drawing = true } })
@@ -126,7 +126,16 @@ local function changeBrightness(env)
 end
 
 brightnessValue:subscribe("brightness_changed", updateBrightness)
-brightnessValue:subscribe("mouse.clicked", toggleBrightnessPopup)
+brightnessValue:subscribe("mouse.clicked", function(env)
+    toggleBrightnessPopup()
+    local popupVisible = brightnessBracket:query().popup.drawing == "on"
+    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.brg, 0.5)
+        or settings.colors.with_alpha(settings.colors.brg, 0.0)
+
+    sbar.animate("tanh", 15, function()
+        brightnessValue:set({ background = { color = bgColor } })
+    end)
+end)
 brightnessValue:subscribe("mouse.scrolled", changeBrightness)
 brightnessSlider:subscribe("mouse.clicked", function(env)
     local percentage = env.PERCENTAGE
@@ -151,40 +160,22 @@ brightnessValue:subscribe("mouse.entered", function()
 
     sbar.animate("tanh", 15, function()
         brightnessValue:set({
-            -- icon = { color = settings.colors.black },
             label = {
-                -- color = settings.colors.black,
                 width = "dynamic",
             },
-            -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 1.0) }
         })
     end)
 end)
 
 brightnessValue:subscribe("mouse.exited", function()
-    local popup = brightnessBracket:query().popup.drawing == "on"
-
-    local bgColor
-    if popup then
-        bgColor = settings.colors.with_alpha(settings.colors.brg, 0.5)
-    else
-        bgColor = settings.colors.with_alpha(settings.colors.brg, 0)
-    end
-
     sbar.animate("tanh", 15, function()
-        brightnessValue:set({
-            background = { color = bgColor },
-            -- icon = { color = settings.colors.brg },
-            -- label = { color = settings.colors.brg, width = 0 },
-            label = { width = 0 },
-        })
+        brightnessValue:set({ label = { width = 0 } })
     end)
 end)
 
 brightnessValue:subscribe("popup_escape", function()
     sbar.animate("tanh", 15, function()
         brightnessValue:set({
-            -- icon = { color = settings.colors.brg },
             label = { width = 0 },
             background = { color = settings.colors.with_alpha(settings.colors.brg, 0.0) },
         })

@@ -1,8 +1,6 @@
 local constants = require("constants")
 local settings = require("config.settings")
 
-sbar.add("event", constants.events.SWAP_MENU_AND_SPACES)
-
 local function switchToggle(menuToggle)
     local isShowingMenu = menuToggle:query().icon.value == settings.icons.text.switch.on
 
@@ -27,9 +25,6 @@ local function addToggle()
             padding_right = 3,
             string = "Spaces",
         },
-        -- background = {
-        --     color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0),
-        -- },
         padding_left = -12,
         padding_right = -10,
     })
@@ -38,36 +33,25 @@ local function addToggle()
         width = settings.dimens.padding.label
     })
 
-    menuToggle:subscribe("mouse.entered", function(env)
+    menuToggle:subscribe("mouse.entered", function()
         sbar.animate("tanh", 15, function()
             menuToggle:set({
-                -- background = {
-                --     color = { alpha = 1.0 },
-                --     border_color = { alpha = 0.5 },
-                -- },
-                -- icon = { color = settings.colors.black },
                 label = {
-                    -- color = settings.colors.black,
                     width = "dynamic"
                 }
             })
         end)
     end)
 
-    menuToggle:subscribe("mouse.exited", function(env)
+    menuToggle:subscribe("mouse.exited", function()
         sbar.animate("tanh", 15, function()
             menuToggle:set({
-                -- background = {
-                --     color = { alpha = 0.0 },
-                --     border_color = { alpha = 0.0 },
-                -- },
-                -- icon = { color = settings.colors.white },
                 label = { width = 0 }
             })
         end)
     end)
 
-    menuToggle:subscribe("mouse.clicked", function(env)
+    menuToggle:subscribe("mouse.clicked", function()
         local isShowingMenu = menuToggle:query().icon.value == settings.icons.text.switch.on
         switchToggle(menuToggle)
         sbar.delay(0.3, function()
@@ -79,7 +63,7 @@ local function addToggle()
         end)
     end)
 
-    menuToggle:subscribe(constants.events.AEROSPACE_SWITCH, function(env)
+    menuToggle:subscribe(constants.events.AEROSPACE_SWITCH, function()
         switchToggle(menuToggle)
     end)
 end

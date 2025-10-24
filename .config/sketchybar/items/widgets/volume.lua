@@ -53,7 +53,7 @@ volumeValue:subscribe("volume_change", function(env)
     local icon = settings.icons.text.volume._0
     local volume = tonumber(env.INFO)
 
-    sbar.exec("SwitchAudioSource -t output -c", function(result)
+    sbar.exec("SwitchAudioSource -t output -c", function()
         if volume > 60 then
             icon = settings.icons.text.volume._100
         elseif volume > 30 then
@@ -113,6 +113,16 @@ local function toggleVolumeDetails(env)
     end
 
     local shouldDraw = volumeBracket:query().popup.drawing == "off"
+
+    -- Animate background color on click
+    local bgColor = shouldDraw
+        and settings.colors.with_alpha(settings.colors.vol, 0.5)
+        or settings.colors.with_alpha(settings.colors.vol, 0.0)
+
+    sbar.animate("tanh", 15, function()
+        volumeValue:set({ background = { color = bgColor } })
+    end)
+
     if shouldDraw then
         volumeBracket:set({ popup = { drawing = true } })
         sbar.animate("tanh", 15, function()
@@ -127,7 +137,7 @@ local function toggleVolumeDetails(env)
                 local counter = 0
 
                 for device in string.gmatch(available, '[^\r\n]+') do
-                    local color = settings.colors.grey
+                    local color = settings.colors.dirty_white
                     if current == device then
                         color = settings.colors.white
                     end
@@ -139,8 +149,7 @@ local function toggleVolumeDetails(env)
                         click_script = 'SwitchAudioSource -s "' ..
                             device ..
                             '" && sketchybar --set /' .. constants.items.VOLUME .. '.device\\.*/ label.color=' ..
-                            settings.colors.grey .. ' --set $NAME label.color=' .. settings.colors.white
-
+                            settings.colors.dirty_white .. ' --set $NAME label.color=' .. settings.colors.white
                     })
                     counter = counter + 1
                 end
@@ -159,46 +168,26 @@ end
 
 volumeValue:subscribe("mouse.clicked", toggleVolumeDetails)
 volumeValue:subscribe("mouse.scrolled", changeVolume)
--- volumeValue:subscribe("mouse.exited.global", hideVolumeDetails)
 
-volumeValue:subscribe("mouse.entered", function(env)
+volumeValue:subscribe("mouse.entered", function()
     sbar.animate("tanh", 15, function()
         volumeValue:set({
-            -- icon = { color = settings.colors.black },
             label = {
-                -- color = settings.colors.black,
                 width = "dynamic",
             },
-            -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 1.0) }
         })
     end)
 end)
 
 volumeValue:subscribe("mouse.exited", function()
-    local popup = volumeBracket:query().popup.drawing == "on"
-
-    local bgColor
-    if popup then
-        bgColor = settings.colors.with_alpha(settings.colors.vol, 0.5)
-    else
-        bgColor = settings.colors.with_alpha(settings.colors.vol, 0)
-    end
-
     sbar.animate("tanh", 15, function()
-        volumeValue:set({
-            background = { color = bgColor },
-            -- icon = { color = settings.colors.vol },
-            -- label = { color = settings.colors.vol, width = 0 },
-            label = { width = 0 },
-        })
+        volumeValue:set({ label = { width = 0 } })
     end)
 end)
 
 volumeValue:subscribe("popup_escape", function()
-    local popup_visible = volumeBracket:query().popup.drawing == "on"
     sbar.animate("tanh", 15, function()
         volumeValue:set({
-            -- icon = { color = settings.colors.vol },
             label = { width = 0 },
             background = { color = settings.colors.with_alpha(settings.colors.vol, 0.0) },
         })

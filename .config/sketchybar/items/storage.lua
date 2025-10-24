@@ -1,4 +1,3 @@
-local constants = require("constants")
 local settings = require("config.settings")
 
 local disk_icon = settings.icons.text.geek.disk

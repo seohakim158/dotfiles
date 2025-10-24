@@ -1,4 +1,3 @@
-local constants = require("constants")
 local settings = require("config.settings")
 
 local inputSource = sbar.add("item", "input_source", {
@@ -84,10 +83,7 @@ inputSource:subscribe("mouse.entered", function()
     if busy then return end
     sbar.animate("tanh", 15, function()
         inputSource:set({
-            -- icon = { color = settings.colors.black },
-            -- label = { color = settings.colors.black, width = "dynamic" },
             label = { width = "dynamic" },
-            -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 1.0) },
         })
     end)
 end)
@@ -96,10 +92,7 @@ inputSource:subscribe("mouse.exited", function()
     if busy then return end
     sbar.animate("tanh", 15, function()
         inputSource:set({
-            -- icon = { color = settings.colors.ipt },
-            -- label = { color = settings.colors.ipt, width = 0 },
             label = { width = 0 },
-            -- background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
         })
     end)
 end)
