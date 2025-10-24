@@ -1,7 +1,10 @@
 # dotfiles
 macOS system dotfiles
+
 This is the private repo to store my macOS system dotfiles. 
+
 Descriptions regarding specific attributes are attached below for: 
+
 * System Info
 * Sketchybar Items & Functions
 * Aerospace *(to be added)*
