@@ -114,7 +114,6 @@ local function toggleVolumeDetails(env)
 
     local shouldDraw = volumeBracket:query().popup.drawing == "off"
 
-    -- Animate background color on click
     local bgColor = shouldDraw
         and settings.colors.with_alpha(settings.colors.vol, 0.5)
         or settings.colors.with_alpha(settings.colors.vol, 0.0)

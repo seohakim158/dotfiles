@@ -7,6 +7,7 @@ local function switchToggle(menuToggle)
     menuToggle:set({
         icon = isShowingMenu and settings.icons.text.switch.off or settings.icons.text.switch.on,
         label = isShowingMenu and "Menus" or "Spaces",
+        padding_left = isShowingMenu and 10 or -12,
     })
 
     sbar.trigger(constants.events.SWAP_MENU_AND_SPACES, { isShowingMenu = isShowingMenu })
@@ -16,11 +17,11 @@ local function addToggle()
     local menuToggle = sbar.add("item", constants.items.MENU_TOGGLE, {
         icon = {
             string = settings.icons.text.switch.on,
-            color = settings.colors.white,
+            color = settings.colors.acc1,
         },
         label = {
             width = 0,
-            color = settings.colors.white,
+            color = settings.colors.acc1,
             padding_left = 0,
             padding_right = 3,
             string = "Spaces",

@@ -231,13 +231,10 @@ sbar.subscribe(constants.items.REMINDERS, "edit_todo", function(env)
     local input = io.popen(cmd):read("*a"):gsub("^%s+", ""):gsub("%s+$", "")
     if input ~= "" and input ~= old then
         todos[index] = input
-        save_reminders()         -- persist the change
-        -- rebuild popup after SketchyBar's auto-close; your double-toggle works:
-        toggle_popup("todo")     -- close (if open)
+        save_reminders()
+        toggle_popup("todo")
         sbar.delay(0.2, function()
-            toggle_popup("todo") -- reopen and rebuild the popup
-            -- or, if you prefer not to rely on toggle, explicitly refresh:
-            -- if popup_mode == "todo" then update_todo_popup() end
+            toggle_popup("todo")
         end)
     end
 end)

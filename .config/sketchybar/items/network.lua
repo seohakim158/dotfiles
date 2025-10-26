@@ -9,7 +9,7 @@ sbar.exec(
 local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
     position = "q",
     graph = {
-        color = settings.colors.blue,
+        color = settings.colors.gra4,
         fill_color = "0x00000000",
     },
     background = {
@@ -39,7 +39,7 @@ local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
 local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
     position = "q",
     graph = {
-        color = settings.colors.red,
+        color = settings.colors.gra1,
         fill_color = "0x00000000",
     },
     background = {
@@ -87,8 +87,8 @@ wifiUpGraph:subscribe("network_update", function(env)
     local upload = env.upload
     local download = env.download
 
-    local upColor = (upload == "000 Bps") and settings.colors.grey or settings.colors.red
-    local downColor = (download == "000 Bps") and settings.colors.grey or settings.colors.blue
+    local upColor = (upload == "000 Bps") and settings.colors.grey or settings.colors.gra1
+    local downColor = (download == "000 Bps") and settings.colors.grey or settings.colors.gra4
 
     wifiUpGraph:set({
         icon = { color = settings.colors.with_alpha(upColor, 1) },
@@ -129,13 +129,13 @@ wifiUpGraph:subscribe("mouse.entered", function()
     isHovered = true
     sbar.animate("tanh", 15, function()
         wifiUpGraph:set({
-            label = { string = upload, color = settings.colors.with_alpha(settings.colors.red, 1) },
-            graph = { color = settings.colors.with_alpha(settings.colors.red, 0.3) },
+            label = { string = upload, color = settings.colors.with_alpha(settings.colors.gra1, 1) },
+            graph = { color = settings.colors.with_alpha(settings.colors.gra1, 0.3) },
         })
 
         wifiDownGraph:set({
-            label = { string = download, color = settings.colors.with_alpha(settings.colors.blue, 1) },
-            graph = { color = settings.colors.with_alpha(settings.colors.blue, 0.3) },
+            label = { string = download, color = settings.colors.with_alpha(settings.colors.gra4, 1) },
+            graph = { color = settings.colors.with_alpha(settings.colors.gra4, 0.3) },
         })
     end)
 end)
@@ -145,13 +145,13 @@ wifiUpGraph:subscribe("mouse.exited", function()
     isHovered = false
     sbar.animate("tanh", 15, function()
         wifiUpGraph:set({
-            label = { string = upload, color = settings.colors.with_alpha(settings.colors.red, 0.3) },
-            graph = { color = settings.colors.with_alpha(settings.colors.red, 1) },
+            label = { string = upload, color = settings.colors.with_alpha(settings.colors.gra1, 0.3) },
+            graph = { color = settings.colors.with_alpha(settings.colors.gra1, 1) },
         })
 
         wifiDownGraph:set({
-            label = { string = download, color = settings.colors.with_alpha(settings.colors.blue, 0.3) },
-            graph = { color = settings.colors.with_alpha(settings.colors.blue, 1) },
+            label = { string = download, color = settings.colors.with_alpha(settings.colors.gra4, 0.3) },
+            graph = { color = settings.colors.with_alpha(settings.colors.gra4, 1) },
         })
     end)
 end)

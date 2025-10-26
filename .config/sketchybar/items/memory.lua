@@ -1,6 +1,6 @@
 local settings = require("config.settings")
 
-local mem_color = settings.colors.green
+local mem_color = settings.colors.gra3
 local used_ram = 0
 local used_swap = 0
 local is_hovering = false
@@ -8,7 +8,7 @@ local visible = true
 
 local ram = sbar.add("graph", "memory", 50, {
     position = "q",
-    graph = { color = settings.colors.green },
+    graph = { color = settings.colors.gra3 },
     background = {
         color = { alpha = 0 },
         border_color = { alpha = 0 },
@@ -56,11 +56,11 @@ ram:subscribe("memory_update", function(env)
     used_swap = tonumber(env.used_swap)
 
     if used_ram >= 70 then
-        mem_color = settings.colors.red
+        mem_color = settings.colors.gra1
     elseif used_ram >= 30 then
-        mem_color = settings.colors.yellow
+        mem_color = settings.colors.gra2
     else
-        mem_color = settings.colors.green
+        mem_color = settings.colors.gra3
     end
 
     ram:push({ used_ram / 100 })

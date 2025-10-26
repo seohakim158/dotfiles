@@ -120,7 +120,7 @@ local function updateWindows(animate)
                                 item:subscribe("mouse.entered", function()
                                     sbar.animate("tanh", 15, function()
                                         item:set({
-                                            background = { color = settings.colors.with_alpha(settings.colors.blue, 0.3) }
+                                            background = { color = settings.colors.with_alpha(settings.colors.gra4, 0.3) }
                                         })
                                     end)
                                 end)
@@ -135,27 +135,28 @@ local function updateWindows(animate)
 
                                 item:subscribe("mouse.clicked", function(env)
                                     if env.BUTTON == "right" then
-                                        sbar.exec("aerospace close --window-id " .. w.id, function()
-                                            sbar.remove(item)
-                                            for i, itm in ipairs(windowItems) do
-                                                if itm == item then
-                                                    table.remove(windowItems, i)
-                                                    break
+                                        sbar.exec("aerospace close --quit-if-last-window --window-id " .. w.id,
+                                            function()
+                                                sbar.remove(item)
+                                                for i, itm in ipairs(windowItems) do
+                                                    if itm == item then
+                                                        table.remove(windowItems, i)
+                                                        break
+                                                    end
                                                 end
-                                            end
 
-                                            local numRemaining = #windowItems
-                                            if numRemaining > 0 then
-                                                local newItemWidth = barWidth / numRemaining
-                                                for _, itm in ipairs(windowItems) do
-                                                    itm:set({
-                                                        width = newItemWidth,
-                                                    })
+                                                local numRemaining = #windowItems
+                                                if numRemaining > 0 then
+                                                    local newItemWidth = barWidth / numRemaining
+                                                    for _, itm in ipairs(windowItems) do
+                                                        itm:set({
+                                                            width = newItemWidth,
+                                                        })
+                                                    end
                                                 end
-                                            end
 
-                                            updateWindows(false)
-                                        end)
+                                                updateWindows(false)
+                                            end)
                                     else
                                         sbar.exec("aerospace focus --window-id " .. w.id, function()
                                             updateWindows(false)

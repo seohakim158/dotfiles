@@ -1,7 +1,9 @@
+local constants = require("constants")
 local settings = require("config.settings")
 
 local items_visible = true
 local clicked = false
+local menu = false
 local zen_mode = false
 
 local geek_items = {
@@ -23,7 +25,7 @@ local geek_toggle = sbar.add("item", "geek.toggle", {
     position = "q",
     icon = {
         string = settings.icons.text.minus,
-        color = settings.colors.white,
+        color = settings.colors.acc1,
     },
     label = { drawing = false },
     padding_left = -12,
@@ -69,14 +71,21 @@ local function exit_zen_mode()
 end
 
 geek_toggle:subscribe("geek_on", function()
-    if not clicked then sbar.delay(0.3, function() show_all() end) end
+    if not clicked and not menu then
+        sbar.delay(0.3, function() show_all() end)
+    end
 end)
 
 geek_toggle:subscribe("geek_off", function()
     hide_all()
 end)
 
+geek_toggle:subscribe(constants.events.SWAP_MENU_AND_SPACES, function(env)
+    menu = env.isShowingMenu == "on"
+end)
+
 geek_toggle:subscribe("mouse.clicked", function(env)
+    if menu then return end
     if env.BUTTON == "right" then
         enter_zen_mode()
     else

@@ -25,8 +25,8 @@ local function selectCurrentWorkspace(focusedWorkspaceName)
             local isSelected = sid == constants.items.SPACES .. "." .. focusedWorkspaceName
             sbar.animate("tanh", 7, function()
                 item:set({
-                    icon = { color = isSelected and settings.colors.white or settings.colors.grey },
-                    label = { color = isSelected and settings.colors.white or settings.colors.grey },
+                    icon = { color = isSelected and settings.colors.acc1 or settings.colors.acc2 },
+                    label = { color = isSelected and settings.colors.acc1 or settings.colors.acc2 },
                     background = { color = settings.colors.transparent },
                     padding_right = isSelected and 5 or 0
                 })
@@ -51,7 +51,7 @@ local function updateLabel(workspaceName)
         end
 
         sbar.animate("tanh", 7, function()
-            if icons_str ~= "" or workspaceName == focusedWorkspace then
+            if (workspaceName ~= "􀎡" and (icons_str ~= "" or workspaceName == focusedWorkspace)) or (workspaceName == "􀎡" and workspaceName == focusedWorkspace) then
                 item:set({
                     label = { string = icons_str, width = (workspaceName == focusedWorkspace) and 0 or "dynamic" },
                     drawing = isShowingSpaces
@@ -77,14 +77,14 @@ local function addWorkspaceItem(workspaceName)
         },
         icon = {
             string = workspaceName,
-            color = settings.colors.white,
+            color = settings.colors.acc1,
             font = {
                 style = "Regular",
                 size = 15.0,
             },
         },
         background = {
-            color = settings.colors.bg1,
+            color = settings.colors.transparent,
         },
         click_script = "aerospace workspace " .. workspaceName,
     })
@@ -95,9 +95,9 @@ local function addWorkspaceItem(workspaceName)
         local isFocused = workspaceName == focusedWorkspace
         sbar.animate("tanh", 15, function()
             spaces[spaceName]:set({
-                icon = { color = isFocused and settings.colors.white or settings.colors.dirty_white },
+                icon = { color = isFocused and settings.colors.acc1 or settings.colors.acc3 },
                 label = {
-                    color = isFocused and settings.colors.white or settings.colors.dirty_white,
+                    color = isFocused and settings.colors.acc1 or settings.colors.acc3,
                     width = "dynamic",
                 },
             })
@@ -108,9 +108,9 @@ local function addWorkspaceItem(workspaceName)
         local isFocused = workspaceName == focusedWorkspace
         sbar.animate("tanh", 15, function()
             spaces[spaceName]:set({
-                icon = { color = isFocused and settings.colors.white or settings.colors.grey },
+                icon = { color = isFocused and settings.colors.acc1 or settings.colors.acc2 },
                 label = {
-                    color = isFocused and settings.colors.white or settings.colors.grey,
+                    color = isFocused and settings.colors.acc1 or settings.colors.acc2,
                     width = isFocused and 0 or nil,
                 },
             })

@@ -9,16 +9,16 @@ local isShowingMenu    = false
 
 local frontAppWatcher  = sbar.add("item", { drawing = false, updates = true })
 local swapWatcher      = sbar.add("item", { drawing = false, updates = true })
-
 local menuCloseWatcher = sbar.add("item", { drawing = false, updates = true })
+
 menuCloseWatcher:subscribe("menu_closed", function(env)
     local idx = tonumber(env.INDEX)
     if idx and menuItems[idx] and menuOpenState[idx] then
         menuOpenState[idx] = false
         sbar.animate("tanh", 15, function()
             menuItems[idx]:set({
-                label = { color = settings.colors.white },
-                background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) }
+                label = { color = settings.colors.acc1 },
+                background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) }
             })
         end)
     end
@@ -29,19 +29,19 @@ local function setMenuVisual(idx, animated)
     if not it then return end
 
     local alpha = 0.0
-    local labelColor = settings.colors.white
+    local labelColor = settings.colors.acc1
 
     if hovering[idx] then
         alpha = 1.0
         labelColor = settings.colors.black
     elseif menuOpenState[idx] then
         alpha = 0.3
-        labelColor = settings.colors.white
+        labelColor = settings.colors.acc1
     end
 
     sbar.animate("tanh", 15, function()
         it:set({
-            background = { color = settings.colors.with_alpha(settings.colors.dirty_white, alpha) }
+            background = { color = settings.colors.with_alpha(settings.colors.acc3, alpha) }
         })
     end)
 
@@ -84,12 +84,12 @@ local function createPlaceholders()
                     style = index == 1 and settings.fonts.styles.bold or settings.fonts.styles.regular,
                     size = 12,
                 },
-                color = settings.colors.white,
-                padding_left = 11,
+                color = settings.colors.acc1,
+                padding_left = index == 1 and 0 or 11,
                 padding_right = 11,
             },
             height = 36,
-            background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
+            background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) },
             click_script = "$CONFIG_DIR/bridge/menus/bin/menus -s " .. index,
         })
 
@@ -141,8 +141,8 @@ local function updateMenus()
                     it:set({
                         drawing = false,
                         width = 0,
-                        label = { color = settings.colors.transparent or settings.colors.white },
-                        background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
+                        label = { color = settings.colors.transparent or settings.colors.acc1 },
+                        background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) },
                     })
                 end)
             end

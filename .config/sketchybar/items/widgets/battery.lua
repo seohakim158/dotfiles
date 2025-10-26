@@ -169,19 +169,19 @@ battery:subscribe({ "routine", "power_source_change", "system_woke" }, function(
                 icon = settings.icons.text.battery._75
             elseif found and charge > 25 then
                 icon = settings.icons.text.battery._50
-                color = settings.colors.yellow
+                color = settings.colors.gra2
             elseif found and charge > 10 then
                 icon = settings.icons.text.battery._25
                 color = settings.colors.orange
             else
                 icon = settings.icons.text.battery._0
-                color = settings.colors.red
+                color = settings.colors.gra1
             end
         end
 
         sbar.exec("pmset -g | grep lowpowermode", function(lpm)
             if lpm:match("lowpowermode%s+1") then
-                color = settings.colors.yellow
+                color = settings.colors.gra2
             end
 
             local lead = (found and charge < 10) and "0" or ""

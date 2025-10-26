@@ -28,19 +28,20 @@ local mac_windows_toggle = sbar.add("item", constants.items.MAC_WINDOWS_TOGGLE, 
     position = "e",
     icon = {
         string = settings.icons.text.windows,
+        color = settings.colors.acc1,
         font = { size = 14.0 },
     },
     label = {
         width = 0,
         padding_left = 0,
-        color = settings.colors.white,
+        color = settings.colors.acc1,
         string = "Windows",
         font = { size = "12.0" },
     },
     background = {
         drawing = true,
         height = 28,
-        border_color = settings.colors.white,
+        border_color = settings.colors.acc1,
     },
     padding_left = 10,
 })
@@ -96,3 +97,41 @@ else
             "sketchybar -m --query bar | jq -r '.items[]' | xargs -I{} sketchybar -m --set {} drawing=off updates=false && yabai -m config menubar_opacity 1.0")
     end)
 end
+
+local fullscreen_file = os.getenv("HOME") .. "/.dotfiles/.config/mac_fullscreen_state.txt"
+
+local function trim(s) return s:match("^%s*(.-)%s*$") end
+
+local function toggle_fullscreen()
+    local f = io.open(fullscreen_file, "r")
+    local content = f and trim(f:read("*a")) or "false"
+    if f then f:close() end
+    local current = content == "true"
+
+    f = io.open(fullscreen_file, "w")
+    if f then
+        f:write(current and "false" or "true")
+        f:close()
+    end
+
+    if current then
+        sbar.exec([[
+            borders active_color="gradient(top_left=0xffe78284,bottom_right=0xff8caaee)" style=round
+            $HOME/.config/sketchybartwo/plugins/borders.sh run
+            sketchybar --reload
+            yabai -m config menubar_opacity 0.0
+            sketchybar --bar topmost=on
+        ]])
+    else
+        sbar.exec([[
+            borders active_color=0xff000000 style=sharp
+            sketchybar -m --query bar | jq -r '.items[]' | grep -v "mac_windows_toggle" |
+                xargs -I{} sketchybar -m --set {} drawing=off updates=false
+            sketchybar -m --set mac_windows_toggle drawing=off updates=true
+            yabai -m config menubar_opacity 1.0
+            sketchybar --bar color=0xff000000 topmost=windows
+        ]])
+    end
+end
+
+mac_windows_toggle:subscribe("actual_fullscreen", toggle_fullscreen)

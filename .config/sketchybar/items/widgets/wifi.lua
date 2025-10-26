@@ -80,7 +80,7 @@ local function updateWifiDisplay(isStartup)
         if currentSSID ~= "" then
             local truncatedSSID = (#currentSSID > 10) and (currentSSID:sub(1, 10) .. "…") or currentSSID
             local isHotspot = currentSSID:find("iPhone") ~= nil
-            currentWifiColor = isHotspot and settings.colors.green or settings.colors.wfi
+            currentWifiColor = isHotspot and settings.colors.gra3 or settings.colors.wfi
             local icon = isHotspot and settings.icons.text.wifi.hotspot or settings.icons.text.wifi.connected
 
             wifi:set({

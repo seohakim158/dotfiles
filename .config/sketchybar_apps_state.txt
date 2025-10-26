@@ -1,5 +1,2 @@
-3:34817:qutebrowser
-3:38331:qutebrowser
-3:38364:iTerm2
-C:31986:Zed
-C:35586:ChatGPT
+1:22668:qutebrowser
+1:24304:iTerm2

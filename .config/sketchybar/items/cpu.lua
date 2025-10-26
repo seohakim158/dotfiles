@@ -1,6 +1,6 @@
 local settings = require("config.settings")
 
-local cpu_color = settings.colors.green
+local cpu_color = settings.colors.gra3
 local last_total = 0
 local last_temp = "??C"
 local is_hovering = false
@@ -9,7 +9,7 @@ sbar.exec("killall cpu_load >/dev/null; $CONFIG_DIR/helpers/event_providers/cpu_
 
 local cpu_sys = sbar.add("graph", "cpu.sys", 50, {
     position = "q",
-    graph = { color = settings.colors.blue },
+    graph = { color = settings.colors.gra4 },
     background = {
         color = { alpha = 0 },
         border_color = { alpha = 0 },
@@ -20,7 +20,7 @@ local cpu_sys = sbar.add("graph", "cpu.sys", 50, {
 
 local cpu_user = sbar.add("graph", "cpu.user", 50, {
     position = "q",
-    graph = { color = settings.colors.red },
+    graph = { color = settings.colors.gra1 },
     background = {
         color = { alpha = 0 },
         border_color = { alpha = 0 },
@@ -70,11 +70,11 @@ cpu_user:subscribe("cpu_update", function(env)
     cpu_sys:push({ sys / 100 })
 
     if total >= 70 then
-        cpu_color = settings.colors.red
+        cpu_color = settings.colors.gra1
     elseif total >= 30 then
-        cpu_color = settings.colors.yellow
+        cpu_color = settings.colors.gra2
     else
-        cpu_color = settings.colors.green
+        cpu_color = settings.colors.gra3
     end
 
     set_label()

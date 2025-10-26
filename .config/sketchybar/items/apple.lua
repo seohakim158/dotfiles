@@ -5,7 +5,7 @@ local apple = sbar.add("item", "apple", {
         string = settings.icons.text.apple,
         padding_left = 6,
         padding_right = 6,
-        color = settings.colors.white,
+        color = settings.colors.acc1,
         font = { size = 16.0 },
     },
     label = { drawing = false },
@@ -19,20 +19,20 @@ local appleHover = false
 
 local function setAppleVisual()
     local alpha = 0.0
-    local iconColor = settings.colors.white
+    local iconColor = settings.colors.acc1
 
     if appleHover then
         alpha = 1.0
         iconColor = settings.colors.black
     elseif appleOpen then
         alpha = 0.3
-        iconColor = settings.colors.white
+        iconColor = settings.colors.acc1
     end
 
     sbar.animate("tanh", 15, function()
         apple:set({
             icon = { color = iconColor },
-            background = { color = settings.colors.with_alpha(settings.colors.dirty_white, alpha) }
+            background = { color = settings.colors.with_alpha(settings.colors.acc3, alpha) }
         })
     end)
 end

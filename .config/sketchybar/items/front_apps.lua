@@ -43,14 +43,14 @@ local function selectFocusedWindow(focusedWindowId)
     for _, app in pairs(frontApps) do
         local itemWindowId = app._windowId
         local isSelected = itemWindowId == focusedWindowId
-        local color = isSelected and settings.colors.white or settings.colors.grey
+        local color = isSelected and settings.colors.acc1 or settings.colors.acc2
         local width = isSelected and app._app_width or 0
 
         sbar.animate("tanh", 7, function()
             app:set({
                 label = { padding_right = isSelected and 0 or 10, string = app._label_full, color = color, width = width },
                 icon = { color = color },
-                background = { color = settings.colors.with_alpha(settings.colors.dirty_white, 0.0) },
+                background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) },
             })
         end)
 
@@ -78,7 +78,7 @@ local function selectFocusedWindow(focusedWindowId)
 
         app:subscribe("mouse.exited", function()
             sbar.trigger("geek_on")
-            color = isSelected and settings.colors.white or settings.colors.grey
+            color = isSelected and settings.colors.acc1 or settings.colors.acc2
             width = isSelected and app._app_width or 0
             sbar.animate("tanh", 15, function()
                 app:set({
@@ -101,8 +101,8 @@ local function updateWindows(windows)
     for _, item in pairs(oldItems) do
         sbar.animate("tanh", 7, function()
             item:set({
-                icon = { color = settings.colors.with_alpha(settings.colors.grey, 0.0) },
-                label = { color = settings.colors.with_alpha(settings.colors.grey, 0.0), width = 0 }
+                icon = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0) },
+                label = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0), width = 0 }
             })
         end)
     end
@@ -121,8 +121,8 @@ local function updateWindows(windows)
             local itemName = constants.items.FRONT_APPS .. "." .. appName .. "." .. windowId
 
             local appItem = sbar.add("item", itemName, {
-                icon = { string = icon, font = settings.fonts.icons(), padding_right = 0, color = settings.colors.with_alpha(settings.colors.grey, 0.0) },
-                label = { string = appName, width = 0, padding_right = 0, color = settings.colors.with_alpha(settings.colors.grey, 0.0) },
+                icon = { string = icon, font = settings.fonts.icons(), padding_right = 0, color = settings.colors.with_alpha(settings.colors.acc2, 0.0) },
+                label = { string = appName, width = 0, padding_right = 0, color = settings.colors.with_alpha(settings.colors.acc2, 0.0) },
                 padding_left = 0,
                 padding_right = 10,
             })
@@ -136,7 +136,7 @@ local function updateWindows(windows)
 
             appItem:subscribe("mouse.clicked", function(env)
                 if env.BUTTON == "right" then
-                    sbar.exec("aerospace close --window-id " .. windowId)
+                    sbar.exec("aerospace close --quit-if-last-window --window-id " .. windowId)
                     getWindows()
                 else
                     sbar.exec("aerospace focus --window-id " .. windowId)
@@ -162,8 +162,8 @@ local function updateWindows(windows)
                     end
                 end)
                 app:set({
-                    icon = { color = settings.colors.grey },
-                    label = { color = settings.colors.grey, width = isSelected and app._app_width or 0 },
+                    icon = { color = settings.colors.acc2 },
+                    label = { color = settings.colors.acc2, width = isSelected and app._app_width or 0 },
                 })
             end)
         end

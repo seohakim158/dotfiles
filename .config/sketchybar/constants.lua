@@ -27,7 +27,7 @@ local items <const> = {
 }
 
 local aerospace <const> = {
-    LIST_ALL_WORKSPACES = "aerospace list-workspaces --all",
+    LIST_ALL_WORKSPACES = "aerospace list-workspaces --all | grep -v -E '􀎡'",
     GET_CURRENT_WORKSPACE = "aerospace list-workspaces --focused",
     LIST_WINDOWS =
     "aerospace list-windows --workspace focused --format \"id=%{window-id}, app=%{app-name}, name=%{window-title}\"",

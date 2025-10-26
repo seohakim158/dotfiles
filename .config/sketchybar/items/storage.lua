@@ -100,11 +100,11 @@ local function get_color_for_percent(percent)
     if not value then return settings.colors.white end
 
     if value >= 80 then
-        return settings.colors.red
+        return settings.colors.gra1
     elseif value >= 50 then
-        return settings.colors.yellow
+        return settings.colors.gra2
     else
-        return settings.colors.green
+        return settings.colors.gra3
     end
 end
 

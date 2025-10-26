@@ -1,20 +1,16 @@
-# Place a copy of this config to ~/.aerospace.toml
-# After that, you can edit ~/.aerospace.toml to your liking
-
-# You can use it to add commands that run after login to macOS user session.
-# 'start-at-login' needs to be 'true' for 'after-login-command' to work
-# Available commands: https://nikitabobko.github.io/AeroSpace/commands
 after-login-command = []
-
-# You can use it to add commands that run after AeroSpace startup.
-# 'after-startup-command' is run after 'after-login-command'
-# Available commands : https://nikitabobko.github.io/AeroSpace/commands
-after-startup-command = []
+after-startup-command = [
+    "exec-and-forget bash -c \"aerospace list-windows --json | jq -r '.[] | select(.appName == \\\"Shottr\\\") | .\\\"window-id\\\"' | xargs -I{} aerospace close --window-id {}\""
+]
 
 exec-on-workspace-change = [
     "/bin/bash",
     "-c",
-    "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; ~/.config/aerospace/pip-move.sh",
+    "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; ~/.config/aerospace/pip-move.sh; ~/.config/aerospace/fullscreen.sh"
+]
+
+on-focus-changed = [
+    "exec-and-forget bash -c 'APP_NAME=\"$(aerospace list-windows --focused | awk -F \"|\" \"{print \\$2}\" | xargs)\"; sketchybar --trigger front_app_switched INFO=\"$APP_NAME\"'"
 ]
 
 # Start AeroSpace at login
@@ -24,10 +20,7 @@ start-at-login = true
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 
-# See: https://nikitabobko.github.io/AeroSpace/guide#layouts
-# The 'accordion-padding' specifies the size of accordion padding
-# You can set 0 to disable the padding feature
-accordion-padding = 10
+accordion-padding = 7
 
 # Possible values: tiles|accordion
 default-root-container-layout = 'tiles'
@@ -37,30 +30,11 @@ default-root-container-layout = 'tiles'
 #               tall monitor (anything higher than wide) gets vertical orientation
 default-root-container-orientation = 'auto'
 
-# Mouse follows focus when focused monitor changes
-# Drop it from your config, if you don't like this behavior
-# See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
-# See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
-# Fallback value (if you omit the key): on-focused-monitor-changed = []
+automatically-unhide-macos-hidden-apps = true
 
-# You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
-# Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
-# Also see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
-automatically-unhide-macos-hidden-apps = false
-
-# Possible values: (qwerty|dvorak|colemak)
-# See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
 [key-mapping]
 preset = 'qwerty'
 
-# Gaps between windows (inner-*) and between monitor edges (outer-*).
-# Possible values:
-# - Constant:     gaps.outer.top = 8
-# - Per monitor:  gaps.outer.top = [{ monitor.main = 16 }, { monitor."some-pattern" = 32 }, 24]
-#                 In this example, 24 is a default value when there is no match.
-#                 Monitor pattern is the same as for 'workspace-to-monitor-force-assignment'.
-#                 See:
-#                 https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
 [gaps]
 inner.horizontal = 7
 inner.vertical = 7
@@ -98,14 +72,8 @@ outer.right = 7
 
 alt-left = "exec-and-forget ~/.config/aerospace/focus-left.sh"
 alt-right = "exec-and-forget ~/.config/aerospace/focus-right.sh"
-alt-up = [
-    'focus up',
-    "exec-and-forget bash -c 'APP_NAME=\"$(aerospace list-windows --focused | awk -F \"|\" \"{print \\$2}\" | xargs)\"; sketchybar --trigger front_app_switched INFO=\"$APP_NAME\"'",
-]
-alt-down = [
-    'focus down',
-    "exec-and-forget bash -c 'APP_NAME=\"$(aerospace list-windows --focused | awk -F \"|\" \"{print \\$2}\" | xargs)\"; sketchybar --trigger front_app_switched INFO=\"$APP_NAME\"'",
-]
+alt-up = 'focus --ignore-floating up'
+alt-down = 'focus --ignore-floating down'
 
 alt-enter = 'exec-and-forget bash -c "open -na iTerm"'
 ctrl-alt-enter = 'exec-and-forget bash -c "open -a Finder"'
@@ -124,16 +92,17 @@ ctrl-alt-up = 'join-with up'
 ctrl-alt-down = 'join-with down'
 
 ctrl-left = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev"'
-ctrl-right = "exec-and-forget bash -c 'aerospace list-workspaces --monitor focused --empty no | aerospace workspace next'"
+ctrl-right = "exec-and-forget bash -c 'aerospace list-workspaces --monitor focused --empty no | grep -v -E '􀎡' | aerospace workspace next'"
 ctrl-down = 'exec-and-forget bash -c "sketchybar --trigger ctrl_down_pressed"'
 ctrl-up = 'exec-and-forget bash -c "sketchybar --trigger ctrl_up_released"'
 
-alt-tab = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace --wrap-around next"'
-alt-shift-tab = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace --wrap-around prev"'
+alt-tab = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around next"'
+alt-shift-tab = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around prev"'
 
 alt-minus = 'resize smart -50'
 alt-equal = 'resize smart +50'
 
+alt-0 = 'workspace 􀎡'
 alt-1 = 'workspace 1'
 alt-2 = 'workspace 2'
 alt-3 = 'workspace 3'
@@ -171,6 +140,7 @@ alt-y = 'workspace Y'
 alt-z = 'workspace Z'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
+alt-shift-0 = 'exec-and-forget bash -c "aerospace move-node-to-workspace 􀎡 && sketchybar --trigger aerospace_workspace_change"'
 alt-shift-1 = 'exec-and-forget bash -c "aerospace move-node-to-workspace 1 && sketchybar --trigger aerospace_workspace_change"'
 alt-shift-2 = 'exec-and-forget bash -c "aerospace move-node-to-workspace 2 && sketchybar --trigger aerospace_workspace_change"'
 alt-shift-3 = 'exec-and-forget bash -c "aerospace move-node-to-workspace 3 && sketchybar --trigger aerospace_workspace_change"'
@@ -207,23 +177,28 @@ alt-shift-x = 'exec-and-forget bash -c "aerospace move-node-to-workspace X && sk
 alt-shift-y = 'exec-and-forget bash -c "aerospace move-node-to-workspace Y && sketchybar --trigger aerospace_workspace_change"'
 alt-shift-z = 'exec-and-forget bash -c "aerospace move-node-to-workspace Z && sketchybar --trigger aerospace_workspace_change"'
 
-ctrl-alt-b = 'exec-and-forget bash -c "sketchybar --reload"'
+ctrl-alt-q = 'enable off'
+ctrl-alt-e = 'balance-sizes'
+ctrl-alt-r = 'flatten-workspace-tree'
+# ctrl-alt-t = toggle sound in thock
+ctrl-alt-o = 'exec-and-forget bash -c "~/.config/aerospace/toggle-sticky.sh"'
+# ctrl-alt-p = toggle pinned mode in topit
+ctrl-alt-s = 'exec-and-forget bash -c "python3 ~/.config/pastpaper.py"'
 ctrl-alt-d = 'layout floating tiling'
 ctrl-alt-f = 'fullscreen'
 ctrl-alt-g = [
-    'fullscreen',
+    'fullscreen --no-outer-gaps',
     'exec-and-forget bash -c "sketchybar --trigger actual_fullscreen"',
 ]
-ctrl-alt-e = 'balance-sizes'
-ctrl-alt-o = 'exec-and-forget bash -c "~/.config/aerospace/toggle-sticky.sh"'
-ctrl-alt-r = 'flatten-workspace-tree'
-ctrl-alt-s = 'exec-and-forget bash -c "python3 ~/.config/pastpaper.py"'
 ctrl-alt-z = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev"'
-ctrl-alt-m = 'exec-and-forget bash -c "mode=\$(sketchybar --query bar | jq -r .topmost); if [ \"\$mode\" = \"on\" ]; then sketchybar --bar topmost=windows; else sketchybar --bar topmost=on; fi"'
-ctrl-alt-n = 'exec-and-forget bash -c "opacity=\$(yabai -m config menubar_opacity); if [ \$(printf \"%.0f\" \"\$opacity\") = 0 ]; then yabai -m config menubar_opacity 1.0; else yabai -m config menubar_opacity 0.0; fi"'
 ctrl-alt-x = 'exec-and-forget ~/.config/aerospace/focus-left.sh'
 ctrl-alt-c = 'exec-and-forget ~/.config/aerospace/focus-right.sh'
-ctrl-alt-v = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace next"'
+ctrl-alt-v = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next"'
+ctrl-alt-b = 'exec-and-forget bash -c "sketchybar --reload"'
+ctrl-alt-n = 'exec-and-forget bash -c "opacity=\$(yabai -m config menubar_opacity); if [ \$(printf \"%.0f\" \"\$opacity\") = 0 ]; then yabai -m config menubar_opacity 1.0; else yabai -m config menubar_opacity 0.0; fi"'
+ctrl-alt-m = 'exec-and-forget bash -c "mode=\$(sketchybar --query bar | jq -r .topmost); if [ \"\$mode\" = \"on\" ]; then sketchybar --bar topmost=windows; else sketchybar --bar topmost=on; fi"'
+alt-shift-slash = "exec-and-forget bash -c \"aerospace list-windows --workspace '􀎡' --json | jq -r '.[].\"window-id\"' | xargs -I{} aerospace close --window-id {}\""
+
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
 alt-shift-semicolon = 'reload-config'
@@ -243,6 +218,10 @@ run = 'layout floating'
 [[on-window-detected]]
 if.app-id = 'io.mpv'
 run = 'layout floating'
+
+[[on-window-detected]]
+if.window-title-regex-substring = 'YouTube'
+run = 'move-node-to-workspace 􀎡'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
