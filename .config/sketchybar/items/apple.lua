@@ -3,14 +3,12 @@ local settings = require("config.settings")
 local apple = sbar.add("item", "apple", {
     icon = {
         string = settings.icons.text.apple,
-        padding_left = 6,
-        padding_right = 6,
         color = settings.colors.acc1,
+        width = 34,
         font = { size = 16.0 },
     },
     label = { drawing = false },
-    padding_left = 3,
-    padding_right = 0,
+    background = { drawing = true, border_color = settings.colors.acc1 },
     click_script = "$CONFIG_DIR/items/menus/bin/menus -s 0"
 })
 
@@ -32,7 +30,7 @@ local function setAppleVisual()
     sbar.animate("tanh", 15, function()
         apple:set({
             icon = { color = iconColor },
-            background = { color = settings.colors.with_alpha(settings.colors.acc3, alpha) }
+            background = { color = settings.colors.with_alpha(settings.colors.acc2, alpha) }
         })
     end)
 end

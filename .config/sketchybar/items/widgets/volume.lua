@@ -25,7 +25,6 @@ local volumeValue = sbar.add("item", constants.items.VOLUME .. ".value", {
     padding_right = settings.dimens.padding.spacing,
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.vol,
     },
     padding_left = 9, --HARD CODED
@@ -43,6 +42,7 @@ local volumeBracket = sbar.add("bracket", constants.items.VOLUME .. ".bracket", 
 
 local volumeSlider = sbar.add("slider", constants.items.VOLUME .. ".slider", 250, {
     position = "popup." .. volumeBracket.name,
+    slider = { highlight_color = settings.colors.vol },
     drawing = false,
     click_script = 'osascript -e "set volume output volume $PERCENTAGE"'
 })

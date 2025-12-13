@@ -25,7 +25,7 @@ while IFS= read -r line; do
         }')
         formatted_line="${leading_spaces}${formatted_numbers}"
         if [ $line_index -eq 2 ]; then
-            formatted_line="      $formatted_line" # Hardcode for now
+            formatted_line="            $formatted_line" # Hardcode for now
         fi
     fi
     CAL_ROWS+=("$formatted_line")

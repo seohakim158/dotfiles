@@ -1,94 +1,103 @@
 local constants = require("constants")
 local settings = require("config.settings")
 
-local calendarPopupItems = {}
+local popup_items = {}
+local popup_visible = false
+local popup_mode = "today"
 
 local events = sbar.add("item", constants.items.EVENTS, {
     position = "right",
-    icon = {
-        string = settings.icons.text.calendar,
-        color = settings.colors.evt,
-        width = 38,
-        align = "center",
-    },
-    label = {
-        width = 0,
-        padding_left = 0,
-        padding_right = 7 + 6, --HARD CODED
-        color = settings.colors.evt,
-    },
+    icon = { width = 38, align = "center", string = settings.icons.text.calendar, color = settings.colors.evt },
+    label = { width = 0, padding_left = 1, padding_right = 13, color = settings.colors.evt },
     padding_right = settings.dimens.padding.spacing,
-    background = {
-        drawing = true,
-        height = 28,
-        border_color = settings.colors.evt,
-    },
-    popup = {
-        background = {
-            color = settings.colors.black,
-            border_color = settings.colors.evt,
-        },
-    },
+    background = { drawing = true, border_color = settings.colors.evt },
+    popup = { drawing = "on", background = { border_color = settings.colors.evt } },
 })
+
+local function get_current_event()
+    local handle = io.popen("icalbuddy -n -nc -npn -b '' eventsNow")
+    if not handle then return nil end
+    local result = handle:read("*a")
+    handle:close()
+
+    if result and result ~= "" then
+        local first_line = result:match("[^\r\n]+")
+        if first_line then
+            local title = first_line:match("^%s*(.-)%s*$")
+            title = title:match("^(.-)%s*%%") or title
+            return title:match("^%s*(.-)%s*$")
+        end
+    end
+    return nil
+end
+
+local function get_today_events()
+    local handle = io.popen("icalbuddy -nc -npn -b '' -df '' -tf '%H:%M' eventsToday")
+    if not handle then return {} end
+    local result = handle:read("*a")
+    handle:close()
+
+    local current_event = get_current_event()
+    local event_list = {}
+
+    local lines = {}
+    for line in result:gmatch("[^\r\n]+") do
+        table.insert(lines, line)
+    end
+
+    for i = 1, #lines, 2 do
+        local title = lines[i] and lines[i]:match("^%s*(.-)%s*$")
+        local time_range = lines[i + 1] and lines[i + 1]:match("^%s*(.-)%s*$") or ""
+        if title then
+            local start_time = time_range:match("^(%d%d:%d%d)")
+            local is_current = current_event and title == current_event
+
+            table.insert(event_list, {
+                title = title,
+                time = start_time or time_range,
+                is_current = is_current
+            })
+        end
+    end
+
+    return event_list
+end
 
 local function get_upcoming_events()
     local handle = io.popen(
-        "icalbuddy -n -nc -npn -b '' -ps '|%|' -po title,datetime -iep title,datetime -tf '%H:%M' -df '%Y-%m-%d' eventsToday+7")
+        "icalbuddy -nc -b '' -df '%a' -nrd -tf '%H:%M' -li 8 eventsFrom:today+1 to:today+7"
+    )
     if not handle then return {} end
     local result = handle:read("*a")
     handle:close()
 
     local event_list = {}
+    local lines = {}
     for line in result:gmatch("[^\r\n]+") do
-        local title, datetime = line:match("^(.-)%%(.*)$")
-        if title and datetime then
-            title = title:match("^%s*(.-)%s*$")
-            datetime = datetime:match("^%s*(.-)%s*$")
+        table.insert(lines, line)
+    end
 
-            local date_part, time_part
-            datetime = datetime:lower()
-            time_part = datetime:match("(%d%d:%d%d)")
-            local base = datetime:gsub("(%d%d:%d%d)", ""):gsub("%s+", " ")
+    for i = 1, #lines, 2 do
+        local title = lines[i] and lines[i]:match("^%s*(.-)%s*$")
+        local datetime = lines[i + 1] and lines[i + 1]:match("^%s*(.-)%s*$") or ""
 
-            if base:find("day after tomorrow") then
-                date_part = os.date("%Y-%m-%d", os.time() + 2 * 86400)
-            elseif base:find("tomorrow") then
-                date_part = os.date("%Y-%m-%d", os.time() + 86400)
-            elseif base:find("today") then
-                date_part = os.date("%Y-%m-%d")
-            else
-                date_part = datetime:match("%d%d%d%d%-%d%d%-%d%d") or ""
+        if title and datetime ~= "" then
+            local day_abbrev, time_str = datetime:match("(%a+)%s+at%s+(%d%d:%d%d)")
+            if day_abbrev and time_str then
+                table.insert(event_list, {
+                    title = title,
+                    time = time_str,
+                    date = day_abbrev:upper():sub(1, 3)
+                })
             end
-
-            local day_abbrev = ""
-            if date_part ~= "" then
-                local y, m, d = date_part:match("(%d+)-(%d+)-(%d+)")
-                if y and m and d then
-                    local timestamp = os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(d) })
-                    day_abbrev = os.date("%a", timestamp):upper():sub(1, 3)
-                end
-            end
-
-            if #title > 40 then
-                title = title:sub(1, 37) .. "..."
-            end
-
-            table.insert(event_list,
-                { title = title, time = time_part or "", date = day_abbrev or "", raw_date = date_part })
         end
     end
 
-    local limited = {}
-    for i = 1, math.min(7, #event_list) do
-        table.insert(limited, event_list[i])
-    end
-
-    return limited
+    return event_list
 end
 
 local function count_today_events()
-    local handle = io.popen(
-        "icalbuddy -n -nc -npn -b '' -ps '|%|' -po title,datetime -iep title,datetime -tf '%H:%M' -df '%Y-%m-%d' eventsToday")
+    local handle = io.popen("icalbuddy -n -nc -npn -b '' eventsToday")
     if not handle then return 0 end
     local result = handle:read("*a")
     handle:close()
@@ -96,112 +105,134 @@ local function count_today_events()
     for _ in result:gmatch("[^\r\n]+") do
         count = count + 1
     end
-    return count
+    return count // 2
 end
 
 local function clear_popup_items()
-    for _, name in ipairs(calendarPopupItems) do
-        sbar.remove(name)
-    end
-    calendarPopupItems = {}
+    for _, name in ipairs(popup_items) do sbar.remove(name) end
+    popup_items = {}
 end
 
-local function update_popup()
-    clear_popup_items()
+local function add_wrapped_item(name, text, color, font_style)
+    sbar.add("item", name, {
+        position = "popup." .. constants.items.EVENTS,
+        icon = { drawing = "off" },
+        label = {
+            string = text,
+            color = color,
+            font = { size = 11, style = font_style },
+            padding_left = 15,
+            padding_right = 15,
+            y_offset = 0,
+            align = "left",
+            width = "dynamic"
+        },
+    })
+    table.insert(popup_items, name)
+end
 
-    local event_list = get_upcoming_events()
+local function update_today_popup()
+    clear_popup_items()
+    local event_list = get_today_events()
+
+    local header = constants.items.EVENTS .. ".popup.header.today"
+    sbar.add("item", header, {
+        position = "popup." .. constants.items.EVENTS,
+        icon = { drawing = "off" },
+        label = {
+            string = string.format("TODAY'S EVENTS [%d]", #event_list),
+            color = settings.colors.evt,
+            font = { size = 12, style = "bold" },
+            padding_left = 15,
+            padding_right = 15,
+            width = 220
+        },
+    })
+    table.insert(popup_items, header)
 
     if #event_list == 0 then
-        events:set({
-            icon = { string = settings.icons.text.calendar }
-        })
-        local name = constants.items.EVENTS .. ".popup.row_0"
-        sbar.add("item", name, {
-            position = "popup." .. events.name,
-            icon = { drawing = "off" },
-            label = {
-                string = "No events scheduled",
-                color = settings.colors.white,
-                font = { size = 11 },
-            },
-        })
-        table.insert(calendarPopupItems, name)
+        add_wrapped_item(constants.items.EVENTS .. ".popup.row_0", "No events scheduled", settings.colors.white, nil)
     else
         for i, event in ipairs(event_list) do
-            local name = constants.items.EVENTS .. ".popup.row_" .. i
-            sbar.add("item", name, {
-                position = "popup." .. events.name,
-                icon = { drawing = "off" },
-                label = {
-                    string = string.format("%s %s | %s", event.date, event.time ~= "" and event.time or " | ",
-                        event.title),
-                    color = settings.colors.white,
-                    font = { size = 11 },
-                },
-            })
-            table.insert(calendarPopupItems, name)
+            local label_str = string.format("%s | %s", event.time, event.title)
+            add_wrapped_item(constants.items.EVENTS .. ".popup.today_" .. i, label_str, settings.colors.white,
+                event.is_current and "bold" or nil)
         end
     end
 end
 
-events:subscribe("mouse.entered", function()
-    events:set({ label = { string = count_today_events() } })
+local function update_upcoming_popup()
+    clear_popup_items()
+    local event_list = get_upcoming_events()
 
-    sbar.animate("tanh", 15, function()
-        events:set({
-            label = { width = "dynamic" },
-        })
-    end)
-end)
+    local header = constants.items.EVENTS .. ".popup.header.upcoming"
+    sbar.add("item", header, {
+        position = "popup." .. constants.items.EVENTS,
+        icon = { drawing = "off" },
+        label = {
+            string = "UPCOMING EVENTS",
+            color = settings.colors.evt,
+            font = { size = 12, style = "bold" },
+            padding_left = 15,
+            padding_right = 15,
+            width = 220
+        },
+    })
+    table.insert(popup_items, header)
 
-local popup_visible = false
-
-events:subscribe("mouse.exited", function()
-    local bgAlpha = popup_visible and 0.3 or 0.0
-    sbar.animate("tanh", 15, function()
-        events:set({
-            label = { width = 0 },
-            background = { color = settings.colors.with_alpha(settings.colors.evt, bgAlpha) },
-        })
-    end)
-end)
-
-events:subscribe("mouse.clicked", function()
-    popup_visible = not popup_visible
-
-    if popup_visible then
-        update_popup()
-        events:set({ popup = { drawing = true } })
-        sbar.animate("tanh", 15, function()
-            events:set({
-                popup = { label = { color = settings.colors.with_alpha(settings.colors.white, 1.0) }, background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } },
-            })
-        end)
+    if #event_list == 0 then
+        add_wrapped_item(constants.items.EVENTS .. ".popup.row_0", "No upcoming events", settings.colors.white, nil)
     else
-        sbar.animate("tanh", 15, function()
-            events:set({
-                popup = { label = { color = settings.colors.with_alpha(settings.colors.white, 0.0) }, background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } },
-            })
-        end)
+        for i, event in ipairs(event_list) do
+            local label_str = string.format("%s | %s | %s", event.date, event.time, event.title)
+            add_wrapped_item(constants.items.EVENTS .. ".popup.upcoming_" .. i, label_str, settings.colors.white, nil)
+        end
+    end
+end
 
+local function toggle_popup(mode)
+    if popup_visible and popup_mode == mode then
+        popup_visible = false
+        sbar.animate("tanh", 15, function()
+            events:set({ label = { width = 0 }, background = { color = settings.colors.with_alpha(settings.colors.evt, 0.0) } })
+        end)
         sbar.delay(0.2, function()
             events:set({ popup = { drawing = false } })
             clear_popup_items()
         end)
+        return
     end
+    popup_mode = mode
+    popup_visible = true
+    events:set({ popup = { drawing = true } })
+    sbar.delay(0.05, function()
+        if mode == "today" then update_today_popup() else update_upcoming_popup() end
+        sbar.animate("tanh", 15, function()
+            events:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) }, width = 240 } })
+        end)
+    end)
+end
+
+events:subscribe("mouse.entered", function()
+    events:set({ label = { string = count_today_events() } })
+    sbar.animate("tanh", 15, function() events:set({ label = { width = "dynamic" } }) end)
+end)
+
+events:subscribe("mouse.exited", function()
+    local bgAlpha = popup_visible and 0.3 or 0.0
+    sbar.animate("tanh", 15,
+        function() events:set({ label = { width = 0 }, background = { color = settings.colors.with_alpha(settings.colors.evt, bgAlpha) } }) end)
+end)
+
+events:subscribe("mouse.clicked", function(env)
+    if env.BUTTON == "left" then toggle_popup("today") elseif env.BUTTON == "right" then toggle_popup("upcoming") end
 end)
 
 events:subscribe("popup_escape", function()
     popup_visible = false
     sbar.animate("tanh", 15, function()
-        events:set({
-            icon = { color = settings.colors.evt },
-            label = { width = 0 },
-            background = { color = settings.colors.with_alpha(settings.colors.evt, 0.0) },
-        })
-        events:set({
-            popup = { label = { color = settings.colors.with_alpha(settings.colors.white, 0.0) }, background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } },
-        })
+        events:set({ icon = { color = settings.colors.evt }, label = { width = 0 }, background = { color = settings.colors.with_alpha(settings.colors.evt, 0.0) } })
+        events:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } } })
     end)
     sbar.delay(0.2, function()
         events:set({ popup = { drawing = false } })

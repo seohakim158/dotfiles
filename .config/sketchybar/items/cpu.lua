@@ -7,6 +7,19 @@ local is_hovering = false
 
 sbar.exec("killall cpu_load >/dev/null; $CONFIG_DIR/helpers/event_providers/cpu_load/bin/cpu_load cpu_update 3.0 &")
 
+local cpu_back = sbar.add("item", "cpu.background", {
+    position = "q",
+    icon = { drawing = false },
+    label = { drawing = false },
+    background = {
+        border_color = settings.colors.gra1,
+        height = 30,
+        drawing = true,
+    },
+    width = 64,
+    padding_right = 7,
+})
+
 local cpu_sys = sbar.add("graph", "cpu.sys", 50, {
     position = "q",
     graph = { color = settings.colors.gra4 },
@@ -15,6 +28,7 @@ local cpu_sys = sbar.add("graph", "cpu.sys", 50, {
         border_color = { alpha = 0 },
         drawing = true,
         padding_left = 0,
+        padding_right = -70,
     },
 })
 
@@ -33,7 +47,7 @@ local cpu_user = sbar.add("graph", "cpu.user", 50, {
         align = "right",
         padding_right = 0,
         width = 0,
-        y_offset = 7,
+        y_offset = 5,
     },
     padding_left = 5,
     padding_right = -71,
@@ -52,8 +66,9 @@ local function set_label()
             label = {
                 string = string.format("%s - %02d%%", settings.icons.text.geek.cpu, last_total),
                 color = cpu_color,
-            },
+            }
         })
+        cpu_back:set({ background = { border_color = cpu_color } })
     end
 end
 

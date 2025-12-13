@@ -1,16 +1,12 @@
 #!/bin/bash
-
 STATE_FILE="$HOME/.dotfiles/.config/aerospace_sticky_toggle.txt"
-FOCUSED_FILE="$HOME/.dotfiles/.config/aerospace_focused_window.txt"
 
-focused_window=$(aerospace list-windows --focused | awk -F '|' '{print $1}' | xargs)
+focused_window=$(aerospace list-windows --focused --format '%{window-id}' | xargs)
+stored_window=$(cat "$STATE_FILE" 2>/dev/null | xargs)
 
-if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE")" = "0" ]; then
-    echo "1" > "$STATE_FILE"
-
-    if [ -n "$focused_window" ]; then
-        echo "$focused_window" > "$FOCUSED_FILE"
-    fi
+if [ "$stored_window" != "$focused_window" ]; then
+    echo "$focused_window" > "$STATE_FILE"
 else
-    echo "0" > "$STATE_FILE"
+    [ -n "$stored_window" ] && aerospace move-node-to-workspace --window-id "$stored_window" "$AEROSPACE_FOCUSED_WORKSPACE"
+    > "$STATE_FILE"
 fi

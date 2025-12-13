@@ -1,14 +1,16 @@
 local constants = require("constants")
 local settings = require("config.settings")
+local animations = require("config.animations")
 
 local weatherItem = sbar.add("item", constants.items.WEATHER .. ".value", {
     position = "right",
     update_freq = 900,
     icon = {
-        padding_left = 12,
+        width = 38,
+        align = "center",
         string = "􀇃",
         font = { size = 14.0 },
-        color = settings.colors.wtr
+        color = settings.colors.wtr,
     },
     label = {
         font = { size = 12.0 },
@@ -20,8 +22,7 @@ local weatherItem = sbar.add("item", constants.items.WEATHER .. ".value", {
     },
     background = {
         drawing = true,
-        height = 28,
-        border_color = settings.colors.wtr,
+        border_color = settings.colors.wtr
     },
     padding_left = 0,
     padding_right = settings.dimens.padding.spacing,
@@ -32,44 +33,34 @@ local weatherBracket = sbar.add("bracket", constants.items.WEATHER .. ".bracket"
         align = "center",
         background = {
             drawing = true,
-            height = 28,
             color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0),
             border_color = settings.colors.wtr,
         },
     },
 })
 
-local iconRow = sbar.add("item", {
-    position = "popup." .. weatherBracket.name,
-    background = { height = 24 },
-    icon = {
-        drawing = "off"
-    },
-    label = {
-        string = "􀇃   􀇃   􀇃",
-        font = { size = 16.0 },
-        padding_left = 15,
-        padding_right = 15,
-        align = "center",
-        width = "dynamic"
-    },
-})
+local todayIndex = tonumber(os.date("%w")) -- 0=Sunday, 6=Saturday
+local days = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" }
 
-local tempRow = sbar.add("item", {
-    position = "popup." .. weatherBracket.name,
-    background = { height = 20 },
-    icon = {
-        drawing = "off"
-    },
-    label = {
-        string = "??°    ??°    ??°",
-        font = { size = settings.dimens.text.label },
-        padding_left = 15,
-        padding_right = 15,
-        align = "center",
-        width = "dynamic"
-    },
-})
+local popupRows = {}
+for i = 1, 3 do
+    local dayName = days[((todayIndex + i) % 7) + 1] or "???"
+    local placeholder = string.format("%s  |  ??  |  ?°C", dayName)
+
+    popupRows[i] = sbar.add("item", {
+        position = "popup." .. weatherBracket.name,
+        background = { height = 22 },
+        icon = { drawing = "off" },
+        label = {
+            string = placeholder,
+            font = { size = settings.dimens.text.label },
+            padding_left = 10,
+            padding_right = 10,
+            align = "center",
+            width = "dynamic"
+        },
+    })
+end
 
 local function getWeatherIcon(condition)
     local icon = "􀇃"
@@ -113,16 +104,14 @@ local function populatePopup()
     sbar.exec([[
         DATA=$(curl -s --max-time 10 'https://wttr.in/?format=j1&lang=en' 2>/dev/null)
         if [ -z "$DATA" ] || [ "$DATA" = "null" ]; then
-            echo "??|􀇃"
-            echo "??|􀇃"
-            echo "??|􀇃"
+            echo "??|Unknown"
+            echo "??|Unknown"
+            echo "??|Unknown"
             exit 0
         fi
 
         for i in 0 1 2; do
-            # Average temperature for the day
             TEMP=$(echo "$DATA" | jq -r ".weather[$i].avgtempC // \"??\"")
-            # Representative condition (midday ~ hour[4])
             COND=$(echo "$DATA" | jq -r ".weather[$i].hourly[4].weatherDesc[0].value // \"Unknown\"")
             echo "${TEMP}|${COND}"
         done
@@ -132,141 +121,85 @@ local function populatePopup()
             table.insert(lines, line:match("^%s*(.-)%s*$"))
         end
 
-        local temps, icons = {}, {}
+        local hour = tonumber(os.date("%H"))
+        local todayIndex = tonumber(os.date("%w")) -- 0=Sunday, 6=Saturday
+        local days = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" }
+
         for i = 1, 3 do
             local temp, cond = lines[i]:match("([^|]+)|([^|]+)")
             temp = temp or "??"
             cond = cond or "Unknown"
-            table.insert(temps, temp)
-            table.insert(icons, getWeatherIcon(cond))
+
+            local icon = adjustIconForNighttime(getWeatherIcon(cond), hour)
+            local dayName = days[((todayIndex + i) % 7) + 1] or "???"
+            local labelStr = string.format("%s  |  %s  |  %s°C", dayName, icon, temp)
+
+            popupRows[i]:set({ label = { string = labelStr } })
         end
-
-        local iconString = table.concat(icons, "   ")
-        local tempString = table.concat(temps, "°    ") .. "°"
-
-        iconRow:set({ label = { string = iconString } })
-        tempRow:set({ label = { string = tempString } })
     end)
 end
 
 local function updateWeather()
-    sbar.exec([[
-        DATA=$(curl -s --max-time 10 'https://wttr.in/?format=j1&lang=en' 2>/dev/null)
-        if [ -z "$DATA" ] || [ "$DATA" = "null" ]; then
-            echo "??|􀇃|Unknown"
-            exit 0
-        fi
+    sbar.delay(0.15, function()
+        sbar.exec([[
+            DATA=$(curl -s --max-time 10 'https://wttr.in/?format=j1&lang=en' 2>/dev/null)
+            if [ -z "$DATA" ] || [ "$DATA" = "null" ]; then
+                echo "??|􀇃|Unknown"
+                exit 0
+            fi
 
-        TEMP=$(echo "$DATA" | jq -r '.current_condition[0].temp_C // "??"')
-        COND=$(echo "$DATA" | jq -r '.current_condition[0].weatherDesc[0].value // "Unknown"')
+            TEMP=$(echo "$DATA" | jq -r '.current_condition[0].temp_C // "??"')
+            COND=$(echo "$DATA" | jq -r '.current_condition[0].weatherDesc[0].value // "Unknown"')
 
-        ICON="􀇃"
-        case "$COND" in
-            *"Clear"*|*"Sunny"*) ICON="􀆮";;
-            *"Partly cloudy"*) ICON="􀇕";;
-            *"Cloudy"*|*"Overcast"*) ICON="􀇃";;
-            *"Light rain"*|*"Patchy rain"*) ICON="􀇗";;
-            *"Moderate rain"*|*"Heavy rain"*|*"Rain"*|*"Drizzle"*) ICON="􀇇";;
-            *"Thunder"*|*"Storm"*) ICON="􀇟";;
-            *"Snow"*) ICON="􀇏";;
-            *"Mist"*|*"Fog"*) ICON="􀇣";;
-        esac
+            ICON="􀇃"
+            case "$COND" in
+                *"Clear"*|*"Sunny"*) ICON="􀆮";;
+                *"Partly cloudy"*) ICON="􀇕";;
+                *"Cloudy"*|*"Overcast"*) ICON="􀇃";;
+                *"Light rain"*|*"Patchy rain"*) ICON="􀇗";;
+                *"Moderate rain"*|*"Heavy rain"*|*"Rain"*|*"Drizzle"*) ICON="􀇇";;
+                *"Thunder"*|*"Storm"*) ICON="􀇟";;
+                *"Snow"*) ICON="􀇏";;
+                *"Mist"*|*"Fog"*) ICON="􀇣";;
+            esac
 
-        echo "${TEMP}|${ICON}|${COND}"
-    ]], function(output)
-        local temp, icon = output:match("([^|]*)|([^|]*)")
-        temp = temp or "??"
-        icon = icon or "􀇃"
+            echo "${TEMP}|${ICON}|${COND}"
+        ]], function(output)
+            local temp, icon = output:match("([^|]*)|([^|]*)")
+            temp = temp or "??"
+            icon = icon or "􀇃"
+            icon = icon:match("^%s*(.-)%s*$")
 
-        icon = icon:match("^%s*(.-)%s*$")
+            local hour = tonumber(os.date("%H"))
+            icon = adjustIconForNighttime(icon, hour)
 
-        local hour = tonumber(os.date("%H"))
-        icon = adjustIconForNighttime(icon, hour)
-
-        weatherItem:set({
-            icon = { string = icon },
-            label = { string = temp .. "°C" }
-        })
+            weatherItem:set({
+                icon = { string = icon },
+                label = { string = temp .. "°C" }
+            })
+        end)
     end)
 end
 
-local function hide_detail()
-    weatherItem:set({
-        label = {
-            width = 0,
-        },
-    })
-end
+animations.attach_interactions(weatherItem.name, settings.colors.wtr, {
+    bracket_name = weatherBracket.name,
+    on_left_click = function()
+        local todayIndex = tonumber(os.date("%w"))
+        local days = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" }
 
-local function show_detail()
-    weatherItem:set({
-        label = {
-            width = "dynamic",
-        },
-    })
-end
-
-weatherItem:subscribe("mouse.entered", function()
-    sbar.animate("tanh", 15, show_detail)
-end)
-
-weatherItem:subscribe("mouse.exited", function()
-    sbar.animate("tanh", 15, hide_detail)
-end)
-
-local function togglePopup()
-    local popup = weatherBracket:query().popup
-    local shouldDraw = popup.drawing == "off"
-
-    if shouldDraw then
-        weatherBracket:set({ popup = { drawing = true } })
-        sbar.animate("tanh", 15, function()
-            weatherBracket:set({
-                popup = {
-                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) }
-                }
+        for i = 1, 3 do
+            local dayName = days[((todayIndex + i) % 7) + 1] or "???"
+            popupRows[i]:set({
+                label = { string = string.format("%s  |  ??  |  ?°C", dayName) }
             })
-        end)
+        end
+
         populatePopup()
-    else
-        sbar.animate("tanh", 15, function()
-            weatherBracket:set({
-                popup = {
-                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) }
-                }
-            })
-        end)
-        sbar.delay(0.2, function()
-            weatherBracket:set({ popup = { drawing = false } })
-        end)
-    end
-end
-
-weatherItem:subscribe("mouse.clicked", function(env)
-    if env.BUTTON == "right" then
+    end,
+    on_right_click = function()
         sbar.exec("open 'https://wttr.in'")
-    else
-        togglePopup()
-    end
-
-    local popupVisible = weatherBracket:query().popup.drawing == "on"
-    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.wtr, 0.3)
-        or settings.colors.with_alpha(settings.colors.wtr, 0.0)
-
-    sbar.animate("tanh", 15, function()
-        weatherItem:set({ background = { color = bgColor } })
-    end)
-end)
-
-weatherItem:subscribe("popup_escape", function()
-    sbar.animate("tanh", 15, function()
-        weatherBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } } })
-        weatherItem:set({ background = { color = settings.colors.with_alpha(settings.colors.wtr, 0.0) } })
-    end)
-    sbar.delay(0.2, function()
-        weatherBracket:set({ popup = { drawing = false } })
-    end)
-end)
+    end,
+})
 
 weatherItem:subscribe("routine", updateWeather)
 weatherItem:subscribe("forced", updateWeather)

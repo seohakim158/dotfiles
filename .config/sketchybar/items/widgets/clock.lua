@@ -16,7 +16,6 @@ local clockBorder = sbar.add("item", constants.items.CALENDAR .. ".border", {
     },
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.clk,
     },
 })
@@ -32,7 +31,7 @@ sbar.add("item", constants.items.CALENDAR .. ".spacer", {
 local clock = sbar.add("item", constants.items.CALENDAR, {
     position = "right",
     icon = {
-        font = { size = settings.dimens.text.label },
+        font = { size = settings.dimens.text.label, style = "bold" },
         padding_right = 0,
         width = 84,
         align = "right",

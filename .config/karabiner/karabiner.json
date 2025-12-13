@@ -5,135 +5,6 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "manipulators": [
-                            {
-                                "description": "Remap shift backspace to function backspace",
-                                "from": {
-                                    "key_code": "delete_or_backspace",
-                                    "modifiers": { "mandatory": ["shift"] }
-                                },
-                                "to": [
-                                    {
-                                        "key_code": "delete_or_backspace",
-                                        "modifiers": ["fn"]
-                                    }
-                                ],
-                                "type": "basic"
-                            }
-                        ],
-                        "title": "Confirm Quit Safari Once"
-                    },
-                    {
-                        "description": "F1/F2/F10/F11/F12 instant media control via Lunar and osascript",
-                        "enabled": false,
-                        "manipulators": [
-                            {
-                                "from": { "key_code": "f1" },
-                                "to": [{ "shell_command": "~/.local/bin/brightness_dec" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": { "key_code": "f2" },
-                                "to": [{ "shell_command": "~/.local/bin/brightness_inc" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": { "key_code": "f10" },
-                                "to": [
-                                    {
-                                        "repeat": true,
-                                        "shell_command": "osascript -e 'set cur to output muted of (get volume settings)' -e 'set volume output muted (not cur)'"
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "from": { "key_code": "f11" },
-                                "to": [
-                                    {
-                                        "repeat": true,
-                                        "shell_command": "osascript -e 'set cur to output volume of (get volume settings)' -e 'set cur to cur - 6' -e 'if cur < 0 then set cur to 0' -e 'set volume output volume cur'"
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "from": { "key_code": "f12" },
-                                "to": [
-                                    {
-                                        "repeat": true,
-                                        "shell_command": "osascript -e 'set cur to output volume of (get volume settings)' -e 'set cur to cur + 6' -e 'if cur > 100 then set cur to 100' -e 'set volume output volume cur'"
-                                    }
-                                ],
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
-                        "description": "Aerospace workspace F3-F6 controls",
-                        "manipulators": [
-                            {
-                                "from": {
-                                    "key_code": "f3",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [],
-                                "to_after_key_up": [{ "shell_command": "/opt/homebrew/bin/aerospace list-workspaces --monitor focused --empty no | /opt/homebrew/bin/aerospace workspace prev" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "f4",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [],
-                                "to_after_key_up": [{ "shell_command": "open '/Users/davidseohakim/.config/aerospace/focus-left.app'" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "f5",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [],
-                                "to_after_key_up": [{ "shell_command": "open '/Users/davidseohakim/.config/aerospace/focus-right.app'" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "f6",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [],
-                                "to_after_key_up": [{ "shell_command": "/opt/homebrew/bin/aerospace list-workspaces --monitor focused --empty no | /opt/homebrew/bin/aerospace workspace next" }],
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
-                        "manipulators": [
-                            {
-                                "conditions": [
-                                    {
-                                        "bundle_identifiers": [
-                                            "^org\\.qutebrowser\\.qutebrowser$"
-                                        ],
-                                        "type": "frontmost_application_if"
-                                    }
-                                ],
-                                "description": "Command+Q → show confirm dialog in Qutebrowser",
-                                "from": {
-                                    "key_code": "q",
-                                    "modifiers": { "mandatory": ["command"] }
-                                },
-                                "to": [],
-                                "to_after_key_up": [{ "shell_command": "osascript -e 'display alert \"Are you sure you want to quit qutebrowser?\" message \"Any unsaved data in tabs will be lost.\" buttons {\"􀆧 Cancel\", \"􀅇 Quit\"} cancel button \"􀆧 Cancel\" giving up after 60' -e 'if button returned of result is \"􀅇 Quit\" then tell application \"qutebrowser\" to quit'" }],
-                                "type": "basic"
-                            }
-                        ],
-                        "title": "Confirm Quit Qutebrowser Inline"
-                    },
-                    {
                         "description": "Change shortcuts in qutebrowser (preserve original)",
                         "manipulators": [
                             {
@@ -211,10 +82,6 @@
                                 "to": [
                                     {
                                         "key_code": "3",
-                                        "modifiers": ["command", "option"]
-                                    },
-                                    {
-                                        "key_code": "3",
                                         "modifiers": ["control", "option"]
                                     }
                                 ],
@@ -239,10 +106,6 @@
                                 "to": [
                                     {
                                         "key_code": "2",
-                                        "modifiers": ["command", "option"]
-                                    },
-                                    {
-                                        "key_code": "2",
                                         "modifiers": ["control", "option"]
                                     }
                                 ],
@@ -265,10 +128,6 @@
                                     }
                                 },
                                 "to": [
-                                    {
-                                        "key_code": "1",
-                                        "modifiers": ["command", "option"]
-                                    },
                                     {
                                         "key_code": "1",
                                         "modifiers": ["control", "option"]
@@ -519,10 +378,6 @@
                                 "to": [
                                     {
                                         "key_code": "comma",
-                                        "modifiers": ["command"]
-                                    },
-                                    {
-                                        "key_code": "comma",
                                         "modifiers": ["control"]
                                     }
                                 ],
@@ -545,10 +400,6 @@
                                     }
                                 },
                                 "to": [
-                                    {
-                                        "key_code": "period",
-                                        "modifiers": ["command"]
-                                    },
                                     {
                                         "key_code": "period",
                                         "modifiers": ["control"]
@@ -799,7 +650,7 @@
                                 "to": [
                                     {
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["command"]
+                                        "modifiers": ["control"]
                                     },
                                     {
                                         "key_code": "home",
@@ -917,6 +768,48 @@
                                 "type": "basic"
                             }
                         ]
+                    },
+                    {
+                        "manipulators": [
+                            {
+                                "description": "Remap shift backspace to function backspace",
+                                "from": {
+                                    "key_code": "delete_or_backspace",
+                                    "modifiers": { "mandatory": ["shift"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "delete_or_backspace",
+                                        "modifiers": ["fn"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ],
+                        "title": "Confirm Quit Safari Once"
+                    },
+                    {
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^org\\.qutebrowser\\.qutebrowser$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "description": "Command+Q → show confirm dialog in Qutebrowser",
+                                "from": {
+                                    "key_code": "q",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [],
+                                "to_after_key_up": [{ "shell_command": "osascript -e 'display alert \"Are you sure you want to quit qutebrowser?\" message \"Any unsaved data in tabs will be lost.\" buttons {\"􀆧 Cancel\", \"􀅇 Quit\"} cancel button \"􀆧 Cancel\" giving up after 60' -e 'if button returned of result is \"􀅇 Quit\" then tell application \"qutebrowser\" to quit'" }],
+                                "type": "basic"
+                            }
+                        ],
+                        "title": "Confirm Quit Qutebrowser Inline"
                     },
                     {
                         "description": "Hold key to temporarily switch input source (using IDs)",

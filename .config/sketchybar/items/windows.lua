@@ -50,7 +50,7 @@ local function updateWindows(animate)
         sbar.exec(constants.aerospace.LIST_ALL_WORKSPACES, function(allWorkspacesOutput)
             local nonFocusedWorkspaces = {}
             for ws in allWorkspacesOutput:gmatch("[^\n]+") do
-                if ws ~= focusedWorkspace then table.insert(nonFocusedWorkspaces, ws) end
+                table.insert(nonFocusedWorkspaces, ws) --  if ws ~= focusedWorkspace then table.insert(nonFocusedWorkspaces, ws) end
             end
 
             local windows = {}
@@ -100,13 +100,11 @@ local function updateWindows(animate)
                                 local item = sbar.add("item", itemId, {
                                     label = {
                                         string = "[" .. w.workspace .. "] " .. displayTitle,
-                                        color = settings.colors.white,
                                         align = "center",
                                     },
                                     icon = {
                                         font = settings.fonts.icons(),
                                         string = settings.icons.apps[w.app] or settings.icons.apps.default,
-                                        color = settings.colors.white,
                                         align = "center",
                                     },
                                     width = itemWidth,

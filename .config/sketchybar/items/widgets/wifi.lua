@@ -2,7 +2,7 @@ local constants = require("constants")
 local settings = require("config.settings")
 
 local popupWidth <const> = settings.dimens.graphics.popup.width + 50
-local currentWifiColor = settings.colors.white
+local currentWifiColor
 
 local wifi = sbar.add("item", constants.items.WIFI, {
     position = "right",
@@ -11,7 +11,6 @@ local wifi = sbar.add("item", constants.items.WIFI, {
     label = { padding_right = 12 },
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.wfi,
     },
 })
@@ -21,7 +20,6 @@ local wifiBracket = sbar.add("bracket", constants.items.WIFI .. ".bracket", { wi
         align = "center",
         background = {
             drawing = true,
-            height = 28,
             border_color = settings.colors.wfi,
             color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0),
         },
@@ -38,6 +36,7 @@ local ssid = sbar.add("item", {
         font = { style = settings.fonts.styles.bold, size = settings.dimens.text.label },
         max_chars = 18,
         string = "Loading…",
+        color = settings.colors.wfi,
     },
 })
 

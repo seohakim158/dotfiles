@@ -24,14 +24,15 @@ local items <const> = {
     BATTERY = "widgets.battery",
     CALENDAR = "widgets.clock",
     WEATHER = "widgets.weather",
+    KAKAOTALK = "widgets.kakaotalk",
 }
 
 local aerospace <const> = {
-    LIST_ALL_WORKSPACES = "aerospace list-workspaces --all | grep -v -E '􀎡'",
+    LIST_ALL_WORKSPACES = "aerospace list-workspaces --monitor focused | grep -v -E '􀎡'",
     GET_CURRENT_WORKSPACE = "aerospace list-workspaces --focused",
     LIST_WINDOWS =
     "aerospace list-windows --workspace focused --format \"id=%{window-id}, app=%{app-name}, name=%{window-title}\"",
-    LIST_EVERY_WINDOW = "aerospace list-windows --all --format \"workspace=%{workspace}, app=%{app-name}\"",
+    LIST_EVERY_WINDOW = "aerospace list-windows --monitor focused --format \"workspace=%{workspace}, app=%{app-name}\"",
     GET_CURRENT_WINDOW = "aerospace list-windows --focused --format 'id=%{window-id},app=%{app-name}'",
 }
 

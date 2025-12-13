@@ -6,6 +6,19 @@ local visible = true
 sbar.exec(
     "killall network_load >/dev/null; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load en0 network_update 3.0 &")
 
+sbar.add("item", "wifi.background", {
+    position = "q",
+    icon = { drawing = false },
+    label = { drawing = false },
+    background = {
+        border_color = settings.colors.gra4, -- fix later
+        height = 30,
+        drawing = true,
+    },
+    width = 67,
+    padding_right = 13,
+})
+
 local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
     position = "q",
     graph = {
@@ -22,17 +35,17 @@ local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
-        y_offset = -7,
+        y_offset = -5,
     },
     label = {
-        string = "down ??%",
+        string = "dn ??%",
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
         width = 0,
-        y_offset = -7,
+        y_offset = -5,
     },
-    padding_right = 5,
+    padding_right = -49,
     update_freq = 3,
 })
 
@@ -52,7 +65,7 @@ local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
-        y_offset = 7,
+        y_offset = 5,
     },
     label = {
         string = "up ??%",
@@ -60,7 +73,7 @@ local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
         align = "right",
         padding_right = 0,
         width = 0,
-        y_offset = 7,
+        y_offset = 5,
     },
     padding_right = -68,
     update_freq = 3,
@@ -87,8 +100,8 @@ wifiUpGraph:subscribe("network_update", function(env)
     local upload = env.upload
     local download = env.download
 
-    local upColor = (upload == "000 Bps") and settings.colors.grey or settings.colors.gra1
-    local downColor = (download == "000 Bps") and settings.colors.grey or settings.colors.gra4
+    local upColor = (upload == "000 Bps") and settings.colors.gray or settings.colors.gra1
+    local downColor = (download == "000 Bps") and settings.colors.gray or settings.colors.gra4
 
     wifiUpGraph:set({
         icon = { color = settings.colors.with_alpha(upColor, 1) },

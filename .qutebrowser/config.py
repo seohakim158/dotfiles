@@ -1,4 +1,4 @@
-# ~/.qutebrowser/config.py
+from qutebrowser.api import interceptor
 
 config.load_autoconfig(False)
 
@@ -42,8 +42,11 @@ c.url.searchengines = {
     "DEFAULT": "https://www.google.com/search?q={}",
     "r": "https://www.reddit.com/r/{}",
     "w": "https://en.wikipedia.org/wiki/{}",
+    "t": "https://translate.google.com/?sl=auto&tl=en&text={}",
     "n": "https://namu.wiki/w/{}",
-    "ㅜ": "https://search.naver.com/search.naver?where=nexearch&sm=top_hty&fbm=0&ie=utf8&query={}&ackey=rimhp1yr",
+    "g": "https://github.com/{}",
+    "p": "https://paper.sc/search/?as=page&query={}",
+    "ㄴ": "https://search.naver.com/search.naver?where=nexearch&sm=top_hty&fbm=0&ie=utf8&query={}&ackey=rimhp1yr",
 }
 
 # Completion (search suggestions popup)
@@ -247,6 +250,7 @@ config.bind(",", "search-prev")
 config.bind(".", "search-next")
 config.bind("/", "cmd-set-text /")
 config.bind("`", "config-source")
+config.bind("~", "greasemonkey-reload")
 config.bind("-", "zoom-out -q")
 config.bind("=", "zoom-in -q")
 config.bind("0", "zoom 100 -q")
@@ -271,7 +275,8 @@ for idx, key in enumerate(extra_keys):
 config.bind("Qx", "quit")
 config.bind("Qc", "close")
 config.bind("Qs", "quit --save")
-config.bind("W", "tab-only -P keep")
+config.bind("Wt", "tab-only -P keep")
+config.bind("Ww", "window-only")
 config.bind("E", "macro-run")
 config.bind("R", "macro-record")
 config.unbind("T")
@@ -289,6 +294,7 @@ config.bind("Yt", "yank title")
 config.bind("U", "undo -w")
 config.bind("O", "cmd-set-text :open {url:pretty}")
 config.bind("V", "cmd-set-text -s :session-delete")
+config.bind("P", "print")
 config.unbind("D")
 config.bind("Dd", "download")
 config.bind("Do", "download-open")
@@ -302,7 +308,6 @@ config.bind("K", "scroll-to-perc 0")
 config.bind("Z", "back -t")
 config.bind("X", "forward -t")
 # config.bind("C", "config-cycle -p -u {url} content.cookies.accept never all ;; reload")
-config.unbind("C")
 config.bind("N", "set-mark scroll")
 
 config.bind("<Escape>", "mode-leave", mode="command")

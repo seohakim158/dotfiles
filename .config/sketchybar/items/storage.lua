@@ -11,34 +11,28 @@ local disk_detail = sbar.add("item", "ssd.detail", {
     label = {
         font = { size = 10.0 },
         width = 0,
-        color = settings.colors.white,
-        padding_right = 0,
+        padding_right = 8,
     },
 })
 
 local disk = sbar.add("item", "ssd", {
     position = "q",
-    background = { drawing = false },
     icon = {
         string = disk_icon,
-        color = settings.colors.white,
+        padding_left = 7,
     },
     label = {
         padding_left = 0,
-        padding_right = 0,
-        color = settings.colors.white,
+        padding_right = 7,
     },
-})
-
-local disk_bracket = sbar.add("bracket", "ssd.bracket", {
-    "ssd.detail",
-    "ssd",
-}, {
-    background = { height = 28 },
+    background = {
+        border_color = settings.colors.gra4,
+        drawing = true,
+    },
+    padding_right = 1,
 })
 
 local function hide_detail()
-    disk_bracket:set({ background = { height = 28 } })
     disk_detail:set({ label = { width = 0 } })
     disk:set({
         label = {
@@ -46,11 +40,11 @@ local function hide_detail()
             padding_left = 0,
             font = { size = 13.0 },
         },
+        background = { height = 30 },
     })
 end
 
 local function show_detail()
-    disk_bracket:set({ background = { height = 35 } })
     disk_detail:set({ label = { width = "dynamic" } })
     disk:set({
         label = {
@@ -58,6 +52,7 @@ local function show_detail()
             padding_left = 37,
             font = { size = 10.0 },
         },
+        background = { height = 35 },
     })
 end
 
@@ -97,7 +92,7 @@ end
 
 local function get_color_for_percent(percent)
     local value = tonumber(percent)
-    if not value then return settings.colors.white end
+    if not value then return settings.colors.gra1 end
 
     if value >= 80 then
         return settings.colors.gra1
@@ -117,6 +112,9 @@ local function update_ssd()
         label = {
             string = percent .. "%",
             color = color,
+        },
+        background = {
+            border_color = color,
         },
     })
 

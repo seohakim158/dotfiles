@@ -6,6 +6,19 @@ local used_swap = 0
 local is_hovering = false
 local visible = true
 
+local ram_back = sbar.add("item", "memory.background", {
+    position = "q",
+    icon = { drawing = false },
+    label = { drawing = false },
+    background = {
+        border_color = settings.colors.gra2,
+        height = 30,
+        drawing = true,
+    },
+    width = 64,
+    padding_right = 8,
+})
+
 local ram = sbar.add("graph", "memory", 50, {
     position = "q",
     graph = { color = settings.colors.gra3 },
@@ -22,9 +35,9 @@ local ram = sbar.add("graph", "memory", 50, {
         align = "right",
         padding_right = 0,
         width = 0,
-        y_offset = 7,
+        y_offset = 5,
     },
-    padding_left = -1,
+    padding_right = -48,
     update_freq = 3,
 })
 
@@ -41,8 +54,9 @@ local function set_label(show_swap)
             label = {
                 string = string.format("%s - %02d%%", settings.icons.text.geek.mem, used_ram),
                 color = mem_color,
-            },
+            }
         })
+        ram_back:set({ background = { border_color = mem_color } })
     end
 end
 

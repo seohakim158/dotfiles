@@ -18,7 +18,6 @@ local inputSource = sbar.add("item", "input_source", {
     padding_right = settings.dimens.padding.spacing,
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.ipt,
     },
 })

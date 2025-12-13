@@ -17,7 +17,7 @@ local reminders_item  = sbar.add("item", constants.items.REMINDERS, {
     icon = { width = 38, align = "center", string = settings.icons.text.reminders, color = settings.colors.rmd },
     label = { width = 0, padding_left = 1, padding_right = 13, color = settings.colors.rmd },
     padding_right = settings.dimens.padding.spacing,
-    background = { drawing = true, height = 28, border_color = settings.colors.rmd },
+    background = { drawing = true, border_color = settings.colors.rmd },
     popup = { drawing = "on", width = 240, background = { border_color = settings.colors.rmd } },
 })
 
@@ -85,7 +85,7 @@ local function update_daily_popup()
     sbar.add("item", header, {
         position = "popup." .. constants.items.REMINDERS,
         icon = { drawing = "off" },
-        label = { string = string.format("DAILY TASKS [%d]", #dailies), color = settings.colors.gray, font = { size = 12, style = "bold" }, padding_left = 7, padding_right = 15, width = 220 },
+        label = { string = string.format("DAILY TASKS [%d]", #dailies), color = settings.colors.rmd, font = { size = 12, style = "bold" }, padding_left = 7, padding_right = 15, width = 220 },
     })
     table.insert(popup_items, header)
     for i, item in ipairs(dailies) do
@@ -100,7 +100,7 @@ local function update_daily_popup()
                 i, i)
         )
     end
-    add_wrapped_item(constants.items.REMINDERS .. ".popup.daily.add", "+ Add...", settings.colors.gray, nil,
+    add_wrapped_item(constants.items.REMINDERS .. ".popup.daily.add", "+ Add...", settings.colors.white, nil,
         "sketchybar --trigger add_daily")
 end
 
@@ -110,7 +110,7 @@ local function update_todo_popup()
     sbar.add("item", header, {
         position = "popup." .. constants.items.REMINDERS,
         icon = { drawing = "off" },
-        label = { string = string.format("TO-DO LIST [%d]", #todos), color = settings.colors.gray, font = { size = 12, style = "bold" }, padding_left = 7, padding_right = 15, width = 220 },
+        label = { string = string.format("TO-DO LIST [%d]", #todos), color = settings.colors.rmd, font = { size = 12, style = "bold" }, padding_left = 7, padding_right = 15, width = 220 },
     })
     table.insert(popup_items, header)
     for i, item in ipairs(todos) do
@@ -128,7 +128,7 @@ local function update_todo_popup()
             ]], i, i)
         )
     end
-    add_wrapped_item(constants.items.REMINDERS .. ".popup.add", "+ Add...", settings.colors.gray, nil,
+    add_wrapped_item(constants.items.REMINDERS .. ".popup.add", "+ Add...", settings.colors.white, nil,
         "sketchybar --trigger add_reminder")
 end
 

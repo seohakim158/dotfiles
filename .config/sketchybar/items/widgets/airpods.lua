@@ -20,7 +20,6 @@ local airpodsItem = sbar.add("item", constants.items.AIRPODS, {
     padding_right = settings.dimens.padding.spacing - 9, --HARD CODED
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.arp,
     },
 })
@@ -68,7 +67,7 @@ local function updateAirpodsPresence()
             airpodsItem:set({
                 icon = { width = isAirpods and "dynamic" or 0 },
                 label = truncated,
-                padding_right = isAirpods and -7 or -9,
+                padding_right = isAirpods and -2 or -9,
             })
         end)
     end)
@@ -91,7 +90,6 @@ airpodsItem:subscribe("mouse.exited", function()
 end)
 
 airpodsItem:subscribe("mouse.clicked", function()
-    -- animate background color on click
     local bgColor = not popupVisible
         and settings.colors.with_alpha(settings.colors.arp, 0.3)
         or settings.colors.with_alpha(settings.colors.arp, 0.0)
@@ -138,7 +136,7 @@ airpodsItem:subscribe("mouse.clicked", function()
                     align = "center",
                     icon = icon,
                     padding_left = 3,
-                    label = { string = label .. ": " .. value .. "%", color = settings.colors.white },
+                    label = { string = label .. ": " .. value .. "%" },
                 })
             end
             add(settings.icons.text.airpods.left, " Left", battery.left, 1)

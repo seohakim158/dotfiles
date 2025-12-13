@@ -22,7 +22,6 @@ local brightnessValue = sbar.add("item", constants.items.BRIGHTNESS .. ".value",
     padding_right = settings.dimens.padding.spacing,
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.brg,
     },
 })
@@ -39,6 +38,8 @@ local brightnessBracket = sbar.add("bracket", constants.items.BRIGHTNESS .. ".br
 
 local brightnessSlider = sbar.add("slider", constants.items.BRIGHTNESS .. ".slider", 250, {
     position = "popup." .. brightnessBracket.name,
+    slider = { highlight_color = settings.colors.brg },
+    click_script = "/Users/davidseohakim/.local/bin/lunar set brightness $PERCENTAGE",
     drawing = false,
 })
 
@@ -126,9 +127,9 @@ local function changeBrightness(env)
 end
 
 brightnessValue:subscribe("brightness_changed", updateBrightness)
-brightnessValue:subscribe("mouse.clicked", function(env)
+brightnessValue:subscribe("mouse.clicked", function()
+    local popupVisible = brightnessBracket:query().popup.drawing == "off"
     toggleBrightnessPopup()
-    local popupVisible = brightnessBracket:query().popup.drawing == "on"
     local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.brg, 0.5)
         or settings.colors.with_alpha(settings.colors.brg, 0.0)
 
@@ -137,13 +138,6 @@ brightnessValue:subscribe("mouse.clicked", function(env)
     end)
 end)
 brightnessValue:subscribe("mouse.scrolled", changeBrightness)
-brightnessSlider:subscribe("mouse.clicked", function(env)
-    local percentage = env.PERCENTAGE
-    sbar.exec("/Users/davidseohakim/.local/bin/lunar set brightness " .. percentage)
-    sbar.delay(0.1, function()
-        brightnessSlider:set({ slider = { percentage = percentage } })
-    end)
-end)
 
 brightnessValue:subscribe("mouse.entered", function()
     sbar.exec("/Users/davidseohakim/.local/bin/lunar get brightness | grep 'brightness:' | grep -o '[0-9]\\+'",
@@ -187,3 +181,5 @@ brightnessValue:subscribe("popup_escape", function()
         brightnessBracket:set({ popup = { drawing = false } })
     end)
 end)
+
+updateBrightness()

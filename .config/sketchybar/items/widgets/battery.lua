@@ -35,7 +35,6 @@ local battery = sbar.add("item", constants.items.BATTERY, {
     },
     background = {
         drawing = true,
-        height = 28,
         border_color = settings.colors.bat,
     },
     padding_left = 0,
@@ -48,7 +47,6 @@ local batteryBracket = sbar.add("bracket", constants.items.BATTERY .. ".bracket"
         align = "center",
         background = {
             drawing = true,
-            height = 28,
             color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0),
             border_color = settings.colors.bat,
         },
@@ -76,6 +74,7 @@ local header       = sbar.add("item", {
         align = "center",
         string = "Remaining: ?%",
         font = { size = 12, style = "bold" },
+        color = settings.colors.bat,
         width = popupWidth,
     },
     label = { drawing = false },
@@ -129,7 +128,7 @@ local function hide_detail()
             padding_left = 7,
             padding_right = 12,
         },
-        background = { height = 28 }
+        background = { height = 30 }
     })
 end
 

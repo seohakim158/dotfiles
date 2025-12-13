@@ -18,7 +18,7 @@ menuCloseWatcher:subscribe("menu_closed", function(env)
         sbar.animate("tanh", 15, function()
             menuItems[idx]:set({
                 label = { color = settings.colors.acc1 },
-                background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) }
+                background = { color = settings.colors.with_alpha(settings.colors.acc1, 0.0) }
             })
         end)
     end
@@ -41,7 +41,7 @@ local function setMenuVisual(idx, animated)
 
     sbar.animate("tanh", 15, function()
         it:set({
-            background = { color = settings.colors.with_alpha(settings.colors.acc3, alpha) }
+            background = { color = settings.colors.with_alpha(settings.colors.acc2, alpha) }
         })
     end)
 
@@ -85,11 +85,11 @@ local function createPlaceholders()
                     size = 12,
                 },
                 color = settings.colors.acc1,
-                padding_left = index == 1 and 0 or 11,
-                padding_right = 11,
+                padding_left = 9,
+                padding_right = 9,
             },
-            height = 36,
-            background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) },
+            padding_left = index == 1 and -10 or 0,
+            background = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0), border_color = settings.colors.acc2 },
             click_script = "$CONFIG_DIR/bridge/menus/bin/menus -s " .. index,
         })
 
@@ -142,7 +142,7 @@ local function updateMenus()
                         drawing = false,
                         width = 0,
                         label = { color = settings.colors.transparent or settings.colors.acc1 },
-                        background = { color = settings.colors.with_alpha(settings.colors.acc3, 0.0) },
+                        background = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0) },
                     })
                 end)
             end
