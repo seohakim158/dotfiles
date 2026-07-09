@@ -37,7 +37,7 @@ local ram = sbar.add("graph", "memory", 50, {
         width = 0,
         y_offset = 5,
     },
-    padding_right = -48,
+    padding_right = -42,
     update_freq = 3,
 })
 

@@ -1,5 +1,3 @@
 daily:SAT Practice|0
 daily:Read 30 min|0
 todo:use cache to store weather
-todo:GM - tap drag fix
-todo:panel formatting fix

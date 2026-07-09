@@ -53,9 +53,17 @@ local function update_workspaces()
             for _, ws_name in ipairs(all_possible_workspaces) do
                 local item = workspace_items[ws_name]
                 local active_apps = workspaces_map[ws_name]
+                local is_focused = (ws_name == focused_workspace)
 
-                if active_apps then
-                    local is_focused = (ws_name == focused_workspace)
+                -- CRITICAL FIX: Explicit visibility logic rule
+                local should_draw = false
+                if ws_name == "􀎡" then
+                    should_draw = is_focused -- Padlock ONLY shows if it is strictly focused
+                else
+                    should_draw = (active_apps ~= nil) -- Normal spaces show if they have apps or are focused
+                end
+
+                if should_draw then
                     local accent_color = is_focused and 0xffffffff or 0xff8a8a8a
                     local font_style = is_focused and "Bold" or "Regular"
                     local icon_width = is_focused and 20 or 27

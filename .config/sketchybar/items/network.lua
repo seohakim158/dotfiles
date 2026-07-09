@@ -31,21 +31,17 @@ local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
         padding_left = 0,
     },
     icon = {
-        string = settings.icons.text.wifi.download,
-        font = { size = 10.0 },
-        align = "right",
-        padding_right = 0,
-        y_offset = -5,
+        drawing = false
     },
     label = {
-        string = "dn ??%",
+        string = "􀄩dn ??%",
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
         width = 0,
         y_offset = -5,
     },
-    padding_right = -49,
+    padding_right = -45,
     update_freq = 3,
 })
 
@@ -61,21 +57,17 @@ local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
         padding_left = 0,
     },
     icon = {
-        string = settings.icons.text.wifi.upload,
-        font = { size = 10.0 },
-        align = "right",
-        padding_right = 0,
-        y_offset = 5,
+        drawing = false
     },
     label = {
-        string = "up ??%",
+        string = "􀄨up ??%",
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
         width = 0,
         y_offset = 5,
     },
-    padding_right = -68,
+    padding_right = -50,
     update_freq = 3,
 })
 
@@ -102,14 +94,6 @@ wifiUpGraph:subscribe("network_update", function(env)
 
     local upColor = (upload == "000 Bps") and settings.colors.gray or settings.colors.gra1
     local downColor = (download == "000 Bps") and settings.colors.gray or settings.colors.gra4
-
-    wifiUpGraph:set({
-        icon = { color = settings.colors.with_alpha(upColor, 1) },
-    })
-
-    wifiDownGraph:set({
-        icon = { color = settings.colors.with_alpha(downColor, 1) },
-    })
 
     if isHovered then
         wifiUpGraph:set({
