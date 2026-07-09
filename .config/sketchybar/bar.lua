@@ -6,7 +6,6 @@ sbar.bar({
     color = 0x00000000,
     shadow = true,
     padding_right = 7,
-    padding = 0,
     padding_left = 7,
     margin = 0,
     corner_radius = 0,

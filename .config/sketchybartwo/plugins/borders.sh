@@ -1,9 +1,13 @@
 #!/bin/bash
 
 run() {
-  qutebrowser_ids=$(/opt/homebrew/bin/yabai -m query --windows | jq -r '.[] | select(.app == "qutebrowser") | .id')
+  qutebrowser_ids=$(
+    /opt/homebrew/bin/aerospace list-windows --all --json | \
+    jq -r '.[] | select(.["app-name"] != null and (.["app-name"] | test("qutebrowser"; "i"))) | .["window-id"]'
+  )
+
   for id in $qutebrowser_ids; do
-    /opt/homebrew/bin/borders style=square width=7.0 order=below apply-to=$id
+    /opt/homebrew/bin/borders apply-to="$id" style=square width=7.0 order=below
   done
 }
 

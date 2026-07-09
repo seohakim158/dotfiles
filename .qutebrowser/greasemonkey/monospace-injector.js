@@ -14,7 +14,7 @@ if (
         "/forms/d/",
       ].some((p) => location.pathname.startsWith(p))) ||
     location.hostname === "www.canva.com" ||
-    location.hostname === "www.notion.so"
+    location.hostname === "classroom.google.com"
   )
 ) {
   const s = document.createElement("style");

@@ -1,11 +1,15 @@
 after-login-command = []
 after-startup-command = []
 
-exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE; ~/.config/aerospace/pip-move.sh"]
+# exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE; ~/.config/aerospace/pip-move.sh"]
 
-on-focus-changed = [
-    "exec-and-forget bash -c 'sketchybar --trigger front_app_switched INFO=\"$(aerospace list-windows --focused --format \"%{app-name}\" | xargs)\"'"
-]
+exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_workspace_change; ~/.config/aerospace/sticky.sh"]
+
+# on-focus-changed = [
+#     "exec-and-forget bash -c 'sketchybar --trigger front_app_switched INFO=\"$(aerospace list-windows --focused --format \"%{app-name}\" | xargs)\"'"
+# ]
+
+on-focus-changed = "exec-and-forget sketchybar --trigger front_app_switched"
 
 start-at-login = true
 
@@ -55,15 +59,18 @@ outer.right = 7
 
 # All possible commands: https://nikitabobko.github.io/AeroSpace/commands
 
-alt-left = "exec-and-forget ~/.config/aerospace/focus-left.sh"
-alt-right = "exec-and-forget ~/.config/aerospace/focus-right.sh"
+# alt-left = "exec-and-forget ~/.config/aerospace/focus-left.sh"
+# alt-right = "exec-and-forget ~/.config/aerospace/focus-right.sh"
+alt-left = 'focus left'
+alt-right = 'focus right'
 alt-up = 'focus --ignore-floating up'
 alt-down = 'focus --ignore-floating down'
 
-alt-enter = 'exec-and-forget bash -c "open -na iTerm"'
-ctrl-alt-enter = 'exec-and-forget bash -c "open -a Finder"'
-alt-shift-enter = 'exec-and-forget bash -c "open -a qutebrowser"'
-alt-slash = 'layout tiles horizontal vertical'
+alt-enter = 'exec-and-forget open -na iTerm'
+ctrl-alt-enter = 'exec-and-forget open -a Finder'
+alt-shift-enter = 'exec-and-forget open -a qutebrowser'
+alt-slash = 'flatten-workspace-tree'
+alt-period = 'layout tiles horizontal vertical'
 alt-comma = 'layout accordion horizontal vertical'
 
 alt-shift-left = 'move left'
@@ -76,18 +83,17 @@ ctrl-alt-right = 'join-with right'
 ctrl-alt-up = 'join-with up'
 ctrl-alt-down = 'join-with down'
 
-ctrl-left = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin"'
-ctrl-right = "exec-and-forget bash -c 'aerospace list-workspaces --monitor focused --empty no | grep -v -E '􀎡' | aerospace workspace next --stdin'"
-ctrl-down = 'exec-and-forget bash -c "sketchybar --trigger ctrl_down_pressed"'
-ctrl-up = 'exec-and-forget bash -c "sketchybar --trigger ctrl_up_released"'
+ctrl-left = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
+ctrl-right = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
+# ctrl-down = 'exec-and-forget sketchybar --trigger ctrl_down_pressed'
+# ctrl-up = 'exec-and-forget sketchybar --trigger ctrl_up_released'
 
-alt-tab = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around next"'
-alt-shift-tab = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around prev"'
+alt-tab = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around next --stdin'
+alt-shift-tab = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around prev --stdin'
 
 alt-minus = 'resize smart -50'
 alt-equal = 'resize smart +50'
 
-f6 = 'workspace 􀎡 --auto-back-and-forth'
 alt-0 = 'workspace 􀎡 --auto-back-and-forth'
 alt-1 = 'workspace 1 --auto-back-and-forth'
 alt-2 = 'workspace 2 --auto-back-and-forth'
@@ -125,84 +131,114 @@ alt-x = 'workspace X --auto-back-and-forth'
 alt-y = 'workspace Y --auto-back-and-forth'
 alt-z = 'workspace Z --auto-back-and-forth'
 
-alt-shift-0 = ['move-node-to-workspace 􀎡 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-1 = ['move-node-to-workspace 1 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-2 = ['move-node-to-workspace 2 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-3 = ['move-node-to-workspace 3 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-4 = ['move-node-to-workspace 4 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-5 = ['move-node-to-workspace 5 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-6 = ['move-node-to-workspace 6 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-7 = ['move-node-to-workspace 7 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-8 = ['move-node-to-workspace 8 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-9 = ['move-node-to-workspace 9 --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-a = ['move-node-to-workspace A --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-b = ['move-node-to-workspace B --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-c = ['move-node-to-workspace C --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-d = ['move-node-to-workspace D --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-e = ['move-node-to-workspace E --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-f = ['move-node-to-workspace F --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-g = ['move-node-to-workspace G --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-h = ['move-node-to-workspace H --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-i = ['move-node-to-workspace I --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-j = ['move-node-to-workspace J --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-k = ['move-node-to-workspace K --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-l = ['move-node-to-workspace L --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-m = ['move-node-to-workspace M --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-n = ['move-node-to-workspace N --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-o = ['move-node-to-workspace O --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-p = ['move-node-to-workspace P --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-q = ['move-node-to-workspace Q --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-r = ['move-node-to-workspace R --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-s = ['move-node-to-workspace S --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-t = ['move-node-to-workspace T --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-u = ['move-node-to-workspace U --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-v = ['move-node-to-workspace V --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-w = ['move-node-to-workspace W --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-x = ['move-node-to-workspace X --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-y = ['move-node-to-workspace Y --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
-alt-shift-z = ['move-node-to-workspace Z --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
+# alt-shift-z = ['move-node-to-workspace Z --focus-follows-window', 'exec-and-forget bash -c "sketchybar --trigger aerospace_workspace_change"']
+alt-shift-0 = 'move-node-to-workspace 􀎡 --focus-follows-window'
+alt-shift-1 = 'move-node-to-workspace 1 --focus-follows-window'
+alt-shift-2 = 'move-node-to-workspace 2 --focus-follows-window'
+alt-shift-3 = 'move-node-to-workspace 3 --focus-follows-window'
+alt-shift-4 = 'move-node-to-workspace 4 --focus-follows-window'
+alt-shift-5 = 'move-node-to-workspace 5 --focus-follows-window'
+alt-shift-6 = 'move-node-to-workspace 6 --focus-follows-window'
+alt-shift-7 = 'move-node-to-workspace 7 --focus-follows-window'
+alt-shift-8 = 'move-node-to-workspace 8 --focus-follows-window'
+alt-shift-9 = 'move-node-to-workspace 9 --focus-follows-window'
+alt-shift-a = 'move-node-to-workspace A --focus-follows-window'
+alt-shift-b = 'move-node-to-workspace B --focus-follows-window'
+alt-shift-c = 'move-node-to-workspace C --focus-follows-window'
+alt-shift-d = 'move-node-to-workspace D --focus-follows-window'
+alt-shift-e = 'move-node-to-workspace E --focus-follows-window'
+alt-shift-f = 'move-node-to-workspace F --focus-follows-window'
+alt-shift-g = 'move-node-to-workspace G --focus-follows-window'
+alt-shift-h = 'move-node-to-workspace H --focus-follows-window'
+alt-shift-i = 'move-node-to-workspace I --focus-follows-window'
+alt-shift-j = 'move-node-to-workspace J --focus-follows-window'
+alt-shift-k = 'move-node-to-workspace K --focus-follows-window'
+alt-shift-l = 'move-node-to-workspace L --focus-follows-window'
+alt-shift-m = 'move-node-to-workspace M --focus-follows-window'
+alt-shift-n = 'move-node-to-workspace N --focus-follows-window'
+alt-shift-o = 'move-node-to-workspace O --focus-follows-window'
+alt-shift-p = 'move-node-to-workspace P --focus-follows-window'
+alt-shift-q = 'move-node-to-workspace Q --focus-follows-window'
+alt-shift-r = 'move-node-to-workspace R --focus-follows-window'
+alt-shift-s = 'move-node-to-workspace S --focus-follows-window'
+alt-shift-t = 'move-node-to-workspace T --focus-follows-window'
+alt-shift-u = 'move-node-to-workspace U --focus-follows-window'
+alt-shift-v = 'move-node-to-workspace V --focus-follows-window'
+alt-shift-w = 'move-node-to-workspace W --focus-follows-window'
+alt-shift-x = 'move-node-to-workspace X --focus-follows-window'
+alt-shift-y = 'move-node-to-workspace Y --focus-follows-window'
+alt-shift-z = 'move-node-to-workspace Z --focus-follows-window'
 
 ctrl-alt-q = 'enable off'
 ctrl-alt-e = 'balance-sizes'
-ctrl-alt-r = 'flatten-workspace-tree'
 # ctrl-alt-t = toggle sound in thock
-# ctrl-alt-y = focus mode
-# ctrl-alt-i = focus mode
-ctrl-alt-o = 'exec-and-forget bash -c "~/.config/aerospace/toggle-sticky.sh"'
+ctrl-alt-y = 'exec-and-forget open -a PiP'
+ctrl-alt-p = 'exec-and-forget ~/.config/aerospace/sticky.sh'
 # ctrl-alt-p = toggle pinned mode in topit
 ctrl-alt-s = 'exec-and-forget bash -c "python3 ~/.config/pastpaper.py"'
 ctrl-alt-d = 'layout floating tiling'
 ctrl-alt-f = 'fullscreen'
-ctrl-alt-g = 'exec-and-forget bash -c "~/.config/aerospace/fullscreen.sh"'
-ctrl-alt-z = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev"'
+ctrl-alt-g = 'exec-and-forget ~/.config/aerospace/fullscreen.sh'
+ctrl-alt-z = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
 ctrl-alt-x = 'exec-and-forget ~/.config/aerospace/focus-left.sh'
 ctrl-alt-c = 'exec-and-forget ~/.config/aerospace/focus-right.sh'
-ctrl-alt-v = 'exec-and-forget bash -c "aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next"'
-ctrl-alt-b = 'exec-and-forget bash -c "sketchybar --reload"'
-ctrl-alt-n = 'exec-and-forget bash -c "opacity=\$(yabai -m config menubar_opacity); if [ \$(printf \"%.0f\" \"\$opacity\") = 0 ]; then yabai -m config menubar_opacity 1.0; else yabai -m config menubar_opacity 0.0; fi"'
-ctrl-alt-m = 'exec-and-forget bash -c "mode=\$(sketchybar --query bar | jq -r .topmost); if [ \"\$mode\" = \"on\" ]; then sketchybar --bar topmost=windows; else sketchybar --bar topmost=on; fi"'
-alt-shift-slash = "exec-and-forget bash -c 'aerospace list-windows --workspace \"􀎡\" --format \"%{window-id}\" | xargs -I{} aerospace close --quit-if-last-window --window-id {}'"
+ctrl-alt-v = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
+ctrl-alt-b = 'exec-and-forget sketchybar --reload'
+alt-shift-slash = 'exec-and-forget aerospace list-windows --workspace "􀎡" --format "%{window-id}" | xargs -I{} aerospace close --quit-if-last-window --window-id {}'
+f6 = "workspace-back-and-forth"
 
 alt-shift-semicolon = 'reload-config'
 
 [[on-window-detected]]
-if.app-id = 'cc.ffitch.shottr'
+if = 'test %{app-bundle-id} = com.Ebullioscopic.Atoll'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'com.teamviewer.TeamViewerQS'
+if = 'test %{app-bundle-id} = cc.ffitch.shottr'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'com.kakao.KakaoTalkMac'
+if = 'test %{app-bundle-id} = com.teamviewer.TeamViewerQS'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'io.mpv'
+if = 'test %{app-bundle-id} = com.kakao.KakaoTalkMac'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'company.thebrowser.Browser'
+if = 'test %{app-name} = mpv'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{window-title} = Settings'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.raycast.macos'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.raycast-x-macos'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.sw33tlie.macshot.macshot'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.objective-see.lulu.app'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.supercmd.app'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.spotify.client'
+run = 'move-node-to-workspace S'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = company.thebrowser.Browser'
 run = 'move-node-to-workspace 􀎡'
 
 [mode.service.binding]

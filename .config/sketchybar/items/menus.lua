@@ -6,6 +6,7 @@ local menuItems        = {}
 local menuOpenState    = {}
 local hovering         = {}
 local isShowingMenu    = false
+local lastVisibleIdx   = 0
 
 local frontAppWatcher  = sbar.add("item", { drawing = false, updates = true })
 local swapWatcher      = sbar.add("item", { drawing = false, updates = true })
@@ -88,7 +89,7 @@ local function createPlaceholders()
                 padding_left = 9,
                 padding_right = 9,
             },
-            padding_left = index == 1 and -10 or 0,
+            padding_left = index == 1 and -20 or 0,
             background = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0), border_color = settings.colors.acc2 },
             click_script = "$CONFIG_DIR/bridge/menus/bin/menus -s " .. index,
         })
@@ -115,22 +116,38 @@ local function createPlaceholders()
 
         menuItems[index] = item
     end
+    sbar.add("item", constants.items.MENU .. ".padding", { drawing = false, width = 7 })
 end
 
 local function updateMenus()
     sbar.exec("$CONFIG_DIR/bridge/menus/bin/menus -l", function(menusOut)
         local idx = 1
-        for labelText in string.gmatch(menusOut, "[^\r\n]+") do
-            labelText = labelText:gsub("Shottr", "ScrShts")
+        for rawLabel in string.gmatch(menusOut, "[^\r\n]+") do
             if idx > maxItems then break end
             local it = menuItems[idx]
             if it then
-                it:set({ label = labelText, width = "dynamic" })
+                it:set({
+                    label = { string = rawLabel, padding_right = 9 },
+                    width = "dynamic",
+                    drawing = isShowingMenu,
+                    padding_right = 0,
+                })
                 setMenuVisual(idx, false)
-                it:set({ drawing = isShowingMenu })
             end
             idx = idx + 1
         end
+
+        local newLastIdx = idx - 1
+
+        if lastVisibleIdx ~= newLastIdx and lastVisibleIdx > 0 and menuItems[lastVisibleIdx] then
+            menuItems[lastVisibleIdx]:set({ padding_right = 0 })
+        end
+
+        if newLastIdx > 0 and menuItems[newLastIdx] then
+            menuItems[newLastIdx]:set({ padding_right = -17 })
+        end
+
+        lastVisibleIdx = newLastIdx
 
         for i = idx, maxItems do
             menuOpenState[i] = false
@@ -147,9 +164,9 @@ local function updateMenus()
                 end)
             end
         end
-    end)
 
-    sbar.set(constants.items.MENU .. ".padding", { drawing = isShowingMenu })
+        sbar.set(constants.items.MENU .. ".padding", { drawing = isShowingMenu })
+    end)
 end
 
 frontAppWatcher:subscribe(constants.events.FRONT_APP_SWITCHED, updateMenus)

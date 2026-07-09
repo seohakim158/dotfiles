@@ -18,7 +18,7 @@ local reminders_item  = sbar.add("item", constants.items.REMINDERS, {
     label = { width = 0, padding_left = 1, padding_right = 13, color = settings.colors.rmd },
     padding_right = settings.dimens.padding.spacing,
     background = { drawing = true, border_color = settings.colors.rmd },
-    popup = { drawing = "on", width = 240, background = { border_color = settings.colors.rmd } },
+    popup = { drawing = "on", background = { border_color = settings.colors.rmd } },
 })
 
 local function reminder_counts()
@@ -183,7 +183,7 @@ local function toggle_popup(mode)
     reminders_item:set({ popup = { drawing = true } })
     if mode == "todo" then update_todo_popup() else update_daily_popup() end
     sbar.animate("tanh", 15, function()
-        reminders_item:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) }, width = 240 } })
+        reminders_item:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } } })
     end)
 end
 

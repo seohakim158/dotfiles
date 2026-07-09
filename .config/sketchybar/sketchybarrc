@@ -1,3 +1,6 @@
 #!/usr/bin/env lua
 
+package.cpath = package.cpath .. ";/Users/" .. os.getenv("USER") .. "/.local/share/sketchybar_lua/?.so"
+package.path = package.path .. ";/Users/" .. os.getenv("USER") .. "/.dotfiles/.config/sketchybar/?.lua"
+package.path = package.path .. ";/Users/" .. os.getenv("USER") .. "/.dotfiles/.config/sketchybar/?/init.lua"
 require("init")

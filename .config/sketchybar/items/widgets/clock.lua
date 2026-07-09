@@ -47,23 +47,27 @@ local clock = sbar.add("item", constants.items.CALENDAR, {
 })
 
 clock:subscribe("mouse.entered", function()
-    sbar.animate("tanh", 15, function()
-        clock:set({
-            icon = { width = 84 },
-            label = { width = 70 },
-        })
-        clockBorder:set({ padding_left = -164, label = { width = 164 } })
-    end)
+    if not show_seconds or not show_date then
+        sbar.animate("tanh", 15, function()
+            clock:set({
+                icon = { width = 84 },
+                label = { width = 70 },
+            })
+            clockBorder:set({ padding_left = -164, label = { width = 164 } })
+        end)
+    end
 end)
 
 clock:subscribe("mouse.exited", function()
-    sbar.animate("tanh", 15, function()
-        clock:set({
-            icon = { width = show_date and 84 or 0 },
-            label = { width = show_seconds and 70 or 48 },
-        })
-        clockBorder:set({ padding_left = show_seconds and (show_date and -164 or -80) or (show_date and -142 or -58), label = { width = (show_date and 84 or 0) + (show_seconds and 70 or 48) + 10 } })
-    end)
+    if not show_seconds or not show_date then
+        sbar.animate("tanh", 15, function()
+            clock:set({
+                icon = { width = show_date and 84 or 0 },
+                label = { width = show_seconds and 70 or 48 },
+            })
+            clockBorder:set({ padding_left = show_seconds and (show_date and -164 or -80) or (show_date and -142 or -58), label = { width = (show_date and 84 or 0) + (show_seconds and 70 or 48) + 10 } })
+        end)
+    end
 end)
 
 clock:subscribe("mouse.clicked", function(env)

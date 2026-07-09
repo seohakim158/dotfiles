@@ -25,6 +25,7 @@ local items <const> = {
     CALENDAR = "widgets.clock",
     WEATHER = "widgets.weather",
     KAKAOTALK = "widgets.kakaotalk",
+    GITHUB = "widgets.github",
 }
 
 local aerospace <const> = {

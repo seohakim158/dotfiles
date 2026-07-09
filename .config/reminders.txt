@@ -1,8 +1,5 @@
 daily:SAT Practice|0
 daily:Read 30 min|0
-todo:find how to use svim
-todo:yeetbar
-todo:i want animatoins
-todo:hover over in tray make it square
-todo:last word issue in memoriser
-todo:spaces
+todo:use cache to store weather
+todo:GM - tap drag fix
+todo:panel formatting fix

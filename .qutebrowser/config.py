@@ -61,7 +61,7 @@ c.hints.selectors["all"] = ["*"]
 c.hints.selectors["src"] = ["[src]"]
 
 c.hints.mode = "letter"
-c.hints.chars = "qwertasdfgxzcvb"
+c.hints.chars = "abcdefghijklmnopqrstuvwxyz"
 
 # ==============================
 # Tab colors
@@ -101,7 +101,7 @@ c.tabs.title.format_pinned = "{index}{audio}"
 
 c.tabs.indicator.width = 0  # hides colored left indicator if you prefer a clean look
 
-c.window.title_format = "{perc}{current_title}"
+c.window.title_format = "[{id}] {perc}{current_title}"
 
 c.colors.statusbar.url.error.fg = "#e78284"
 c.colors.statusbar.url.fg = "#ef9f76"
@@ -207,25 +207,25 @@ bilingual("o", "cmd-set-text -s :open ")
 bilingual("p", "tab-pin")
 bilingual("a", "tab-move -")
 config.bind(
-    "ss",
-    "hint src spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=50%:50% --force-window=immediate --ontop {hint-url}",
+    "s",
+    "hint src spawn --detach /opt/homebrew/bin/mpv --no-border --force-window=immediate --ontop --autofit-larger=100%x100% {hint-url}",
 )
-config.bind(
-    "sq",
-    "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400+7+7 --force-window=immediate --ontop {hint-url}",
-)
-config.bind(
-    "se",
-    "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400-7+7 --force-window=immediate --ontop {hint-url}",
-)
-config.bind(
-    "sz",
-    "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400+7-7 --force-window=immediate --ontop {hint-url}",
-)
-config.bind(
-    "sc",
-    "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400-7-7 --force-window=immediate --ontop {hint-url}",
-)
+# config.bind(
+#     "sq",
+#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400+7+7 --force-window=immediate --ontop {hint-url}",
+# )
+# config.bind(
+#     "se",
+#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400-7+7 --force-window=immediate --ontop {hint-url}",
+# )
+# config.bind(
+#     "sz",
+#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400+7-7 --force-window=immediate --ontop {hint-url}",
+# )
+# config.bind(
+#     "sc",
+#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400-7-7 --force-window=immediate --ontop {hint-url}",
+# )
 bilingual("d", "tab-move +")
 bilingual("f", "hint all")
 bilingual("g", "tab-give")
@@ -249,7 +249,7 @@ bilingual("m", "tab-mute")
 config.bind(",", "search-prev")
 config.bind(".", "search-next")
 config.bind("/", "cmd-set-text /")
-config.bind("`", "config-source")
+config.bind("`", "config-source ;; message-info 'Config reloaded.'")
 config.bind("~", "greasemonkey-reload")
 config.bind("-", "zoom-out -q")
 config.bind("=", "zoom-in -q")
@@ -288,27 +288,38 @@ config.bind("Tb", "cmd-set-text -s :open -b")
 config.bind("Tc", "yank selection ;; cmd-later 1 :open -t -r -- {clipboard}")
 config.bind("Ts", "cmd-set-text -s :tab-select")
 config.bind("Tl", "cmd-set-text -s :open -t")
-config.bind("Yd", "yank domain")
-config.bind("Ys", "yank selection")
-config.bind("Yt", "yank title")
+# config.bind("Yd", "yank domain")
+# config.bind("Ys", "yank selection")
+# config.bind("Yt", "yank title")
+config.bind("Y", "history -t")
 config.bind("U", "undo -w")
+config.bind("I", "scroll-to-perc 0")
 config.bind("O", "cmd-set-text :open {url:pretty}")
-config.bind("V", "cmd-set-text -s :session-delete")
 config.bind("P", "print")
+config.bind(
+    "S",
+    "config-cycle content.user_stylesheets ['stylesheets/dark.css'] ['stylesheets/light.css']",
+)
+config.set("content.user_stylesheets", [])
 config.unbind("D")
 config.bind("Dd", "download")
 config.bind("Do", "download-open")
 config.bind("Dc", "download-clear")
+config.bind("Dx", "download-cancel")
 config.bind("Dr", "download-retry")
 config.bind("F", "hint all -r")
 config.bind("G", "cmd-set-text -s :tab-give")
-config.bind("H", "open -t -r qute://history")
-config.bind("J", "scroll-to-perc")
-config.bind("K", "scroll-to-perc 0")
+config.bind("H", "scroll-px -10 0")
+config.bind("J", "scroll-px 0 10")
+config.bind("K", "scroll-px 0 -10")
+config.bind("L", "scroll-px 10 0")
 config.bind("Z", "back -t")
 config.bind("X", "forward -t")
 # config.bind("C", "config-cycle -p -u {url} content.cookies.accept never all ;; reload")
+config.bind("C", "open -t -r qute://history")
+config.bind("V", "cmd-set-text -s :session-delete")
 config.bind("N", "set-mark scroll")
+config.bind("M", "scroll-to-perc")
 
 config.bind("<Escape>", "mode-leave", mode="command")
 config.bind("<Escape>", "mode-leave", mode="passthrough")
@@ -325,3 +336,5 @@ config.bind("<Meta-[>", "fake-key [", mode="insert")
 config.bind("<Meta-[>", "fake-key [", mode="passthrough")
 config.bind("<Meta-\\>", "fake-key \\", mode="insert")
 config.bind("<Meta-]>", "fake-key ]", mode="passthrough")
+
+config.source("adblock.py")

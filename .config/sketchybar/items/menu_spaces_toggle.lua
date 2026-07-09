@@ -13,7 +13,7 @@ local menuToggle = sbar.add("item", constants.items.MENU_TOGGLE, {
         drawing = true,
         border_color = settings.colors.acc1,
     },
-    padding_left = -13,
+    padding_left = -20,
     padding_right = -3,
 })
 
@@ -21,7 +21,7 @@ local function switchToggle()
     local isShowingMenu = menuToggle:query().icon.value == settings.icons.text.switch.on
     menuToggle:set({
         icon = isShowingMenu and settings.icons.text.switch.off or settings.icons.text.switch.on,
-        padding_left = isShowingMenu and 10 or -13,
+        padding_left = isShowingMenu and 10 or -20,
     })
     sbar.trigger(constants.events.SWAP_MENU_AND_SPACES, { isShowingMenu = isShowingMenu })
 end

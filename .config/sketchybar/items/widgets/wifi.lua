@@ -6,7 +6,7 @@ local currentWifiColor
 
 local wifi = sbar.add("item", constants.items.WIFI, {
     position = "right",
-    padding_right = settings.dimens.padding.spacing,
+    padding_right = settings.dimens.padding.spacing - 3,
     icon = { width = 38, align = "center" },
     label = { padding_right = 12 },
     background = {

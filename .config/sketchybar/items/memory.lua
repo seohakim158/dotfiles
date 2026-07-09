@@ -15,7 +15,7 @@ local ram_back = sbar.add("item", "memory.background", {
         height = 30,
         drawing = true,
     },
-    width = 64,
+    width = 44,
     padding_right = 8,
 })
 

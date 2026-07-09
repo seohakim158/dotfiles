@@ -1,7 +1,7 @@
 -- acc1 --> used for slider, apple, front apps (selected), geek, themes, menu/space, menus, spaces (selected)
 -- acc2 --> used for apple (hover), front apps (not-selected), geek (hover), menu/space (hover), menus (hover), spaces (not-selected)
 -- acc3 --> used for spaces (non-focused, hover)
--- clk ~ ktk --> gradient of colours
+-- clk ~ ghb --> gradient of colours
 -- gra1 --> red
 -- gra2 --> yellow
 -- gra3 --> green
@@ -18,7 +18,7 @@ local blur = {
     evt  = 0xffb8ae9c,
     rmd  = 0xff18423a,
     wtr  = 0xff26343a,
-    ktk  = 0xff0a0e11,
+    ghb  = 0xff0a0e11,
     acc1 = 0xffa74410,
     acc2 = 0xff485c61,
     acc3 = 0xff84847f,
@@ -39,7 +39,7 @@ local tahoe = {
     evt = 0xff2b83dc,
     rmd = 0xff2678d3,
     wtr = 0xff216dc9,
-    ktk = 0xff1c62bf,
+    ghb = 0xff1c62bf,
     acc1 = 0xffd8d9ff,
     acc2 = 0xff96a3ff,
     acc3 = 0xffb9c2ff,
@@ -61,7 +61,7 @@ local waves = {
     evt = 0xff3a84c8,
     rmd = 0xff2d7ac1,
     wtr = 0xff2070bb,
-    ktk = 0xff2070bb,
+    ghb = 0xff2070bb,
     acc1 = 0xff98cdf5,
     acc2 = 0xff7db9e8,
     acc3 = 0xff9983b2,
@@ -82,7 +82,7 @@ local catppuccin = {
     evt = 0xFFF8B6FF,
     rmd = 0xFFFFB0FF,
     wtr = 0xFFB896D8,
-    ktk = 0xFFB896D8,
+    ghb = 0xFFB896D8,
     acc1 = 0xFFB7E0FF,
     acc2 = 0xFFB896D8,
     acc3 = 0xFFDCC8FF,
@@ -93,24 +93,24 @@ local catppuccin = {
 }
 
 local normal = {
-    clk = 0xfff38ba8,
-    bat = 0xfffab387,
-    wfi = 0xfff9e2af,
-    vol = 0xffa6e3a1,
-    arp = 0xff94e2d5,
-    brg = 0xff89b4fa,
-    ipt = 0xffcba6f7,
-    evt = 0xfff5c2e7,
-    rmd = 0xfff5e0dc,
-    wtr = 0xff8839ef,
-    ktk = 0xff8839ef,
-    acc1 = 0xffb4befe,
-    acc2 = 0xff7f849c,
-    acc3 = 0xffbac2de,
-    gra1 = 0xfff38ba8,
-    gra2 = 0xfff9e2af,
-    gra3 = 0xffa6e3a1,
-    gra4 = 0xff89b4fa
+    clk = 0xffed8796,
+    bat = 0xfff5a97f,
+    wfi = 0xffeed49f,
+    vol = 0xffa6da95,
+    arp = 0xff8bd5ca,
+    brg = 0xff7dc4e4,
+    ipt = 0xff8aadf4,
+    evt = 0xffb7bdf8,
+    rmd = 0xffc6a0f6,
+    wtr = 0xfff5bde6,
+    ghb = 0xffed8796,
+    acc1 = 0xffffffff,
+    acc2 = 0xff7b8194,
+    acc3 = 0xff9aa1b6,
+    gra1 = 0xffc47a86,
+    gra2 = 0xffcdbb8b,
+    gra3 = 0xff9fb8a3,
+    gra4 = 0xff8aa1c1
 }
 
 local dull = {
@@ -124,7 +124,7 @@ local dull = {
     evt = 0xFFA8A8A8,
     rmd = 0xFF9D9D9D,
     wtr = 0xFF929292,
-    ktk = 0xFF929292,
+    ghb = 0xFF929292,
     acc1 = 0xfff5f5f5,
     acc2 = 0xffb3b3b3,
     acc3 = 0xff929292,
@@ -134,7 +134,7 @@ local dull = {
     gra4 = 0xff9d9d9d
 }
 
-local theme = catppuccin
+local theme = normal
 
 local colors <const> = {
     black = 0xff000000,
@@ -154,7 +154,7 @@ local colors <const> = {
     evt = theme.evt,
     rmd = theme.rmd,
     wtr = theme.wtr,
-    ktk = theme.ktk,
+    ghb = theme.ghb,
     acc1 = theme.acc1,
     acc2 = theme.acc2,
     acc3 = theme.acc3,

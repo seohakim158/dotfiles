@@ -1,6 +1,4 @@
-1:72978:qutebrowser
-3:94529:ChatGPT
-3:94594:Code
-3:95578:qutebrowser
-3:96513:iTerm2
-􀎡:96359:Arc
+1:1362:Zed
+1:2219:System Settings
+1:896:ChatGPT
+2:2203:qutebrowser

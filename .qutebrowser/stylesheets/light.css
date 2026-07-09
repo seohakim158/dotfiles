@@ -1,0 +1,208 @@
+/* Gmail black text fix:
+   Previous issue was transparent containers inheriting Gmail’s dark text.
+   This version ONLY targets bright backgrounds and Gmail surfaces directly.
+   No blanket div/span/background resets.
+*/
+
+:root {
+    --base: #1e1e2e;
+    --mantle: #181825;
+    --crust: #11111b;
+
+    --surface0: #313244;
+    --surface1: #45475a;
+    --surface2: #585b70;
+
+    --overlay0: #6c7086;
+
+    --text: #cdd6f4;
+    --blue: #89b4fa;
+    --mauve: #cba6f7;
+    --sky: #89d89b;
+}
+
+/* =========================
+   Base document
+========================= */
+html,
+body {
+    background: var(--base) !important;
+}
+
+/* =========================
+   Replace ONLY explicitly white backgrounds
+========================= */
+[style*="background:white"],
+[style*="background: white"],
+[style*="background-color:white"],
+[style*="background-color: white"],
+[style*="background:#fff"],
+[style*="background: #fff"],
+[style*="background-color:#fff"],
+[style*="background-color: #fff"],
+[style*="background:#ffffff"],
+[style*="background: #ffffff"],
+[style*="background-color:#ffffff"],
+[style*="background-color: #ffffff"],
+[bgcolor="white"],
+[bgcolor="#fff"],
+[bgcolor="#ffffff"] {
+    background-color: var(--base) !important;
+}
+
+/* =========================
+   Gmail main UI surfaces
+========================= */
+
+/* App background */
+body[role="application"],
+.nH,
+.no,
+.nn,
+.nH.if,
+.aeF,
+.aeJ,
+.aeN,
+.ae4,
+.aoI,
+.ar4,
+.BltHke,
+.aUU,
+.nH.oy8Mbf,
+.iY,
+.Bk {
+    background-color: var(--base) !important;
+}
+
+/* Sidebar / thread list */
+.Tm,
+.aeN,
+.aim,
+.ain,
+.yO,
+.yO .nU,
+.Cp {
+    background-color: var(--mantle) !important;
+}
+
+/* Open email / reading pane */
+.if,
+.ii,
+.adn,
+.a3s,
+.gs,
+.gE,
+.gH,
+h7,
+.xY {
+    background-color: var(--base) !important;
+    color: var(--text) !important;
+}
+
+/* Subject + headers */
+h2.hP,
+.gD,
+.g2,
+.g3,
+.y2 {
+    color: var(--text) !important;
+}
+
+/* Compose */
+.AD,
+.M9,
+.I5,
+.Am,
+.An,
+.aoD.hl,
+.aoP {
+    background-color: var(--base) !important;
+    color: var(--text) !important;
+}
+
+/* Compose body */
+[role="textbox"] {
+    background-color: var(--base) !important;
+    color: var(--text) !important;
+}
+
+/* =========================
+   Forms
+========================= */
+input,
+textarea,
+select,
+button {
+    background: var(--surface0) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--surface1) !important;
+}
+
+/* =========================
+   Links
+========================= */
+a {
+    color: var(--blue) !important;
+}
+
+a:visited {
+    color: var(--mauve) !important;
+}
+
+a:hover {
+    color: var(--sky) !important;
+}
+
+/* =========================
+   Code blocks
+========================= */
+pre,
+code {
+    background: var(--mantle) !important;
+}
+
+/* =========================
+   Embedded docs / PDFs
+========================= */
+iframe,
+embed,
+object {
+    background: var(--crust) !important;
+}
+
+/* =========================
+   Scrollbars (REMOVED)
+========================= */
+
+::-webkit-scrollbar {
+    width: 0px !important;
+    height: 0px !important;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background: transparent !important;
+}
+
+/* Firefox */
+* {
+    scrollbar-width: none !important;
+}
+
+/* =========================
+   Selection
+========================= */
+::selection {
+    background: var(--mauve) !important;
+    color: var(--crust) !important;
+}
+
+/* =========================
+   Borders
+========================= */
+* {
+    border-color: var(--surface1) !important;
+}

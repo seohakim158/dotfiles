@@ -6,12 +6,13 @@ local disk_detail = sbar.add("item", "ssd.detail", {
     position = "q",
     y_offset = -5,
     width = 0,
+    padding_right = -7,
     icon = { drawing = false },
     background = { drawing = false },
     label = {
         font = { size = 10.0 },
         width = 0,
-        padding_right = 8,
+        padding_right = 0,
     },
 })
 
@@ -22,14 +23,14 @@ local disk = sbar.add("item", "ssd", {
         padding_left = 7,
     },
     label = {
-        padding_left = 0,
-        padding_right = 7,
+        padding_left = -5,
+        padding_right = 0,
     },
     background = {
         border_color = settings.colors.gra4,
         drawing = true,
     },
-    padding_right = 1,
+    padding_right = -7,
 })
 
 local function hide_detail()

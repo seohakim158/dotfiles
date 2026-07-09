@@ -15,7 +15,7 @@ sbar.add("item", "wifi.background", {
         height = 30,
         drawing = true,
     },
-    width = 67,
+    width = 50,
     padding_right = 13,
 })
 

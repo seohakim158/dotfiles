@@ -16,7 +16,7 @@ local batteryDetail = sbar.add("item", constants.items.BATTERY .. ".detail", {
         padding_left = 0,
         padding_right = 0,
     },
-    padding_right = 7,
+    padding_right = 2,
 })
 
 local battery = sbar.add("item", constants.items.BATTERY, {
@@ -38,7 +38,7 @@ local battery = sbar.add("item", constants.items.BATTERY, {
         border_color = settings.colors.bat,
     },
     padding_left = 0,
-    padding_right = -5,
+    padding_right = -10,
 })
 
 local popupWidth = 196

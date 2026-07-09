@@ -1,224 +1,98 @@
-local constants = require("constants")
 local settings = require("config.settings")
+local icon_settings = require("config.icons")
 
-local spaces = {}
-local focusedWorkspace = nil
-local isShowingSpaces = true
+local all_possible_workspaces = {
+    "1", "2", "3", "4", "5", "6", "7", "8", "9",
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
+    "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+    "U", "V", "W", "X", "Y", "Z",
+    "􀎡",
+}
+local workspace_items = {}
 
-local currentWorkspaceWatcher = sbar.add("item", {
-    drawing = false,
-    updates = true,
-})
+sbar.add("item", "workspace_right_anchor", { position = "left", drawing = true, width = 7 })
 
-local function resetAllWorkspaces()
-    for name in pairs(spaces) do
-        sbar.set(name, { drawing = false })
-        sbar.set(name .. ".padding", { drawing = false })
-    end
-    spaces = {}
-end
-
--- Optimized: Only update the two workspaces that changed
-local function selectWorkspaces(currentWorkspace, prevWorkspace)
-    focusedWorkspace = currentWorkspace
-
-    local function updateWorkspace(ws, isSelected)
-        local wsId = constants.items.SPACES .. "." .. ws
-        if spaces[wsId] then
-            local color = isSelected and settings.colors.acc1 or settings.colors.acc2
-            spaces[wsId]:set({
-                icon = { color = color, width = isSelected and 34 or "dynamic" },
-                label = { color = color, width = isSelected and 0 or "dynamic" },
-                background = {
-                    color = settings.colors.transparent,
-                    border_color = color,
-                }
-            })
-        end
-    end
-
-    sbar.animate("tanh", 7, function()
-        updateWorkspace(currentWorkspace, true)
-        if prevWorkspace and prevWorkspace ~= currentWorkspace then
-            updateWorkspace(prevWorkspace, false)
-        end
-    end)
-end
-
-local labelCache = {}
-
-local function updateLabel(workspaceName, forceShow)
-    local spaceName = constants.items.SPACES .. "." .. workspaceName
-    local item = spaces[spaceName]
-    if not item then return end
-
-    local cmd = 'aerospace list-windows --workspace "' .. workspaceName .. '" --format %{app-name}'
-    sbar.exec(cmd, function(output)
-        local icons_str = ""
-        for appName in output:gmatch("[^\r\n]+") do
-            local icon = settings.icons.apps[appName] or settings.icons.apps["default"]
-            icons_str = icons_str .. icon .. " "
-        end
-
-        local focused = workspaceName == focusedWorkspace
-        if labelCache[workspaceName] == icons_str and labelCache[workspaceName .. "_focused"] == focused then
-            return
-        end
-        labelCache[workspaceName] = icons_str
-        labelCache[workspaceName .. "_focused"] = focused
-
-        -- Only hide label if not forced to show for hover
-        local shouldDraw = (workspaceName ~= "􀎡" and (icons_str ~= "" or focused)) or (workspaceName == "􀎡" and focused)
-        if not shouldDraw and not forceShow then
-            item:set({ drawing = false })
-            sbar.set(spaceName .. ".padding", { drawing = false })
-            return
-        end
-
-        sbar.animate("tanh", 15, function()
-            item:set({
-                label = { string = icons_str, width = (focused and not forceShow) and 0 or "dynamic" },
-                drawing = isShowingSpaces
-            })
-        end)
-        sbar.set(spaceName .. ".padding", { width = 7, drawing = isShowingSpaces })
-    end)
-end
-
-local function addWorkspaceItem(workspaceName)
-    local spaceName = constants.items.SPACES .. "." .. workspaceName
-    local isFocused = workspaceName == focusedWorkspace
-    local initialColor = isFocused and settings.colors.acc1 or settings.colors.acc2
-
-    spaces[spaceName] = sbar.add("item", spaceName, {
-        drawing = isShowingSpaces,
-        label = {
-            padding_left = 0,
-            font = { family = "sketchybar-app-font" },
-            y_offset = -2,
-            color = initialColor,
-            width = isFocused and 0 or "dynamic"
-        },
-        icon = {
-            align = "center",
-            string = workspaceName,
-            color = initialColor,
-            width = isFocused and 34 or "dynamic",
-            font = { style = "Bold", size = 15.0 }
-        },
-        background = {
-            color = settings.colors.transparent,
-            border_color = initialColor,
-        },
-        click_script = "aerospace workspace " .. workspaceName,
+for _, ws_name in ipairs(all_possible_workspaces) do
+    local itemName = "workspace." .. ws_name
+    workspace_items[ws_name] = sbar.add("item", itemName, {
+        position = "left",
+        drawing = false,
+        icon = { font = { size = 15 } },
+        label = { y_offset = -1, font = { family = "sketchybar-app-font", size = 11 }, padding_left = 0, padding_right = 2 },
     })
 
-    updateLabel(workspaceName)
-
-    spaces[spaceName]:subscribe("mouse.entered", function()
-        updateLabel(workspaceName, true)
-        local isFocused = workspaceName == focusedWorkspace
-        local hoverColor = isFocused and settings.colors.acc1 or settings.colors.acc3
-        sbar.animate("tanh", 15, function()
-            spaces[spaceName]:set({
-                icon = { color = hoverColor },
-                label = { color = hoverColor, width = "dynamic" },
-                background = {
-                    border_color = hoverColor
-                }
-            })
-        end)
+    workspace_items[ws_name]:subscribe("mouse.clicked", function()
+        sbar.exec("aerospace workspace " .. ws_name)
     end)
-
-    spaces[spaceName]:subscribe("mouse.exited", function()
-        local isFocused = workspaceName == focusedWorkspace
-        local normalColor = isFocused and settings.colors.acc1 or settings.colors.acc2
-        sbar.animate("tanh", 15, function()
-            spaces[spaceName]:set({
-                icon = { color = normalColor },
-                label = { color = normalColor, width = isFocused and 0 or nil },
-                background = {
-                    border_color = normalColor,
-                }
-            })
-        end)
-    end)
-
-    sbar.add("item", spaceName .. ".padding", { drawing = isShowingSpaces, width = 7 })
 end
 
-local function createWorkspaces()
-    resetAllWorkspaces()
-    sbar.exec(constants.aerospace.GET_CURRENT_WORKSPACE, function(focusedWorkspaceOutput)
-        focusedWorkspace = focusedWorkspaceOutput:match("[^\r\n]+")
-        sbar.exec(constants.aerospace.LIST_ALL_WORKSPACES, function(allWorkspacesOutput)
-            local workspaceBuffer = {}
-            for workspaceName in allWorkspacesOutput:gmatch("[^\r\n]+") do table.insert(workspaceBuffer, workspaceName) end
-            table.sort(workspaceBuffer, function(a, b)
-                local an, bn = tonumber(a), tonumber(b)
-                if an and bn then return an < bn end
-                if an then return true end
-                if bn then return false end
-                return a < b
-            end)
-            local ordered = {}
-            for _, workspaceName in ipairs(workspaceBuffer) do
-                addWorkspaceItem(workspaceName)
-                if workspaceName ~= focusedWorkspace then
-                    sbar.set(constants.items.SPACES .. "." .. workspaceName, { drawing = false })
-                    sbar.set(constants.items.SPACES .. "." .. workspaceName .. ".padding", { drawing = false })
+local function update_workspaces()
+    sbar.exec('aerospace list-windows --monitor focused --format "workspace=%{workspace}, app=%{app-name}"', function(windows_output)
+        sbar.exec('aerospace list-workspaces --focused', function(focus_output)
+
+            local focused_workspace = focus_output:gsub("[%s\r\n]+", "")
+            local workspaces_map = {}
+
+            for line in string.gmatch(windows_output, "[^\r\n]+") do
+                local ws, app = line:match("workspace=([^,]+), app=(.+)")
+                if ws and app then
+                    ws = ws:gsub("^%s*(.-)%s*$", "%1"):gsub("\r", "")
+                    app = app:gsub("^%s*(.-)%s*$", "%1"):gsub("\r", "")
+
+                    if not workspaces_map[ws] then
+                        workspaces_map[ws] = {}
+                    end
+                    table.insert(workspaces_map[ws], app)
                 end
-                table.insert(ordered, constants.items.SPACES .. "." .. workspaceName)
-                table.insert(ordered, constants.items.SPACES .. "." .. workspaceName .. ".padding")
             end
-            sbar.set(constants.items.SPACES_BRACKET, { children = ordered })
-            selectWorkspaces(focusedWorkspace, nil)
+
+            if focused_workspace ~= "" then
+                workspaces_map[focused_workspace] = workspaces_map[focused_workspace] or {}
+            end
+
+            for _, ws_name in ipairs(all_possible_workspaces) do
+                local item = workspace_items[ws_name]
+                local active_apps = workspaces_map[ws_name]
+
+                if active_apps then
+                    local is_focused = (ws_name == focused_workspace)
+                    local accent_color = is_focused and 0xffffffff or 0xff8a8a8a
+                    local font_style = is_focused and "Bold" or "Regular"
+                    local icon_width = is_focused and 20 or 27
+
+                    local icons = {}
+                    if not is_focused then
+                        for _, app_name in ipairs(active_apps) do
+                            local icon = icon_settings.apps[app_name] or icon_settings.apps["default"] or "?"
+                            table.insert(icons, icon)
+                        end
+                    end
+
+                    sbar.animate("tanh", 7, function()
+                        item:set({
+                            drawing = true,
+                            icon = {
+                                string = ws_name,
+                                color = accent_color,
+                                font = { style = font_style },
+                                width = icon_width
+                            },
+                            label = { string = table.concat(icons, " "), color = accent_color, padding_left = 0, padding_right = 2 },
+                        })
+                    end)
+                else
+                    item:set({ drawing = false })
+                end
+            end
         end)
     end)
 end
 
--- Update only the changed workspaces (previous and current)
-local function updateChangedWorkspaces(current, previous)
-    if current then
-        updateLabel(current)
-    end
-    if previous and previous ~= current then
-        updateLabel(previous)
-    end
-end
+local workspaceWatcher = sbar.add("item", { drawing = false, updates = true })
+workspaceWatcher:subscribe({
+    "aerospace_workspace_change",
+    "front_app_switched",
+    "space_windows_change",
+}, update_workspaces)
 
--- Batch update labels for all workspaces instead of one at a time
-local function updateAllLabels()
-    for spaceName in pairs(spaces) do
-        local workspaceName = spaceName:match("%.([^.]+)$")
-        if workspaceName then updateLabel(workspaceName) end
-    end
-end
-
-currentWorkspaceWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, function(env)
-    isShowingSpaces = env.isShowingMenu == "off"
-    updateAllLabels()
-    if not isShowingSpaces then
-        for spaceName in pairs(spaces) do
-            sbar.set(spaceName, { drawing = false })
-            sbar.set(spaceName .. ".padding", { drawing = false })
-        end
-    end
-    sbar.trigger("aerospace_workspace_change")
-end)
-
-currentWorkspaceWatcher:subscribe("aerospace_workspace_change", function(env)
-    local focused = env.FOCUSED_WORKSPACE
-    local prev = env.PREV_WORKSPACE
-
-    if focused then
-        local spaceName = constants.items.SPACES .. "." .. focused
-        if not spaces[spaceName] then addWorkspaceItem(focused) end
-
-        selectWorkspaces(focused, prev)
-
-        updateChangedWorkspaces(focused, prev)
-    end
-end)
-
-createWorkspaces()
+update_workspaces()

@@ -1,11 +1,13 @@
 local settings = require("config.settings")
 
 local apple = sbar.add("item", "apple", {
+    padding_right = -32,
     icon = {
         string = settings.icons.text.apple,
         color = settings.colors.acc1,
-        width = 34,
-        font = { size = 16.0 },
+        width = 40,
+        y_offset = -1,
+        font = { size = 15.0 },
     },
     label = { drawing = false },
     background = { drawing = true, border_color = settings.colors.acc1 },

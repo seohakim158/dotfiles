@@ -2,11 +2,12 @@
 
 options=(
 	style=round
-	width=3.0
+	width=5.0
 	hidpi=on
-	active_color="gradient(top_left=0xffe78284,bottom_right=0xff8caaee)"
-	inactive_color=0xff40a02b
+	active_color="gradient(top_left=0xffff5f6d,bottom_right=0xff5b8cff)"
+	inactive_color="gradient(top_left=0xff9399b2,bottom_right=0xff585b70)"
 	order=above
+	blacklist="Kando,SuperCmd"
 )
 
 borders "${options[@]}"

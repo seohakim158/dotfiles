@@ -16,7 +16,7 @@ local cpu_back = sbar.add("item", "cpu.background", {
         height = 30,
         drawing = true,
     },
-    width = 64,
+    width = 52,
     padding_right = 7,
 })
 

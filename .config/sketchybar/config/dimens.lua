@@ -18,7 +18,7 @@ local graphics <const> = {
     background = {
         height = 30,
         corner_radius = 10,
-        border_width = 2,
+        border_width = 0,
     },
     slider = {
         height = 20,

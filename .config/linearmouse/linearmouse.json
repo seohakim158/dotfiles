@@ -1,8 +1,31 @@
 {
-  "$schema" : "https:\/\/schema.linearmouse.app\/0.10.2",
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.11.0",
   "schemes" : [
     {
       "buttons" : {
+        "autoScroll" : {
+          "enabled" : true,
+          "mode" : [
+            "toggle",
+            "hold"
+          ],
+          "preserveNativeMiddleClick" : true,
+          "speed" : 0.7,
+          "trigger" : {
+            "button" : 0,
+            "command" : false,
+            "control" : true,
+            "option" : false,
+            "shift" : false
+          }
+        },
+        "clickDebouncing" : {
+          "buttons" : [
+            4
+          ],
+          "resetTimerOnMouseUp" : false,
+          "timeout" : 0
+        },
         "mappings" : [
           {
             "action" : {
@@ -17,7 +40,8 @@
             "option" : false,
             "shift" : false
           }
-        ]
+        ],
+        "universalBackForward" : false
       },
       "if" : {
         "device" : {
@@ -29,11 +53,65 @@
       },
       "pointer" : {
         "acceleration" : 20,
+        "disableAcceleration" : false,
         "speed" : 1
       },
       "scrolling" : {
         "acceleration" : 7,
-        "speed" : 15
+        "distance" : {
+          "vertical" : "auto"
+        },
+        "reverse" : {
+          "vertical" : false
+        },
+        "smoothed" : {
+          "vertical" : {
+            "enabled" : false
+          }
+        },
+        "speed" : 12
+      }
+    },
+    {
+      "buttons" : {
+        "gesture" : {
+          "actions" : {
+            "down" : "appExpose",
+            "left" : "missionControl.spaceLeft",
+            "right" : "missionControl.spaceRight",
+            "up" : "missionControl"
+          },
+          "enabled" : true,
+          "threshold" : 50,
+          "trigger" : {
+            "button" : 2
+          }
+        },
+        "mappings" : [
+          {
+            "action" : {
+              "keyPress" : [
+                "control",
+                "m"
+              ]
+            },
+            "button" : 2,
+            "command" : false,
+            "control" : false,
+            "option" : false,
+            "shift" : false
+          }
+        ],
+        "universalBackForward" : true
+      },
+      "if" : {
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0x27da",
+          "productName" : "Karabiner DriverKit VirtualHIDPointing 1.8.0",
+          "serialNumber" : "pqrs.org:Karabiner-DriverKit-VirtualHIDPointing",
+          "vendorID" : "0x16c0"
+        }
       }
     }
   ]
