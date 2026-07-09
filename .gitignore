@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Runtime files
+*.pid
+
+# Karabiner backups
+.config/karabiner/automatic_backups/
+
+# Wallpapers
+.config/Wallpapers/
