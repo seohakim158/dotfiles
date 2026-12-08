@@ -188,7 +188,6 @@ ctrl-alt-e = 'balance-sizes'
 ctrl-alt-y = 'exec-and-forget open -a PiP'
 ctrl-alt-p = 'exec-and-forget ~/.config/aerospace/sticky.sh'
 # ctrl-alt-p = toggle pinned mode in topit
-ctrl-alt-s = 'exec-and-forget bash -c "python3 ~/.config/pastpaper.py"'
 ctrl-alt-d = 'layout floating tiling'
 ctrl-alt-f = 'fullscreen'
 ctrl-alt-g = 'exec-and-forget ~/.config/aerospace/fullscreen.sh'

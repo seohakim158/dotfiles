@@ -142,6 +142,10 @@ if (( $+functions[command_not_found_handler] )) && [[ ${functions[command_not_fo
 fi
 _starship_first_prompt=1
 _starship_blank_between_prompts() {
+    # Only while Starship owns PROMPT: if the theme is switched
+    # in-session (e.g. Spaceship via omz), our separator must not
+    # stack with the new theme's own blank line.
+    [[ $PROMPT == *starship* ]] || return 0
     if (( _starship_first_prompt )); then
         _starship_first_prompt=0
         return 0
