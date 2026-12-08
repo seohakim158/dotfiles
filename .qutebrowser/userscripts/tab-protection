@@ -1,0 +1,25 @@
+#!/bin/bash
+
+STATE="$HOME/.qutebrowser/close-protection"
+
+case "$1" in
+    toggle)
+        if [[ -f "$STATE" ]]; then
+            echo "message-info 'Removed protection'" > "$QUTE_FIFO"
+            rm -f "$STATE"
+        else
+            echo "message-info 'Added protection'" > "$QUTE_FIFO"
+            touch "$STATE"
+        fi
+        ;;
+    close)
+        if [[ -f "$STATE" ]]; then
+            echo "message-info 'Protection is enabled'" > "$QUTE_FIFO"
+        else
+            echo "tab-close -f" > "$QUTE_FIFO"
+        fi
+        ;;
+    *)
+        exit 1
+        ;;
+esac

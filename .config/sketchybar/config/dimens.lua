@@ -1,11 +1,6 @@
 local padding <const> = {
-    background = 0,
     icon = 10,
     label = 10,
-    bar = 3,
-    left = 7,
-    right = 7,
-    item = 10,
     popup = 3,
     spacing = 7,
 }
@@ -25,7 +20,6 @@ local graphics <const> = {
     },
     popup = {
         width = 200,
-        large_width = 300,
         height = 30,
     },
     blur_radius = 12,

@@ -1,0 +1,208 @@
+{
+  "actions" : [
+    {
+      "actions" : [
+        {
+          "key" : "c",
+          "type" : "application",
+          "value" : "/Applications/Claude.app"
+        },
+        {
+          "key" : "g",
+          "type" : "application",
+          "value" : "/Applications/Gemini.app"
+        },
+        {
+          "key" : "h",
+          "type" : "application",
+          "value" : "/Applications/ChatGPT.app"
+        }
+      ],
+      "key" : "a",
+      "label" : "AI",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "c",
+          "type" : "application",
+          "value" : "/Applications/Google Chrome.app"
+        },
+        {
+          "key" : "h",
+          "type" : "application",
+          "value" : "/Applications/Helium.app"
+        },
+        {
+          "key" : "s",
+          "type" : "application",
+          "value" : "/Applications/Safari.app"
+        },
+        {
+          "key" : "z",
+          "type" : "application",
+          "value" : "/Applications/Zen.app"
+        }
+      ],
+      "key" : "b",
+      "label" : "Browsers",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "k",
+          "type" : "application",
+          "value" : "/Applications/KakaoTalk.app"
+        },
+        {
+          "key" : "m",
+          "type" : "application",
+          "value" : "/System/Applications/Messages.app"
+        },
+        {
+          "key" : "t",
+          "type" : "application",
+          "value" : "/Applications/Microsoft Teams.app"
+        },
+        {
+          "key" : "z",
+          "type" : "application",
+          "value" : "/Applications/zoom.us.app"
+        }
+      ],
+      "key" : "c",
+      "label" : "Communication",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "a",
+          "type" : "application",
+          "value" : "/System/Applications/Utilities/Activity Monitor.app"
+        },
+        {
+          "key" : "k",
+          "type" : "application",
+          "value" : "/Applications/Karabiner-Elements.app"
+        },
+        {
+          "key" : "v",
+          "type" : "application",
+          "value" : "/Applications/TeamViewerQS.app"
+        },
+        {
+          "key" : "x",
+          "type" : "application",
+          "value" : "/Applications/Xcode.app"
+        },
+        {
+          "key" : "z",
+          "type" : "application",
+          "value" : "/Applications/Zed.app"
+        }
+      ],
+      "key" : "d",
+      "label" : "Development",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "a",
+          "type" : "folder",
+          "value" : "/Applications"
+        },
+        {
+          "key" : "c",
+          "type" : "folder",
+          "value" : "/Users/davidseohakim/.config"
+        },
+        {
+          "key" : "d",
+          "type" : "folder",
+          "value" : "/Users/davidseohakim/Downloads"
+        },
+        {
+          "key" : "h",
+          "type" : "folder",
+          "value" : "/Users/davidseohakim"
+        }
+      ],
+      "key" : "f",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "c",
+          "type" : "command",
+          "value" : "/opt/homebrew/bin/lookapp clipboard"
+        },
+        {
+          "key" : "f",
+          "type" : "command",
+          "value" : "/opt/homebrew/bin/lookapp files"
+        },
+        {
+          "key" : "s",
+          "type" : "command",
+          "value" : "/opt/homebrew/bin/lookapp shell"
+        },
+        {
+          "key" : "t",
+          "type" : "command",
+          "value" : "/opt/homebrew/bin/lookapp todo"
+        }
+      ],
+      "key" : "l",
+      "label" : "Raycast",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "f",
+          "type" : "application",
+          "value" : "/Applications/FineTune.app"
+        },
+        {
+          "key" : "m",
+          "type" : "application",
+          "value" : "/Applications/Melon.app"
+        },
+        {
+          "key" : "s",
+          "type" : "application",
+          "value" : "/Applications/Spotify.app"
+        }
+      ],
+      "key" : "m",
+      "label" : "Media",
+      "type" : "group"
+    },
+    {
+      "key" : "p",
+      "type" : "application",
+      "value" : "/Applications/Pearcleaner.app"
+    },
+    {
+      "key" : "q",
+      "type" : "application",
+      "value" : "/Applications/qutebrowser.app"
+    },
+    {
+      "key" : "s",
+      "type" : "application",
+      "value" : "/System/Applications/System Settings.app"
+    },
+    {
+      "key" : "t",
+      "type" : "application",
+      "value" : "/Applications/iTerm.app"
+    }
+  ],
+  "type" : "group"
+}

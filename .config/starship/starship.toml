@@ -1,0 +1,28 @@
+add_newline = false
+format = "$directory$git_branch$git_status$python$character"
+
+[directory]
+format = "[$path]($style)"
+style = "blue"
+truncation_length = 0
+truncate_to_repo = false
+
+[git_branch]
+format = " [$branch]($style)"
+style = "bright-black"
+symbol = ""
+
+[git_status]
+format = "[$all_status$ahead_behind]($style)"
+style = "red"
+
+[python]
+# (...) conditional, so .py files activating python leave no stray space without a venv.
+format = "([ $virtualenv]($style))"
+style = "bright-black"
+
+[character]
+format = " $symbol "
+success_symbol = "[❯](white)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](white)"

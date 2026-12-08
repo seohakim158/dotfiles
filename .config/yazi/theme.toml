@@ -1,0 +1,121 @@
+#:schema https://yazi-rs.github.io/schemas/theme.json
+
+# Monochrome yazi theme. Colour only where it carries meaning:
+# dirs/exec/symlinks/archives/pdf/images/media/orphans.
+
+[mgr]
+cwd             = { fg = "white", bold = true }
+hovered         = { fg = "black", bg = "white" }
+preview_hovered = { fg = "black", bg = "gray" }
+find_keyword    = { fg = "white", bold = true, underline = true }
+find_position   = { fg = "gray" }
+marker_copied   = { fg = "black", bg = "gray" }
+marker_cut      = { fg = "black", bg = "darkgray" }
+marker_marked   = { fg = "black", bg = "white" }
+marker_selected = { fg = "black", bg = "white" }
+count_copied    = { fg = "black", bg = "gray" }
+count_cut       = { fg = "black", bg = "darkgray" }
+count_selected  = { fg = "black", bg = "white" }
+border_style    = { fg = "darkgray" }
+
+[indicator]
+padding = { open = " ", close = " " }
+
+[tabs]
+active   = { fg = "black", bg = "white", bold = true }
+inactive = { fg = "gray", bg = "darkgray" }
+
+[mode]
+normal_main = { fg = "black", bg = "white", bold = true }
+normal_alt  = { fg = "white", bg = "darkgray" }
+select_main = { fg = "black", bg = "gray", bold = true }
+select_alt  = { fg = "white", bg = "darkgray" }
+unset_main  = { fg = "black", bg = "darkgray", bold = true }
+unset_alt   = { fg = "white", bg = "darkgray" }
+
+[status]
+overall         = { fg = "gray", bg = "black" }
+sep_left        = { open = "", close = "" }
+sep_right       = { open = "", close = "" }
+perm_sep        = { fg = "darkgray" }
+perm_type       = { fg = "white" }
+perm_read       = { fg = "white" }
+perm_write      = { fg = "gray" }
+perm_exec       = { fg = "white" }
+progress_label  = { fg = "white", bold = true }
+progress_normal = { fg = "white", bg = "darkgray" }
+progress_error  = { fg = "red", bg = "darkgray" }
+
+[which]
+cols            = 3
+mask            = { bg = "black" }
+cand            = { fg = "white", bold = true }
+rest            = { fg = "gray" }
+desc            = { fg = "gray" }
+separator       = "  "
+separator_style = { fg = "darkgray" }
+
+[input]
+border   = { fg = "white" }
+title    = {}
+value    = {}
+selected = { reversed = true }
+
+[pick]
+border   = { fg = "white" }
+active   = { fg = "black", bg = "white" }
+inactive = {}
+
+[confirm]
+border     = { fg = "white" }
+title      = { fg = "white", bold = true }
+content    = {}
+list       = {}
+btn_yes    = { reversed = true }
+btn_no     = {}
+btn_labels = ["  [Y]es  ", "  (N)o  "]
+
+[cmp]
+border   = { fg = "white" }
+active   = { fg = "black", bg = "white" }
+inactive = {}
+
+[tasks]
+border  = { fg = "white" }
+title   = {}
+hovered = { fg = "black", bg = "white" }
+
+[notify]
+title_info  = { fg = "white" }
+title_warn  = { fg = "yellow" }
+title_error = { fg = "red" }
+
+[help]
+on      = { fg = "white", bold = true }
+run     = { fg = "gray" }
+desc    = { fg = "gray" }
+hovered = { fg = "black", bg = "white" }
+footer  = { fg = "black", bg = "white" }
+
+[filetype]
+rules = [
+	# Meaningful colour
+	{ url = "*", is = "orphan", fg = "black", bg = "red" },
+	{ url = "*", is = "link",   fg = "cyan" },
+	{ url = "*", is = "exec",   fg = "green" },
+	{ mime = "application/pdf", fg = "red" },
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "red" },
+	{ mime = "image/*",         fg = "yellow" },
+	{ mime = "{audio,video}/*", fg = "magenta" },
+
+	# Monochrome rest
+	{ url = "*/", fg = "white", bold = true },
+	{ url = ".*", fg = "darkgray" },
+	{ url = "*",  fg = "gray" },
+]
+
+[icon]
+dirs = []
+prepend_conds = [
+	{ if = "dir", text = "\uf07b", fg = "white" },
+]

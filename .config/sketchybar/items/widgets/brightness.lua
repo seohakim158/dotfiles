@@ -1,8 +1,28 @@
+-- Brightness widget (via lunar): icon, percent label on change, slider popup, scroll to adjust.
+
+-- == Modules ==
 local constants = require("constants")
 local settings = require("config.settings")
-local hideLabelVersion = 0
-local labelExpanded = false
+local ui = require("config.ui")
 
+-- == Config ==
+local lunar = os.getenv("HOME") .. "/.local/bin/lunar"
+local get_brightness_cmd = lunar .. " get brightness | sed -n 's/.*brightness: *\\([0-9][0-9]*\\).*/\\1/p' | head -n 1"
+
+-- == State ==
+local current_percent = nil
+
+-- == Helpers ==
+local function getBrightnessIcon(percent)
+    if percent < 33 then
+        return settings.icons.text.brightness._33
+    elseif percent < 66 then
+        return settings.icons.text.brightness._66
+    end
+    return settings.icons.text.brightness._100
+end
+
+-- == Items ==
 local brightnessValue = sbar.add("item", constants.items.BRIGHTNESS .. ".value", {
     position = "right",
     icon = {
@@ -17,7 +37,7 @@ local brightnessValue = sbar.add("item", constants.items.BRIGHTNESS .. ".value",
         width = 0,
         color = settings.colors.brg,
         padding_left = 0,
-        padding_right = 7 + 5, --HARD CODED
+        padding_right = 8,
     },
     padding_right = settings.dimens.padding.spacing,
     background = {
@@ -27,159 +47,74 @@ local brightnessValue = sbar.add("item", constants.items.BRIGHTNESS .. ".value",
 })
 
 local brightnessBracket = sbar.add("bracket", constants.items.BRIGHTNESS .. ".bracket", { brightnessValue.name }, {
-    popup = {
-        align = "center",
-        background = {
-            color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0),
-            border_color = settings.colors.brg,
-        },
-    },
+    popup = ui.popup_style(settings.colors.brg),
 })
 
 local brightnessSlider = sbar.add("slider", constants.items.BRIGHTNESS .. ".slider", 250, {
     position = "popup." .. brightnessBracket.name,
     slider = { highlight_color = settings.colors.brg },
-    click_script = "/Users/davidseohakim/.local/bin/lunar set brightness $PERCENTAGE",
+    click_script = lunar .. " set brightness $PERCENTAGE",
     drawing = false,
 })
 
-local function getBrightnessIcon(percent)
-    if percent < 33 then
-        return settings.icons.text.brightness._33
-    elseif percent < 66 then
-        return settings.icons.text.brightness._66
-    else
-        return settings.icons.text.brightness._100
-    end
+-- == Actions ==
+local flashLabel = ui.label_flash(brightnessValue)
+
+local function showBrightness(percent, flash)
+    current_percent = percent
+
+    brightnessSlider:set({ slider = { percentage = percent } })
+    brightnessValue:set({
+        icon = { string = getBrightnessIcon(percent) },
+        label = {
+            string = percent .. "%",
+            width = flash and ui.startup_label_width() or nil,
+        },
+    })
+
+    if flash then flashLabel() end
 end
 
-local function updateBrightness()
-    sbar.exec("/Users/davidseohakim/.local/bin/lunar get brightness | grep 'brightness:' | grep -o '[0-9]\\+'",
-        function(output)
-            local percent = tonumber(output)
-            if percent then
-                local iconChar = getBrightnessIcon(percent)
-
-                brightnessSlider:set({ slider = { percentage = percent } })
-                brightnessValue:set({
-                    icon = { string = iconChar },
-                    label = { string = percent .. "%", padding_right = 8 },
-                })
-
-                if not labelExpanded then
-                    labelExpanded = true
-                    sbar.animate("tanh", 15, function()
-                        brightnessValue:set({ label = { width = "dynamic" } })
-                    end)
-                end
-
-                hideLabelVersion = hideLabelVersion + 1
-                local myVersion = hideLabelVersion
-
-                sbar.delay(1, function()
-                    if myVersion == hideLabelVersion then
-                        sbar.animate("tanh", 15, function()
-                            brightnessValue:set({ label = { width = 0 } })
-                        end)
-                        labelExpanded = false
-                    end
-                end)
-            else
-                brightnessValue:set({
-                    icon = { string = settings.icons.text.brightness._100 },
-                    label = { string = "??%" }
-                })
-            end
+local function readBrightness(flash)
+    sbar.exec(get_brightness_cmd, function(output)
+        local percent = tonumber(output)
+        if percent then
+            showBrightness(percent, flash)
+        elseif not current_percent then
+            brightnessValue:set({ label = { string = "??%" } })
         end
-    )
-end
-
-local function toggleBrightnessPopup()
-    local shouldDraw = brightnessBracket:query().popup.drawing == "off"
-    if shouldDraw then
-        brightnessBracket:set({ popup = { drawing = true } })
-        brightnessSlider:set({ drawing = true })
-        sbar.animate("tanh", 15, function()
-            brightnessBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } } })
-        end)
-    else
-        sbar.animate("tanh", 15, function()
-            brightnessBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } } })
-        end)
-        sbar.delay(0.2, function()
-            brightnessBracket:set({ popup = { drawing = false } })
-        end)
-        brightnessSlider:set({ drawing = false })
-    end
-end
-
-local function changeBrightness(env)
-    local delta = env.SCROLL_DELTA
-    sbar.exec("/Users/davidseohakim/.local/bin/lunar get brightness | grep 'brightness:' | grep -o '[0-9]\\+'",
-        function(output)
-            local current = tonumber(output)
-            if current then
-                local new = math.min(100, math.max(0, current + delta))
-                sbar.exec("/Users/davidseohakim/.local/bin/lunar set brightness " .. new)
-                updateBrightness()
-            end
-        end)
-end
-
-brightnessValue:subscribe("brightness_changed", updateBrightness)
-brightnessValue:subscribe("mouse.clicked", function()
-    local popupVisible = brightnessBracket:query().popup.drawing == "off"
-    toggleBrightnessPopup()
-    local bgColor = popupVisible and settings.colors.with_alpha(settings.colors.brg, 0.5)
-        or settings.colors.with_alpha(settings.colors.brg, 0.0)
-
-    sbar.animate("tanh", 15, function()
-        brightnessValue:set({ background = { color = bgColor } })
     end)
+end
+
+-- Scroll steps are summed and applied to the last known value: one `lunar` call per burst, no read-back.
+local changeBrightness = ui.batch_scroll(0.08, function(total)
+    if not current_percent then return readBrightness(false) end
+
+    local percent = math.min(100, math.max(0, current_percent + math.floor(total + 0.5)))
+    if percent == current_percent then return end
+
+    showBrightness(percent, true)
+    sbar.exec(lunar .. " set brightness " .. percent)
 end)
+
+-- == Events ==
+ui.attach_interactions(brightnessValue.name, settings.colors.brg, {
+    bracket_name = brightnessBracket.name,
+
+    -- Brightness can also change outside the bar, so refresh the number when it is about to be shown.
+    on_hover = function() readBrightness(false) end,
+
+    on_render_popup = function()
+        brightnessSlider:set({ drawing = true })
+    end,
+
+    on_clear_popup = function()
+        brightnessSlider:set({ drawing = false })
+    end,
+})
+
+brightnessValue:subscribe("brightness_changed", function() readBrightness(true) end)
 brightnessValue:subscribe("mouse.scrolled", changeBrightness)
 
-brightnessValue:subscribe("mouse.entered", function()
-    sbar.exec("/Users/davidseohakim/.local/bin/lunar get brightness | grep 'brightness:' | grep -o '[0-9]\\+'",
-        function(output)
-            local percent = tonumber(output)
-            if percent then
-                brightnessValue:set({
-                    label = {
-                        string = percent .. "%",
-                    },
-                })
-            end
-        end)
-
-    sbar.animate("tanh", 15, function()
-        brightnessValue:set({
-            label = {
-                width = "dynamic",
-            },
-        })
-    end)
-end)
-
-brightnessValue:subscribe("mouse.exited", function()
-    sbar.animate("tanh", 15, function()
-        brightnessValue:set({ label = { width = 0 } })
-    end)
-end)
-
-brightnessValue:subscribe("popup_escape", function()
-    sbar.animate("tanh", 15, function()
-        brightnessValue:set({
-            label = { width = 0 },
-            background = { color = settings.colors.with_alpha(settings.colors.brg, 0.0) },
-        })
-        brightnessBracket:set({
-            popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } }
-        })
-    end)
-    sbar.delay(0.2, function()
-        brightnessBracket:set({ popup = { drawing = false } })
-    end)
-end)
-
-updateBrightness()
+-- == Init ==
+readBrightness(true)

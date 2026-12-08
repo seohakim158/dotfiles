@@ -20,7 +20,6 @@ int main(int argc, char** argv) {
     struct cpu cpu;
     cpu_init(&cpu);
 
-    // Add event in SketchyBar
     char event_msg[512];
     snprintf(event_msg, sizeof(event_msg), "--add event '%s'", event_name);
     sketchybar(event_msg);
@@ -40,6 +39,4 @@ int main(int argc, char** argv) {
         sketchybar(trigger_msg);
         usleep(update_freq * 1000000);
     }
-
-    return 0;
 }

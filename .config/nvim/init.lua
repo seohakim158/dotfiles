@@ -1,12 +1,13 @@
--- Set <leader> before anything else
+if vim.fn.has("nvim-0.11") == 0 then
+	vim.api.nvim_echo({ { "This config needs Neovim 0.11 or newer. Please update.", "ErrorMsg" } }, true, {})
+	return
+end
+
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- Core modules
-require("core")
-
--- Plugin manager (lazy.nvim) bootstrap + plugins
-require("plugins")
-
--- Optional: first-run helpers
--- :Lazy, :Mason
+require("config.options")
+require("config.theme")
+require("config.keymaps")
+require("config.autocmds")
+require("config.lazy")

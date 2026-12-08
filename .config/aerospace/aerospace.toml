@@ -12,6 +12,7 @@ exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_w
 on-focus-changed = "exec-and-forget sketchybar --trigger front_app_switched"
 
 start-at-login = true
+config-version = 2
 
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
@@ -61,6 +62,13 @@ outer.right = 7
 
 # alt-left = "exec-and-forget ~/.config/aerospace/focus-left.sh"
 # alt-right = "exec-and-forget ~/.config/aerospace/focus-right.sh"
+
+# Hyperkey Setups
+ctrl-cmd-alt-shift-h = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
+ctrl-cmd-alt-shift-j = 'focus left'
+ctrl-cmd-alt-shift-k = 'focus right'
+ctrl-cmd-alt-shift-l = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
+
 alt-left = 'focus left'
 alt-right = 'focus right'
 alt-up = 'focus --ignore-floating up'
@@ -169,6 +177,11 @@ alt-shift-x = 'move-node-to-workspace X --focus-follows-window'
 alt-shift-y = 'move-node-to-workspace Y --focus-follows-window'
 alt-shift-z = 'move-node-to-workspace Z --focus-follows-window'
 
+alt-leftSquareBracket = 'focus dfs-prev'
+alt-rightSquareBracket = 'focus dfs-next'
+ctrl-leftSquareBracket = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
+ctrl-rightSquareBracket = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
+
 ctrl-alt-q = 'enable off'
 ctrl-alt-e = 'balance-sizes'
 # ctrl-alt-t = toggle sound in thock
@@ -179,13 +192,15 @@ ctrl-alt-s = 'exec-and-forget bash -c "python3 ~/.config/pastpaper.py"'
 ctrl-alt-d = 'layout floating tiling'
 ctrl-alt-f = 'fullscreen'
 ctrl-alt-g = 'exec-and-forget ~/.config/aerospace/fullscreen.sh'
-ctrl-alt-z = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
-ctrl-alt-x = 'exec-and-forget ~/.config/aerospace/focus-left.sh'
-ctrl-alt-c = 'exec-and-forget ~/.config/aerospace/focus-right.sh'
-ctrl-alt-v = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
 ctrl-alt-b = 'exec-and-forget sketchybar --reload'
 alt-shift-slash = 'exec-and-forget aerospace list-windows --workspace "􀎡" --format "%{window-id}" | xargs -I{} aerospace close --quit-if-last-window --window-id {}'
 f6 = "workspace-back-and-forth"
+
+ctrl-cmd-alt-shift-c = 'exec-and-forget lookapp clipboard'
+ctrl-cmd-alt-shift-f = 'exec-and-forget lookapp files'
+ctrl-cmd-alt-shift-t = 'exec-and-forget lookapp todo'
+ctrl-cmd-alt-shift-s = 'exec-and-forget lookapp shell'
+f4 = 'exec-and-forget lookapp ai'
 
 alt-shift-semicolon = 'reload-config'
 
@@ -214,14 +229,6 @@ if = 'test %{window-title} = Settings'
 run = 'layout floating'
 
 [[on-window-detected]]
-if = 'test %{app-bundle-id} = com.raycast.macos'
-run = 'layout floating'
-
-[[on-window-detected]]
-if = 'test %{app-bundle-id} = com.raycast-x-macos'
-run = 'layout floating'
-
-[[on-window-detected]]
 if = 'test %{app-bundle-id} = com.sw33tlie.macshot.macshot'
 run = 'layout floating'
 
@@ -234,11 +241,15 @@ if = 'test %{app-bundle-id} = com.supercmd.app'
 run = 'layout floating'
 
 [[on-window-detected]]
+if = 'test %{app-bundle-id} = com.tinycast.app'
+run = 'layout floating'
+
+[[on-window-detected]]
 if = 'test %{app-bundle-id} = com.spotify.client'
 run = 'move-node-to-workspace S'
 
 [[on-window-detected]]
-if = 'test %{app-bundle-id} = company.thebrowser.Browser'
+if = 'test %{app-bundle-id} = app.zen-browser.zen'
 run = 'move-node-to-workspace 􀎡'
 
 [mode.service.binding]

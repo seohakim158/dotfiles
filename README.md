@@ -1,19 +1,42 @@
 # dotfiles
 macOS system dotfiles
 
-This is the private repo to store my macOS system dotfiles. 
+This is the private repo to store my macOS system dotfiles.
+
+## Install / layout
+
+The repo mirrors `$HOME`, so it doubles as the map of what is managed:
+
+- `.config/<tool>` → `~/.config/<tool>` (aerospace, borders, btop, fastfetch,
+  iterm2, karabiner, leaderkey, linearmouse, mpd, nvim, ollama, opencode,
+  sketchybar, starship, tmux, yazi, …) — most tools natively use `$XDG_CONFIG_HOME`
+- `.zshrc`, `.zprofile`, `.gitconfig`, `.oh-my-zsh`, `.qutebrowser` → `$HOME`
+
+Clone to `~/.dotfiles`, then run `./install.sh` (idempotent, safe to re-run).
+To manage a new tool: drop its folder into `.config/` and re-run.
+
+Not tracked, deliberately:
+
+- Ollama models in `~/.ollama` (3.7 GB, plus its private key) — only the
+  `Modelfile` under `.config/ollama/models/` is managed
+- OpenCode secrets/session in `.config/opencode/` (`service.json`, `cli.json`,
+  gitignored) and auth state in `~/.local/share/opencode`
+- App state/cache in `~/.local/share` and `~/.local/state` (yazi, zsh history…)
+- Starship lives in a folder via `STARSHIP_CONFIG` (see `.zshrc`), since it
+  has no native folder convention
+
 
 Descriptions regarding specific attributes are attached below for: 
 
-* System Info
-* Sketchybar Items & Functions
-* Aerospace *(to be added)*
-* qutebrowser *(to be added)*
-* jankyborders *(to be added)*
-* fastfetch *(to be added)*
-* karabiner *(to be added)*
-* neovim *(to be added)*
-* tmux *(to be added)*
+ System Info
+ Sketchybar Items & Functions
+ Aerospace (to be added)
+ qutebrowser (to be added)
+ jankyborders (to be added)
+ fastfetch (to be added)
+ karabiner (to be added)
+ neovim (to be added)
+ tmux (to be added)
 
 
 ## System Info
@@ -45,38 +68,13 @@ Descriptions regarding specific attributes are attached below for:
 
 Apple, Menu, Menu-switcher (from default)
 
-From below are the items and their functions in the format **Item** (hover, left click, right click)
+From below are the items and their functions in the format Item (hover, left click, right click)
 
-**Aerospace** (show label, move to workspace, __)
+**Left**
 
-**Front Apps** (show window name, move to app, remove app)
+Aerospace, Front Apps, Geek toggle, cpu, mem, net, sto
 
-**Geek toggle** (__, expand statistics, __)
+**Right**
 
-**cpu** (show cpu temp, activity monitor, __)
+Bluetooth, Github, Weather, Reminder, Calender, Input Source , Brightness, Volume, Wifi , Battery, Clock
 
-**mem** (show swap used, activity monitor, __)
-
-**net** (show numbers in front -default is graph-, __, __)
-
-**sto** (show gb used, open disk util, __)
-
-**Bluetooth** (show name of device, show popup, show bluetooth settings)
-
-**Reminder** (show number of incomplete tasks, show tasks, show daily items)
-
-**Calender** (show nubmer of events, show events -up to 7-, open calendar app)
-
-**Input Source*** (show name of input source, change input source, open input source settings)
-
-**Brightness*** (show brightness, show popup, open brightness settings)
-
-**Volume***(show volume, show popup, open volume settings)
-
-**Wifi*** (show ssid, show popup, open wifi settings)
-
-**Battery** (show time remaining, show popup, open battery settings)
-
-**Clock** (show full date, toggle date, toggle seconds)
-
-\* A star indicates an item that will update and expand label on a specific change (volume change, brightness change, etc)

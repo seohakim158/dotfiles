@@ -1,59 +1,23 @@
+-- Apple menu icon. Starts/stops the sketchybar-toggle helper when the macOS menu bar shows/hides.
+
 local settings = require("config.settings")
 
 local apple = sbar.add("item", "apple", {
-    padding_right = -32,
+    click_script = "$CONFIG_DIR/helpers/menus/bin/menus -s 0",
+    padding_right = -20,
     icon = {
         string = settings.icons.text.apple,
         color = settings.colors.acc1,
-        width = 40,
-        y_offset = -1,
         font = { size = 15.0 },
     },
     label = { drawing = false },
-    background = { drawing = true, border_color = settings.colors.acc1 },
-    click_script = "$CONFIG_DIR/items/menus/bin/menus -s 0"
+    background = { drawing = false },
 })
 
-local appleOpen = false
-local appleHover = false
-
-local function setAppleVisual()
-    local alpha = 0.0
-    local iconColor = settings.colors.acc1
-
-    if appleHover then
-        alpha = 1.0
-        iconColor = settings.colors.black
-    elseif appleOpen then
-        alpha = 0.3
-        iconColor = settings.colors.acc1
+apple:subscribe("menu_bar_shown", function(env)
+    if env.mode == "1" then
+        sbar.exec("sketchybar-toggle &")
+    else
+        sbar.exec("pkill -x sketchybar-toggle")
     end
-
-    sbar.animate("tanh", 15, function()
-        apple:set({
-            icon = { color = iconColor },
-            background = { color = settings.colors.with_alpha(settings.colors.acc2, alpha) }
-        })
-    end)
-end
-
-apple:subscribe("mouse.clicked", function()
-    appleOpen = true
-    setAppleVisual()
-end)
-
-apple:subscribe("mouse.entered", function()
-    appleHover = true
-    setAppleVisual()
-end)
-
-apple:subscribe("mouse.exited", function()
-    appleHover = false
-    setAppleVisual()
-end)
-
-local escapeWatcher = sbar.add("item", { drawing = false, updates = true })
-escapeWatcher:subscribe("popup_escape", function()
-    appleOpen = false
-    setAppleVisual()
 end)

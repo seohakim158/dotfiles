@@ -1,11 +1,23 @@
-local settings = require("config.settings")
+-- Memory graph (RAM usage) with a label that toggles to swap usage on hover.
 
-local mem_color = settings.colors.gra3
+-- == Modules ==
+local settings = require("config.settings")
+local ui = require("config.ui")
+
+-- == Config ==
+local graph_length = 50
+local high_usage = 70
+local mid_usage = 30
+
+-- == State ==
 local used_ram = 0
 local used_swap = 0
 local is_hovering = false
-local visible = true
+local shown_text, shown_color
 
+local pushHistory = ui.graph_feeder(graph_length)
+
+-- == Items ==
 local ram_back = sbar.add("item", "memory.background", {
     position = "q",
     icon = { drawing = false },
@@ -19,7 +31,7 @@ local ram_back = sbar.add("item", "memory.background", {
     padding_right = 8,
 })
 
-local ram = sbar.add("graph", "memory", 50, {
+local ram = sbar.add("graph", "memory", graph_length, {
     position = "q",
     graph = { color = settings.colors.gra3 },
     background = {
@@ -37,60 +49,48 @@ local ram = sbar.add("graph", "memory", 50, {
         width = 0,
         y_offset = 5,
     },
-    padding_right = -42,
-    update_freq = 3,
+    padding_right = -45,
 })
 
-local function set_label(show_swap)
-    if show_swap then
-        ram:set({
-            label = {
-                string = string.format("%s - %02d%%", settings.icons.text.geek.swap, used_swap),
-                color = mem_color,
-            },
-        })
+-- == Actions ==
+-- Only talks to sketchybar when the text or colour actually changed.
+local function render()
+    local color = ui.level_color(used_ram, high_usage, mid_usage)
+    local text
+    if is_hovering then
+        text = string.format("%s - %02d%%", settings.icons.text.geek.swap, used_swap)
     else
-        ram:set({
-            label = {
-                string = string.format("%s - %02d%%", settings.icons.text.geek.mem, used_ram),
-                color = mem_color,
-            }
-        })
-        ram_back:set({ background = { border_color = mem_color } })
+        text = string.format("%s - %02d%%", settings.icons.text.geek.mem, used_ram)
     end
+
+    if text ~= shown_text or color ~= shown_color then
+        ram:set({ label = { string = text, color = color }, graph = { color = color } })
+    end
+    if color ~= shown_color then
+        ram_back:set({ background = { border_color = color } })
+    end
+
+    shown_text, shown_color = text, color
 end
 
-sbar.exec(
-    "killall memory_load >/dev/null; $CONFIG_DIR/helpers/event_providers/memory_load/bin/memory_load memory_update 3.0 &")
-
+-- == Events ==
 ram:subscribe("memory_update", function(env)
-    if not visible then return end
+    used_ram = tonumber(env.used_ram) or 0
+    used_swap = tonumber(env.used_swap) or 0
 
-    used_ram = tonumber(env.used_ram)
-    used_swap = tonumber(env.used_swap)
-
-    if used_ram >= 70 then
-        mem_color = settings.colors.gra1
-    elseif used_ram >= 30 then
-        mem_color = settings.colors.gra2
-    else
-        mem_color = settings.colors.gra3
-    end
-
-    ram:push({ used_ram / 100 })
-    ram:set({ graph = { color = mem_color } })
-
-    if not is_hovering then
-        set_label(false)
-    end
+    pushHistory({ { ram, used_ram / 100 } })
+    render()
 end)
 
 ram:subscribe("mouse.entered", function()
     is_hovering = true
-    set_label(true)
+    render()
 end)
 
 ram:subscribe("mouse.exited", function()
     is_hovering = false
-    set_label(false)
+    render()
 end)
+
+-- == Init ==
+sbar.exec("killall memory_load >/dev/null 2>&1; $CONFIG_DIR/helpers/event_providers/memory_load/bin/memory_load memory_update 3.0 &")

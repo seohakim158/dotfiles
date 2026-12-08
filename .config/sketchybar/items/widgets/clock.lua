@@ -1,18 +1,31 @@
+-- Clock widget: date + time, hover reveals everything; left-click toggles the date, right-click toggles seconds.
+-- Ticks once a second only while seconds are visible, otherwise once a minute (on the minute).
+
+-- == Modules ==
 local constants = require("constants")
 local settings = require("config.settings")
+local ui = require("config.ui")
 
-os.execute("pgrep -f 'helpers/event_providers/clock' >/dev/null || ~/.config/sketchybar/helpers/event_providers/clock &")
+-- == Config ==
+local date_width = 84
+local time_width = 48          -- "HH:MM"
+local time_seconds_width = 70  -- "HH:MM:SS"
+local border_extra = 10
 
+-- == State ==
 local show_seconds = false
 local show_date = true
+local hovering = false
+local tick_version = 0
 
+-- == Items ==
 local clockBorder = sbar.add("item", constants.items.CALENDAR .. ".border", {
     position = "right",
     icon = { drawing = false },
-    padding_left = -142,
+    padding_left = -(date_width + time_width + border_extra),
     label = {
-        width = 142,
-        color = settings.colors.transparent
+        width = date_width + time_width + border_extra,
+        color = settings.colors.transparent,
     },
     background = {
         drawing = true,
@@ -33,12 +46,12 @@ local clock = sbar.add("item", constants.items.CALENDAR, {
     icon = {
         font = { size = settings.dimens.text.label, style = "bold" },
         padding_right = 0,
-        width = 84,
+        width = date_width,
         align = "right",
         color = settings.colors.clk,
     },
     label = {
-        width = 48,
+        width = time_width,
         color = settings.colors.clk,
     },
     padding_left = 9 + settings.dimens.graphics.background.border_width * 2,
@@ -46,28 +59,51 @@ local clock = sbar.add("item", constants.items.CALENDAR, {
     background = { drawing = false },
 })
 
-clock:subscribe("mouse.entered", function()
-    if not show_seconds or not show_date then
-        sbar.animate("tanh", 15, function()
-            clock:set({
-                icon = { width = 84 },
-                label = { width = 70 },
-            })
-            clockBorder:set({ padding_left = -164, label = { width = 164 } })
-        end)
+-- == Actions ==
+local function seconds_visible()
+    return show_seconds or hovering
+end
+
+local function layout()
+    local icon_width = (show_date or hovering) and date_width or 0
+    local label_width = seconds_visible() and time_seconds_width or time_width
+    local border_width = icon_width + label_width + border_extra
+
+    ui.animate(function()
+        clock:set({ icon = { width = icon_width }, label = { width = label_width } })
+        clockBorder:set({ padding_left = -border_width, label = { width = border_width } })
+    end)
+end
+
+local function update()
+    clock:set({ icon = os.date("%a %b %d"), label = os.date("%H:%M:%S") })
+end
+
+-- Restarts the tick chain, so a change of mode takes effect immediately.
+local function schedule()
+    tick_version = tick_version + 1
+    local mine = tick_version
+
+    local function tick()
+        if mine ~= tick_version then return end
+        update()
+        sbar.delay(seconds_visible() and 1 or (60 - os.time() % 60), tick)
     end
+
+    tick()
+end
+
+-- == Events ==
+clock:subscribe("mouse.entered", function()
+    hovering = true
+    layout()
+    schedule()
 end)
 
 clock:subscribe("mouse.exited", function()
-    if not show_seconds or not show_date then
-        sbar.animate("tanh", 15, function()
-            clock:set({
-                icon = { width = show_date and 84 or 0 },
-                label = { width = show_seconds and 70 or 48 },
-            })
-            clockBorder:set({ padding_left = show_seconds and (show_date and -164 or -80) or (show_date and -142 or -58), label = { width = (show_date and 84 or 0) + (show_seconds and 70 or 48) + 10 } })
-        end)
-    end
+    hovering = false
+    layout()
+    schedule()
 end)
 
 clock:subscribe("mouse.clicked", function(env)
@@ -76,4 +112,9 @@ clock:subscribe("mouse.clicked", function(env)
     elseif env.BUTTON == "right" then
         show_seconds = not show_seconds
     end
+    layout()
+    schedule()
 end)
+
+-- == Init ==
+schedule()

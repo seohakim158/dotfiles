@@ -9,3 +9,22 @@
 
 # Wallpapers
 .config/Wallpapers/
+
+# Editor swap files
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# OpenCode secrets/session (live in ~/.config/opencode via symlink, never commit)
+.config/opencode/service.json
+.config/opencode/cli.json
+.config/opencode/*.donsetch-backup-*
+
+# MPD library/runtime (only mpd.conf is tracked; audio files live there too)
+.config/mpd/music/
+.config/mpd/playlists/
+.config/mpd/mpd.db
+.config/mpd/mpdstate

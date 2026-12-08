@@ -1,7 +1,24 @@
+-- SSD usage graph; label shows percent used, or space used on hover.
+
+-- == Modules ==
 local settings = require("config.settings")
+local ui = require("config.ui")
 
-local disk_color = settings.colors.gra3
+-- == Config ==
+local graph_length = 50
+local high_usage = 80
+local mid_usage = 50
+local poll_seconds = 300 -- disk usage barely moves; there is no point checking more often
 
+-- == State ==
+local percent = 0
+local used_space = "0"
+local is_hovering = false
+local shown_text, shown_color
+
+local pushHistory = ui.graph_feeder(graph_length)
+
+-- == Items ==
 local disk_back = sbar.add("item", "ssd.background", {
     position = "q",
     icon = { drawing = false },
@@ -15,11 +32,10 @@ local disk_back = sbar.add("item", "ssd.background", {
     padding_right = 8,
 })
 
-local disk = sbar.add("graph", "ssd", 50, {
+local disk = sbar.add("graph", "ssd", graph_length, {
     position = "q",
-    graph = {
-        color = settings.colors.gra3,
-    },
+    update_freq = poll_seconds,
+    graph = { color = settings.colors.gra3 },
     background = {
         color = { alpha = 0 },
         border_color = { alpha = 0 },
@@ -37,92 +53,58 @@ local disk = sbar.add("graph", "ssd", 50, {
     padding_right = -39,
 })
 
-local function get_ssd_info()
-    local h = io.popen("diskutil info /System/Volumes/Data")
-    if not h then
-        return 0, "0/0"
-    end
-
-    local total_bytes, used_bytes
-
-    for line in h:lines() do
-        local key, value = line:match("^%s*(.-):%s*(.-)%s*$")
-
-        if key == "Container Total Space" or key == "Disk Size" then
-            total_bytes = tonumber(value:match("%((%d+) Bytes%)"))
-        elseif key == "Volume Used Space" then
-            used_bytes = tonumber(value:match("%((%d+) Bytes%)"))
-        end
-    end
-
-    h:close()
-
-    if not total_bytes or not used_bytes then
-        return 0, "0/0"
-    end
-
-    local percent = math.floor(used_bytes / total_bytes * 100)
-    local used = math.floor(used_bytes / (1024 ^ 3))
-    local total = math.floor(total_bytes / (1024 ^ 3))
-
-    return percent, string.format("%d/%d", used, total)
-end
-
-local function update_ssd(show_detail)
-    local percent, detail = get_ssd_info()
-
-    if percent >= 80 then
-        disk_color = settings.colors.gra1
-    elseif percent >= 50 then
-        disk_color = settings.colors.gra2
+-- == Actions ==
+local function render()
+    local color = ui.level_color(percent, high_usage, mid_usage)
+    local text
+    if is_hovering then
+        text = string.format("%s - %s", settings.icons.text.geek.disk, used_space)
     else
-        disk_color = settings.colors.gra3
+        text = string.format("%s - %02d%%", settings.icons.text.geek.disk, percent)
     end
 
-    disk:push({ percent / 100 })
+    if text ~= shown_text or color ~= shown_color then
+        disk:set({ label = { string = text, color = color }, graph = { color = color } })
+    end
+    if color ~= shown_color then
+        disk_back:set({ background = { border_color = color } })
+    end
 
-    disk:set({
-        graph = {
-            color = disk_color,
-        },
-        label = {
-            string = show_detail
-                and detail
-                or string.format("%s - %02d%%", settings.icons.text.geek.disk, percent),
-            color = disk_color,
-        },
-    })
-
-    disk_back:set({
-        background = {
-            border_color = disk_color,
-        },
-    })
+    shown_text, shown_color = text, color
 end
+
+-- Runs `df` in the background: sketchybar stays responsive while it works.
+local function poll()
+    sbar.exec("df -H /System/Volumes/Data | awk 'NR==2 { print $3, $5 }'", function(output)
+        local used, capacity = (output or ""):match("^(%S+)%s+(%d+)%%")
+        if not used then return end
+
+        percent = tonumber(capacity)
+        used_space = used
+
+        pushHistory({ { disk, percent / 100 } })
+        render()
+    end)
+end
+
+-- == Events ==
+disk:subscribe({ "routine", "system_woke" }, poll)
 
 disk:subscribe("mouse.entered", function()
-    update_ssd(true)
+    is_hovering = true
+    render()
 end)
 
 disk:subscribe("mouse.exited", function()
-    update_ssd(false)
+    is_hovering = false
+    render()
 end)
 
 disk:subscribe("mouse.clicked", function(env)
     if env.BUTTON == "right" then
-        update_ssd(false)
         sbar.exec("open -a 'Disk Utility'")
-    else
-        update_ssd(false)
     end
 end)
 
-do
-    local percent = select(1, get_ssd_info())
-
-    for _ = 1, 50 do
-        disk:push({ percent / 100 })
-    end
-end
-
-update_ssd(false)
+-- == Init ==
+poll()

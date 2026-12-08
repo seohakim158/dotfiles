@@ -9,8 +9,6 @@ int main (int argc, char** argv) {
     exit(1);
   }
 
-  alarm(0);
-
   char event_message[512];
   snprintf(event_message, 512, "--add event '%s'", argv[2]);
   sketchybar(event_message);

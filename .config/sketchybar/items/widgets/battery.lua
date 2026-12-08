@@ -1,8 +1,53 @@
+-- Battery widget: icon + percent, time remaining on hover, detailed health popup on click.
+
+-- == Modules ==
 local constants = require("constants")
 local settings = require("config.settings")
+local ui = require("config.ui")
 
-local isCharging = false
+-- == Config ==
+local popupWidth = 196
+local bracket_name = constants.items.BATTERY .. ".bracket"
+local popup_position = "popup." .. bracket_name
 
+-- == Helpers ==
+local function makePopupItem(labelText)
+    return sbar.add("item", {
+        position = popup_position,
+        background = { height = 16 },
+        icon = {
+            align = "left",
+            string = labelText,
+            width = popupWidth / 2,
+            font = { size = settings.dimens.text.label },
+        },
+        label = { align = "right", string = "—", width = popupWidth / 2 },
+    })
+end
+
+-- Returns the icon and color for the current charge state.
+local function getBatteryStyle(found, charge, plugged)
+    local icon = settings.icons.text.battery
+    local color = settings.colors.bat
+
+    if plugged then return icon.charging, color end
+    if found and charge > 75 then return icon._100, color end
+    if found and charge > 50 then return icon._75, color end
+    if found and charge > 25 then return icon._50, settings.colors.gra2 end
+    if found and charge > 10 then return icon._25, settings.colors.orange end
+    return icon._0, settings.colors.gra1
+end
+
+local function getTimeLabel(batteryInfo, plugged, charge)
+    local hours, minutes = batteryInfo:match("(%d+):(%d+) remaining")
+    if hours and minutes then
+        local label = string.format("%02d:%02d", tonumber(hours), tonumber(minutes))
+        return label == "00:00" and "FU:LL" or label
+    end
+    return plugged and (charge == 100 and "FU:LL" or "HO:LD") or "CA:LC"
+end
+
+-- == Items ==
 local batteryDetail = sbar.add("item", constants.items.BATTERY .. ".detail", {
     position = "right",
     y_offset = -5,
@@ -21,7 +66,7 @@ local batteryDetail = sbar.add("item", constants.items.BATTERY .. ".detail", {
 
 local battery = sbar.add("item", constants.items.BATTERY, {
     position = "right",
-    update_freq = 60,
+    update_freq = 120,
     icon = {
         padding_left = 12,
         padding_right = 0,
@@ -41,34 +86,12 @@ local battery = sbar.add("item", constants.items.BATTERY, {
     padding_right = -10,
 })
 
-local popupWidth = 196
-local batteryBracket = sbar.add("bracket", constants.items.BATTERY .. ".bracket", { battery.name }, {
-    popup = {
-        align = "center",
-        background = {
-            drawing = true,
-            color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0),
-            border_color = settings.colors.bat,
-        },
-    },
+local batteryBracket = sbar.add("bracket", bracket_name, { battery.name }, {
+    popup = ui.popup_style(settings.colors.bat, true),
 })
 
-local function makePopupItem(labelText, alignLeft)
-    return sbar.add("item", {
-        position = "popup." .. batteryBracket.name,
-        background = { height = 16 },
-        icon = {
-            align = alignLeft and "left" or "center",
-            string = labelText,
-            width = popupWidth / 2,
-            font = { size = settings.dimens.text.label },
-        },
-        label = { align = "right", string = "—", width = popupWidth / 2 },
-    })
-end
-
-local header       = sbar.add("item", {
-    position = "popup." .. batteryBracket.name,
+local header = sbar.add("item", {
+    position = popup_position,
     background = { height = 20 },
     icon = {
         align = "center",
@@ -80,15 +103,16 @@ local header       = sbar.add("item", {
     label = { drawing = false },
 })
 
-local currentCap   = makePopupItem("Current:", true)
-local capacity     = makePopupItem("Max:", true)
-local designCap    = makePopupItem("Design:", true)
-local cycleCount   = makePopupItem("Cycle Count:", true)
-local temp         = makePopupItem("Temperature:", true)
-local health       = makePopupItem("Health:", true)
-local chargerWatts = makePopupItem("Charger Power:", true)
-local manufacturer = makePopupItem("Manufacturer:", true)
+local currentCap = makePopupItem("Current:")
+local capacity = makePopupItem("Max:")
+local designCap = makePopupItem("Design:")
+local cycleCount = makePopupItem("Cycle Count:")
+local temp = makePopupItem("Temperature:")
+local health = makePopupItem("Health:")
+local chargerWatts = makePopupItem("Charger Power:")
+local manufacturer = makePopupItem("Manufacturer:")
 
+-- == Actions ==
 local function populatePopup()
     sbar.exec("ioreg -r -c AppleSmartBattery", function(output)
         local rawMax       = output:match('"AppleRawMaxCapacity"%s*=%s*(%d+)')
@@ -101,9 +125,8 @@ local function populatePopup()
 
         local percent      = (rawCurrent and rawMax) and
             string.format("%.0f%%", (tonumber(rawCurrent) / tonumber(rawMax)) * 100) or "?"
-
-        local healthPct    = (rawMax and design) and string.format("%.1f%%", (tonumber(rawMax) / tonumber(design)) * 100) or
-            "Unknown"
+        local healthPct    = (rawMax and design) and
+            string.format("%.1f%%", (tonumber(rawMax) / tonumber(design)) * 100) or "Unknown"
         local temperature  = tempVal and string.format("%.1f°C", tonumber(tempVal) / 100) or "Unknown"
 
         header:set({ icon = { string = "Remaining: " .. percent } })
@@ -128,7 +151,7 @@ local function hide_detail()
             padding_left = 7,
             padding_right = 12,
         },
-        background = { height = 30 }
+        background = { height = 30 },
     })
 end
 
@@ -140,132 +163,62 @@ local function show_detail()
             font = { size = 10.0 },
             padding_left = 17,
         },
-        background = { height = 35 }
+        background = { height = 35 },
     })
 end
 
-battery:subscribe({ "routine", "power_source_change", "system_woke" }, function()
-    sbar.exec("pmset -g batt", function(batteryInfo)
-        local icon
-        local label = "?"
-        local color = settings.colors.bat
+local function updateBattery()
+    -- One shell call for both the charge state and low power mode.
+    sbar.exec("pmset -g batt; echo '@@'; pmset -g | grep lowpowermode", function(output)
+        local batteryInfo, lowPower = output:match("^(.-)@@\n(.*)$")
+        batteryInfo = batteryInfo or output
 
         local found, _, charge = batteryInfo:find("(%d+)%%")
-        if found then
-            charge = tonumber(charge)
-            label = charge .. "%"
+        charge = found and tonumber(charge) or nil
+
+        local plugged = batteryInfo:find("AC Power") ~= nil
+        local icon, color = getBatteryStyle(found, charge, plugged)
+        if lowPower and lowPower:match("lowpowermode%s+1") then
+            color = settings.colors.gra2
         end
 
-        local charging = batteryInfo:find("AC Power") ~= nil
-        isCharging = charging
+        local label = charge and ((charge < 10 and "0" or "") .. charge .. "%") or "?"
 
-        if charging then
-            icon = settings.icons.text.battery.charging
-        else
-            if found and charge > 75 then
-                icon = settings.icons.text.battery._100
-            elseif found and charge > 50 then
-                icon = settings.icons.text.battery._75
-            elseif found and charge > 25 then
-                icon = settings.icons.text.battery._50
-                color = settings.colors.gra2
-            elseif found and charge > 10 then
-                icon = settings.icons.text.battery._25
-                color = settings.colors.orange
-            else
-                icon = settings.icons.text.battery._0
-                color = settings.colors.gra1
-            end
-        end
+        battery:set({
+            icon = { string = icon, color = color },
+            label = { string = label, color = color },
+        })
 
-        sbar.exec("pmset -g | grep lowpowermode", function(lpm)
-            if lpm:match("lowpowermode%s+1") then
-                color = settings.colors.gra2
-            end
-
-            local lead = (found and charge < 10) and "0" or ""
-
-            battery:set({
-                icon = { string = icon, color = color },
-                label = { string = lead .. label, color = color },
-            })
-
-            local hours, minutes = batteryInfo:match("(%d+):(%d+) remaining")
-            local timeLabel
-            if hours and minutes then
-                timeLabel = string.format("%02d:%02d", tonumber(hours), tonumber(minutes))
-                if timeLabel == "00:00" then
-                    timeLabel = "FU:LL"
-                end
-            else
-                timeLabel = isCharging and (charge == 100 and "FU:LL" or "HO:LD") or "CA:LC"
-            end
-
-            batteryDetail:set({
-                label = { string = timeLabel, color = color },
-            })
-        end)
+        batteryDetail:set({
+            label = { string = getTimeLabel(batteryInfo, plugged, charge), color = color },
+        })
     end)
-end)
+end
+
+local popup = ui.popup_controller(battery, batteryBracket, settings.colors.bat, {
+    on_open = populatePopup,
+})
+
+-- == Events ==
+battery:subscribe({ "routine", "power_source_change", "system_woke" }, updateBattery)
 
 battery:subscribe("mouse.entered", function()
-    sbar.animate("tanh", 15, show_detail)
+    ui.animate(show_detail)
 end)
 
 battery:subscribe("mouse.exited", function()
-    sbar.animate("tanh", 15, hide_detail)
+    ui.animate(hide_detail)
 end)
-
-local function togglePopup()
-    local popup = batteryBracket:query().popup
-    local shouldDraw = popup.drawing == "off"
-
-    local bgColor = shouldDraw
-        and settings.colors.with_alpha(settings.colors.bat, 0.3)
-        or settings.colors.with_alpha(settings.colors.bat, 0.0)
-
-    sbar.animate("tanh", 15, function()
-        battery:set({ background = { color = bgColor } })
-    end)
-
-    if shouldDraw then
-        batteryBracket:set({ popup = { drawing = true } })
-        sbar.animate("tanh", 15, function()
-            batteryBracket:set({
-                popup = {
-                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) }
-                }
-            })
-        end)
-        populatePopup()
-    else
-        sbar.animate("tanh", 15, function()
-            batteryBracket:set({
-                popup = {
-                    background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) }
-                }
-            })
-        end)
-        sbar.delay(0.2, function()
-            batteryBracket:set({ popup = { drawing = false } })
-        end)
-    end
-end
 
 battery:subscribe("mouse.clicked", function(env)
     if env.BUTTON == "right" then
         sbar.exec("open 'x-apple.systempreferences:com.apple.Battery-Settings.extension'")
     else
-        togglePopup()
+        popup.toggle()
     end
 end)
 
-battery:subscribe("popup_escape", function()
-    sbar.animate("tanh", 15, function()
-        batteryBracket:set({ popup = { background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.0) } } })
-        battery:set({ background = { color = settings.colors.with_alpha(settings.colors.bat, 0.0) } })
-    end)
-    sbar.delay(0.2, function()
-        batteryBracket:set({ popup = { drawing = false } })
-    end)
-end)
+battery:subscribe("popup_escape", popup.escape)
+
+-- == Init ==
+updateBattery()

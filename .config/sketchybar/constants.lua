@@ -1,18 +1,4 @@
-local events <const> = {
-    AEROSPACE_WORKSPACE_CHANGED = "aerospace_workspace_changed",
-    AEROSPACE_SWITCH = "aerospace_switch",
-    SWAP_MENU_AND_SPACES = "swap_menu_and_spaces",
-    SWAP_MAC_AND_WINDOWS = "swap_mac_and_windows",
-    FRONT_APP_SWITCHED = "front_app_switched",
-    UPDATE_WINDOWS = "update_windows",
-    SEND_MESSAGE = "send_message",
-    HIDE_MESSAGE = "hide_message",
-}
-
 local items <const> = {
-    SPACES = "workspaces",
-    MENU = "menu",
-    MENU_TOGGLE = "menu_toggle",
     MAC_WINDOWS_TOGGLE = "mac_windows_toggle",
     FRONT_APPS = "front_apps",
     EVENTS = "widgets.events",
@@ -24,21 +10,39 @@ local items <const> = {
     BATTERY = "widgets.battery",
     CALENDAR = "widgets.clock",
     WEATHER = "widgets.weather",
-    KAKAOTALK = "widgets.kakaotalk",
     GITHUB = "widgets.github",
 }
 
-local aerospace <const> = {
-    LIST_ALL_WORKSPACES = "aerospace list-workspaces --monitor focused | grep -v -E '􀎡'",
-    GET_CURRENT_WORKSPACE = "aerospace list-workspaces --focused",
-    LIST_WINDOWS =
-    "aerospace list-windows --workspace focused --format \"id=%{window-id}, app=%{app-name}, name=%{window-title}\"",
-    LIST_EVERY_WINDOW = "aerospace list-windows --monitor focused --format \"workspace=%{workspace}, app=%{app-name}\"",
-    GET_CURRENT_WINDOW = "aerospace list-windows --focused --format 'id=%{window-id},app=%{app-name}'",
+-- Triggers for the aerospace-backed items (spaces, front apps, windows popup). Both spellings of the
+-- workspace event are listened to because the config used both; delete whichever your aerospace.toml
+-- does not send.
+local aerospace_events <const> = {
+    "aerospace_workspace_change",
+    "aerospace_workspace_changed",
+    "front_app_switched",
+    "space_windows_change",
+    "update_windows",
+}
+
+-- Events sketchybar does not provide itself (sent by aerospace, karabiner, skhd, ...). Registered once at
+-- startup so that subscribing to them and triggering them from outside always works.
+local custom_events <const> = {
+    "aerospace_workspace_change",
+    "aerospace_workspace_changed",
+    "update_windows",
+    "ctrl_down_pressed",
+    "ctrl_up_released",
+    "arrow_mode_changed",
+    "input_source_update",
+    "brightness_changed",
+    "menu_bar_shown",
+    "popup_escape",
+    "geek_on",
+    "geek_off",
 }
 
 return {
     items = items,
-    events = events,
-    aerospace = aerospace,
+    aerospace_events = aerospace_events,
+    custom_events = custom_events,
 }

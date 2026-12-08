@@ -11,7 +11,6 @@ local apps <const> = {
     ["Code"] = ":code:",
     ["Claude"] = ":claude:",
     ["default"] = ":default:",
-    ["Default"] = ":default:",
     ["FaceTime"] = ":face_time:",
     ["Finder"] = ":finder:",
     ["Firefox"] = ":firefox:",
@@ -55,11 +54,11 @@ local apps <const> = {
     ["Screenshots"] = ":preview:",
     ["Podcasts"] = ":podcasts:",
     ["qutebrowser"] = ":qute_browser:",
-    ["Raycast"] = ":raycast:",
+    ["Tinycast"] = ":raycast:",
     ["Reminders"] = ":reminders:",
     ["Safari"] = ":safari:",
     ["SF Symbols"] = ":sf_symbols:",
-    ["SF Symbols beta"] = ":sf_symbols:",
+    ["SF Symbols Beta"] = ":sf_symbols:",
     ["Shortcuts"] = ":shortcuts:",
     ["Skim"] = ":preview:",
     ["Spotify"] = ":spotify:",
@@ -72,18 +71,14 @@ local apps <const> = {
     ["Xcode"] = ":xcode:",
     ["Zed"] = ":zed:",
     ["Zen"] = ":zen_browser:",
-    ["zoom"] = ":zoom:",
-    ["zoom.us"] = ":zoom:",
+    ["Zoom"] = ":zoom:",
 }
 
 local text <const> = {
     plus = "􀅼",
     minus = "􀅽",
-    loading = "􀖇",
-    power = "􀆨",
     apple = "􀣺",
     windows = "",
-    gear = "􀍟",
     change = "􀄬",
     peace = "􀺎",
     airpods = {
@@ -99,13 +94,8 @@ local text <const> = {
         swap = "􁁀",
         disk = "􀤃",
     },
-    clipboard = "􀟺",
     reminders = "􀋲",
     calendar = "􀉉",
-    switch = {
-        on = "􁏻",
-        off = "􁏼",
-    },
     volume = {
         _100 = "􀊩",
         _66 = "􀊧",
@@ -127,17 +117,9 @@ local text <const> = {
         _33 = "􀆬",
     },
     wifi = {
-        upload = "􀄨",
-        download = "􀄩",
         connected = "􀙇",
         hotspot = "􀉤",
         disconnected = "􀙈",
-        router = "􁓤",
-    },
-    media = {
-        back = "􀊊",
-        forward = "􀊌",
-        play_pause = "􀊆",
     },
     slider = {
         knob = "􀀁"

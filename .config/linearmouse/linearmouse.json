@@ -1,16 +1,12 @@
 {
-  "$schema" : "https:\/\/schema.linearmouse.app\/0.11.0",
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.11.4",
   "schemes" : [
     {
       "buttons" : {
         "autoScroll" : {
           "enabled" : true,
-          "mode" : [
-            "toggle",
-            "hold"
-          ],
-          "preserveNativeMiddleClick" : true,
-          "speed" : 0.7,
+          "mode" : "toggle",
+          "speed" : 3,
           "trigger" : {
             "button" : 0,
             "command" : false,
@@ -18,13 +14,6 @@
             "option" : false,
             "shift" : false
           }
-        },
-        "clickDebouncing" : {
-          "buttons" : [
-            4
-          ],
-          "resetTimerOnMouseUp" : false,
-          "timeout" : 0
         },
         "mappings" : [
           {
@@ -40,8 +29,52 @@
             "option" : false,
             "shift" : false
           }
-        ],
-        "universalBackForward" : false
+        ]
+      },
+      "if" : {
+        "device" : {
+          "category" : "trackpad",
+          "productID" : "0x0",
+          "productName" : "Apple Internal Keyboard \/ Trackpad",
+          "serialNumber" : "F0THCY00GB40000J44+AARL",
+          "vendorID" : "0x0"
+        }
+      },
+      "scrolling" : {
+        "acceleration" : 3.5,
+        "speed" : 20
+      }
+    },
+    {
+      "buttons" : {
+        "autoScroll" : {
+          "enabled" : true,
+          "mode" : "toggle",
+          "speed" : 0.3,
+          "trigger" : {
+            "button" : 0,
+            "command" : false,
+            "control" : true,
+            "option" : false,
+            "shift" : false
+          }
+        },
+        "mappings" : [
+          {
+            "action" : {
+              "keyPress" : [
+                "control",
+                "m"
+              ]
+            },
+            "button" : 2,
+            "command" : false,
+            "control" : false,
+            "hold" : true,
+            "option" : false,
+            "shift" : false
+          }
+        ]
       },
       "if" : {
         "device" : {
@@ -52,15 +85,14 @@
         }
       },
       "pointer" : {
-        "acceleration" : 20,
+        "acceleration" : 10,
         "disableAcceleration" : false,
-        "speed" : 1
+        "redirectsToScroll" : false,
+        "speed" : 0.01
       },
       "scrolling" : {
-        "acceleration" : 7,
-        "distance" : {
-          "vertical" : "auto"
-        },
+        "acceleration" : 1,
+        "distance" : "auto",
         "reverse" : {
           "vertical" : false
         },
@@ -69,49 +101,7 @@
             "enabled" : false
           }
         },
-        "speed" : 12
-      }
-    },
-    {
-      "buttons" : {
-        "gesture" : {
-          "actions" : {
-            "down" : "appExpose",
-            "left" : "missionControl.spaceLeft",
-            "right" : "missionControl.spaceRight",
-            "up" : "missionControl"
-          },
-          "enabled" : true,
-          "threshold" : 50,
-          "trigger" : {
-            "button" : 2
-          }
-        },
-        "mappings" : [
-          {
-            "action" : {
-              "keyPress" : [
-                "control",
-                "m"
-              ]
-            },
-            "button" : 2,
-            "command" : false,
-            "control" : false,
-            "option" : false,
-            "shift" : false
-          }
-        ],
-        "universalBackForward" : true
-      },
-      "if" : {
-        "device" : {
-          "category" : "mouse",
-          "productID" : "0x27da",
-          "productName" : "Karabiner DriverKit VirtualHIDPointing 1.8.0",
-          "serialNumber" : "pqrs.org:Karabiner-DriverKit-VirtualHIDPointing",
-          "vendorID" : "0x16c0"
-        }
+        "speed" : 30
       }
     }
   ]

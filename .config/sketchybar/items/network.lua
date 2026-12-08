@@ -1,17 +1,50 @@
+-- Network upload/download graphs; labels show current rates and dim/brighten on hover.
+
+-- == Modules ==
 local settings = require("config.settings")
+local ui = require("config.ui")
 
+-- == Config ==
+local graphLength = 50
+local interface = "en0"
+
+-- == State ==
 local isHovered = false
-local visible = true
+local upload, download = "", ""
+local shown_key
+local pushHistory = ui.graph_feeder(graphLength)
 
-sbar.exec(
-    "killall network_load >/dev/null; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load en0 network_update 3.0 &")
+-- == Helpers ==
+-- Splits "<arrow>012 KBps" into the number and its unit.
+local function parse_rate(rate)
+    local num, unit = rate:match("([%d%.]+)%s*(%a+)")
+    return tonumber(num) or 0, unit
+end
 
+local function graph_value(rate)
+    local num, unit = parse_rate(rate)
+    if unit == "Bps" then
+        return num / 100000
+    elseif unit == "KBps" then
+        return num / 100
+    elseif unit == "MBps" then
+        return num * 10
+    end
+    return 0
+end
+
+local function is_idle(rate)
+    local num, unit = parse_rate(rate)
+    return num == 0 and unit == "Bps"
+end
+
+-- == Items ==
 sbar.add("item", "wifi.background", {
     position = "q",
     icon = { drawing = false },
     label = { drawing = false },
     background = {
-        border_color = settings.colors.gra4, -- fix later
+        border_color = settings.colors.gra4,
         height = 30,
         drawing = true,
     },
@@ -19,7 +52,7 @@ sbar.add("item", "wifi.background", {
     padding_right = 13,
 })
 
-local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
+local wifiDownGraph = sbar.add("graph", "wifi.Down", graphLength, {
     position = "q",
     graph = {
         color = settings.colors.gra4,
@@ -30,22 +63,19 @@ local wifiDownGraph = sbar.add("graph", "wifi.Down", 50, {
         drawing = true,
         padding_left = 0,
     },
-    icon = {
-        drawing = false
-    },
+    icon = { drawing = false },
     label = {
-        string = "􀄩dn ??%",
+        string = "\u{100129}dn ??%",
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
         width = 0,
         y_offset = -5,
     },
-    padding_right = -45,
-    update_freq = 3,
+    padding_right = -46,
 })
 
-local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
+local wifiUpGraph = sbar.add("graph", "wifi.Up", graphLength, {
     position = "q",
     graph = {
         color = settings.colors.gra1,
@@ -56,11 +86,9 @@ local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
         drawing = true,
         padding_left = 0,
     },
-    icon = {
-        drawing = false
-    },
+    icon = { drawing = false },
     label = {
-        string = "􀄨up ??%",
+        string = "\u{100128}up ??%",
         font = { size = 10.0 },
         align = "right",
         padding_right = 0,
@@ -68,87 +96,57 @@ local wifiUpGraph = sbar.add("graph", "wifi.Up", 50, {
         y_offset = 5,
     },
     padding_right = -50,
-    update_freq = 3,
 })
 
-local function parse_upload_value(upload)
-    local num, unit = string.match(upload, "([%d%.]+)%s*(%a+)")
-    num = tonumber(num or "0")
+-- == Actions ==
+-- Labels are bright while hovered (graph dimmed) and the other way round at rest.
+local function style(graph, rate, active_color)
+    local color = is_idle(rate) and settings.colors.gray or active_color
+    local label_alpha, graph_alpha = 0.3, 1
+    if isHovered then label_alpha, graph_alpha = 1, 0.3 end
 
-    if unit == "Bps" then
-        return num / 100000
-    elseif unit == "KBps" then
-        return num / 100
-    elseif unit == "MBps" then
-        return num * 10
-    else
-        return 0
-    end
+    graph:set({
+        label = { string = rate, color = settings.colors.with_alpha(color, label_alpha) },
+        graph = { color = settings.colors.with_alpha(color, graph_alpha) },
+    })
 end
 
-wifiUpGraph:subscribe("network_update", function(env)
-    if not visible then return end
+local function render(animate)
+    -- Skip when nothing visible changed (an idle link reports the same text every tick).
+    local key = upload .. "|" .. download .. "|" .. tostring(isHovered)
+    if key == shown_key then return end
+    shown_key = key
 
-    local upload = env.upload
-    local download = env.download
-
-    local upColor = (upload == "000 Bps") and settings.colors.gray or settings.colors.gra1
-    local downColor = (download == "000 Bps") and settings.colors.gray or settings.colors.gra4
-
-    if isHovered then
-        wifiUpGraph:set({
-            label = { string = upload, color = settings.colors.with_alpha(upColor, 1) },
-            graph = { color = settings.colors.with_alpha(upColor, 0.3) },
-        })
-
-        wifiDownGraph:set({
-            label = { string = download, color = settings.colors.with_alpha(downColor, 1) },
-            graph = { color = settings.colors.with_alpha(downColor, 0.3) },
-        })
-    else
-        wifiUpGraph:set({
-            label = { string = upload, color = settings.colors.with_alpha(upColor, 0.3) },
-            graph = { color = settings.colors.with_alpha(upColor, 1) },
-        })
-
-        wifiDownGraph:set({
-            label = { string = download, color = settings.colors.with_alpha(downColor, 0.3) },
-            graph = { color = settings.colors.with_alpha(downColor, 1) },
-        })
+    local function apply()
+        style(wifiUpGraph, upload, settings.colors.gra1)
+        style(wifiDownGraph, download, settings.colors.gra4)
     end
 
-    wifiUpGraph:push({ parse_upload_value(upload) + 0.5 })
-    wifiDownGraph:push({ 0.5 - parse_upload_value(download) })
+    if animate then ui.animate(apply) else apply() end
+end
+
+-- == Events ==
+wifiUpGraph:subscribe("network_update", function(env)
+    upload = env.upload or upload
+    download = env.download or download
+
+    pushHistory({
+        { wifiUpGraph, graph_value(upload) + 0.5 },
+        { wifiDownGraph, 0.5 - graph_value(download) },
+    })
+    render(false)
 end)
 
 wifiUpGraph:subscribe("mouse.entered", function()
-    if not visible then return end
     isHovered = true
-    sbar.animate("tanh", 15, function()
-        wifiUpGraph:set({
-            label = { string = upload, color = settings.colors.with_alpha(settings.colors.gra1, 1) },
-            graph = { color = settings.colors.with_alpha(settings.colors.gra1, 0.3) },
-        })
-
-        wifiDownGraph:set({
-            label = { string = download, color = settings.colors.with_alpha(settings.colors.gra4, 1) },
-            graph = { color = settings.colors.with_alpha(settings.colors.gra4, 0.3) },
-        })
-    end)
+    render(true)
 end)
 
 wifiUpGraph:subscribe("mouse.exited", function()
-    if not visible then return end
     isHovered = false
-    sbar.animate("tanh", 15, function()
-        wifiUpGraph:set({
-            label = { string = upload, color = settings.colors.with_alpha(settings.colors.gra1, 0.3) },
-            graph = { color = settings.colors.with_alpha(settings.colors.gra1, 1) },
-        })
-
-        wifiDownGraph:set({
-            label = { string = download, color = settings.colors.with_alpha(settings.colors.gra4, 0.3) },
-            graph = { color = settings.colors.with_alpha(settings.colors.gra4, 1) },
-        })
-    end)
+    render(true)
 end)
+
+-- == Init ==
+sbar.exec("killall network_load >/dev/null 2>&1; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load " ..
+    interface .. " network_update 3.0 &")

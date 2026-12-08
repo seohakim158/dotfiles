@@ -1,5 +1,5 @@
--- acc1 --> used for slider, apple, front apps (selected), geek, themes, menu/space, menus, spaces (selected)
--- acc2 --> used for apple (hover), front apps (not-selected), geek (hover), menu/space (hover), menus (hover), spaces (not-selected)
+-- acc1 --> used for slider, apple, front apps (selected), geek, themes, spaces (selected)
+-- acc2 --> used for apple (hover), front apps (not-selected), geek (hover), spaces (not-selected)
 -- acc3 --> used for spaces (non-focused, hover)
 -- clk ~ ghb --> gradient of colours
 -- gra1 --> red
@@ -134,7 +134,18 @@ local dull = {
     gra4 = 0xff9d9d9d
 }
 
-local theme = normal
+local themes <const> = {
+    blur = blur,
+    tahoe = tahoe,
+    waves = waves,
+    catppuccin = catppuccin,
+    normal = normal,
+    dull = dull,
+}
+
+-- The theme is chosen from the themes popup, which saves it to the state file.
+local _, theme_name = require("config.state").read()
+local theme = themes[theme_name] or normal
 
 local colors <const> = {
     black = 0xff000000,

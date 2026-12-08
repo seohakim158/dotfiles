@@ -1,11 +1,43 @@
+-- One pill per window on the focused workspace; the focused window's pill expands to show its title.
+
+-- == Modules ==
 local constants = require("constants")
 local settings = require("config.settings")
+local ui = require("config.ui")
+local aerospace = require("util.aerospace")
+local bus = require("util.bus")
 
-local frontApps = {}
-local isShowingSpaces = true
+-- == Config ==
+local max_name_chars = 25
 
-local frontAppWatcher = sbar.add("item", { drawing = false, updates = true })
-local swapWatcher = sbar.add("item", { drawing = false, updates = true })
+local name_replacements = {
+    { os.getenv("HOME"), "~" },
+    { "tmux", "Terminal" },
+    { "-Elements Settings", "" },
+    { "- qutebrowser", "" },
+    { "@pupils.nlcsjeju.kr -- North London Collegiate School Jeju Mail", "" },
+    { "@gmail.com", "" },
+    { "Spotify Free", "Spotify" },
+}
+
+-- == State ==
+local apps = {}             -- window id -> item
+local current_signature = nil
+
+-- == Helpers ==
+local function replace_plain(str, from, to)
+    if not from or from == "" then return str end
+    local parts, pos = {}, 1
+    while true do
+        local first, last = str:find(from, pos, true)
+        if not first then break end
+        parts[#parts + 1] = str:sub(pos, first - 1)
+        parts[#parts + 1] = to
+        pos = last + 1
+    end
+    parts[#parts + 1] = str:sub(pos)
+    return table.concat(parts)
+end
 
 local function utf8_truncate(str, max_chars)
     local count, i = 0, 1
@@ -18,189 +50,129 @@ local function utf8_truncate(str, max_chars)
     return str
 end
 
-local function clean_window_name(name)
-    if not name or name == "" then return "?" end
-    return utf8_truncate(
-        name
-        :gsub("/Users/davidseohakim", "~")
-        :gsub("tmux", "Terminal")
-        :gsub("-Elements Settings", "")
-        :gsub("- qutebrowser", "")
-        :gsub("@pupils.nlcsjeju.kr -- North London Collegiate School Jeju Mail", "")
-        :gsub("@gmail.com", "")
-        :gsub("Spotify Free", "Spotify"),
-        25
-    )
-end
-
-local lastWindowState = nil
-
-local function selectFocusedWindow(focusedWindowId)
-    for _, app in pairs(frontApps) do
-        local itemWindowId = app._windowId
-        local isSelected = itemWindowId == focusedWindowId
-        local color = isSelected and settings.colors.acc1 or settings.colors.acc2
-        local width = isSelected and app._app_width or 0
-        local iconWidth = isSelected and 20 or 24
-
-        sbar.animate("tanh", 7, function()
-            app:set({
-                icon = { color = color, width = iconWidth },
-                label = { string = app._label_full, color = color, width = width },
-                background = {
-                    color = settings.colors.with_alpha(settings.colors.acc3, 0.0),
-                    border_color = color,
-                },
-            })
-        end)
-
-        app:subscribe("mouse.entered", function()
-            sbar.trigger("geek_off")
-            sbar.exec(constants.aerospace.LIST_WINDOWS, function(allWindows)
-                for line in string.gmatch(allWindows, "[^\n]+") do
-                    local parsed = {}
-                    for key, value in string.gmatch(line, "(%w+)=([^,]+)") do
-                        parsed[key] = value
-                    end
-                    if parsed.id == tostring(app._windowId) then
-                        app._label_full = app._label_app .. " > " .. clean_window_name(parsed.name)
-                        break
-                    end
-                end
-
-                sbar.animate("tanh", 15, function()
-                    app:set({
-                        label = { string = app._label_full, width = "dynamic" },
-                    })
-                end)
-            end)
-        end)
-
-        app:subscribe("mouse.exited", function()
-            sbar.trigger("geek_on")
-            color = isSelected and settings.colors.acc1 or settings.colors.acc2
-            width = isSelected and app._app_width or 0
-            sbar.animate("tanh", 15, function()
-                app:set({
-                    label = { string = app._label_full, color = color, width = width },
-                })
-            end)
-        end)
-    end
-end
-
-local function updateWindows(windows)
-    if windows == lastWindowState then return end
-    lastWindowState = windows
-
-    for _, item in pairs(frontApps) do
-        sbar.animate("tanh", 7, function()
-            item:set({
-                icon = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0) },
-                label = { color = settings.colors.with_alpha(settings.colors.acc2, 0.0), width = 0 },
-                background = { border_color = settings.colors.acc2 }
-            })
-        end)
-    end
-
-    sbar.remove("/" .. constants.items.FRONT_APPS .. "\\.*/")
-    frontApps = {}
-
-    local windowList = {}
-    for window in string.gmatch(windows, "[^\n]+") do
-        local parsed = {}
-        for key, value in string.gmatch(window, "(%w+)=([^,]+)") do
-            parsed[key] = value
+local function full_label(app_name, title)
+    if title == "" then
+        title = "?"
+    else
+        for _, pair in ipairs(name_replacements) do
+            title = replace_plain(title, pair[1], pair[2])
         end
-        table.insert(windowList, parsed)
     end
+    return app_name .. " > " .. utf8_truncate(title, max_name_chars)
+end
 
-    for _, parsed in ipairs(windowList) do
-        local windowId, appName, windowName = parsed.id, parsed.app, parsed.name
-        local icon = settings.icons.apps[appName] or settings.icons.apps.default
-        local itemName = constants.items.FRONT_APPS .. "." .. appName .. "." .. windowId
+-- == Actions ==
+local function style(app)
+    local color = app._selected and settings.colors.acc1 or settings.colors.acc2
+    app:set({
+        icon = { color = color, width = app._selected and 20 or 24 },
+        label = {
+            string = app._label_full,
+            color = color,
+            width = app._selected and app._app_width or 0,
+        },
+    })
+end
 
-        local appItem = sbar.add("item", itemName, {
-            position = "left",
-            icon = {
-                string = icon,
-                font = { family = "sketchybar-app-font", size = 12 },
-                y_offset = -1,
-                width = 25,
-                color = settings.colors.with_alpha(settings.colors.acc2, 0.0)
-            },
-            label = {
-                string = appName,
-                width = 0,
-                color = settings.colors.with_alpha(settings.colors.acc2, 0.0)
-            },
-            background = {
-                border_color = settings.colors.acc2,
-            },
-        })
-
-        appItem._windowId = windowId
-        appItem._label_app = appName
-        appItem._label_full = appName .. " > " .. clean_window_name(windowName)
-        appItem._app_width = #appName * 7.3 + 11
-
-        frontApps[itemName] = appItem
-
-        appItem:subscribe("mouse.clicked", function(env)
-            if env.BUTTON == "right" then
-                sbar.exec("aerospace close --quit-if-last-window --window-id " .. windowId)
-                getWindows()
-            else
-                sbar.exec("aerospace focus --window-id " .. windowId)
-                selectFocusedWindow(windowId)
+-- Only touches pills whose selected state changed.
+local function apply_selection(focused_id)
+    ui.animate_fast(function()
+        for id, app in pairs(apps) do
+            local selected = id == focused_id
+            if app._selected ~= selected then
+                app._selected = selected
+                style(app)
             end
-        end)
-
-        appItem:subscribe(constants.events.FRONT_APP_SWITCHED, function()
-            sbar.exec(constants.aerospace.GET_CURRENT_WINDOW, function(output)
-                local id = output:match("id=(%d+)")
-                if id then selectFocusedWindow(id) end
-            end)
-        end)
-    end
-
-    sbar.exec(constants.aerospace.GET_CURRENT_WINDOW, function(output)
-        local focusedId = output:match("id=(%d+)")
-
-        for _, app in pairs(frontApps) do
-            local isSelected = (focusedId and app._windowId == focusedId)
-            local color = isSelected and settings.colors.acc1 or settings.colors.acc2
-            local width = isSelected and app._app_width or 0
-            local iconWidth = isSelected and 20 or 25
-
-            sbar.animate("tanh", 10, function()
-                app:set({
-                    icon = { color = color, width = iconWidth },
-                    label = { color = color, width = width },
-                    background = { border_color = color }
-                })
-            end)
-        end
-
-        if focusedId then
-            selectFocusedWindow(focusedId)
         end
     end)
 end
 
-local function getWindows()
-    if isShowingSpaces then
-        sbar.exec(constants.aerospace.LIST_WINDOWS, updateWindows)
+local function createAppItem(window)
+    local item = sbar.add("item", constants.items.FRONT_APPS .. "." .. window.app .. "." .. window.id, {
+        position = "left",
+        icon = {
+            string = settings.icons.apps[window.app] or settings.icons.apps.default,
+            font = { family = "sketchybar-app-font", size = 12 },
+            y_offset = -1,
+            width = 24,
+            color = settings.colors.with_alpha(settings.colors.acc2, 0.0),
+        },
+        label = {
+            string = window.app,
+            width = 0,
+            color = settings.colors.with_alpha(settings.colors.acc2, 0.0),
+        },
+    })
+
+    item._app_width = #window.app * 7.3 + 11
+    item._label_full = full_label(window.app, window.title)
+    apps[window.id] = item
+
+    item:subscribe("mouse.clicked", function(env)
+        if env.BUTTON == "right" then
+            sbar.exec("aerospace close --quit-if-last-window --window-id " .. window.id, aerospace.refresh)
+        else
+            apply_selection(window.id)
+            sbar.exec("aerospace focus --window-id " .. window.id)
+        end
+    end)
+
+    item:subscribe("mouse.entered", function()
+        item._hovered = true
+        bus.emit("geek_hide")
+        ui.animate(function()
+            item:set({ label = { string = item._label_full, width = "dynamic" } })
+        end)
+        aerospace.refresh() -- picks up a changed window title
+    end)
+
+    item:subscribe("mouse.exited", function()
+        item._hovered = false
+        bus.emit("geek_show")
+        ui.animate(function()
+            item:set({ label = { width = item._selected and item._app_width or 0 } })
+        end)
+    end)
+end
+
+local function rebuild(windows)
+    sbar.remove("/" .. constants.items.FRONT_APPS .. "\\.*/")
+    apps = {}
+
+    for _, window in ipairs(windows) do
+        createAppItem(window)
     end
 end
 
-frontAppWatcher:subscribe({
-    "aerospace_workspace_change",
-    "front_app_switched",
-    "space_windows_change",
-}, getWindows)
+local function update(state)
+    local windows, parts = {}, {}
+    for _, window in ipairs(state.windows) do
+        if window.workspace == state.workspace then
+            windows[#windows + 1] = window
+            parts[#parts + 1] = window.id .. window.app
+        end
+    end
 
-swapWatcher:subscribe(constants.events.SWAP_MENU_AND_SPACES, function(env)
-    isShowingSpaces = env.isShowingMenu == "off"
-    sbar.set("/" .. constants.items.FRONT_APPS .. "\\..*/", { drawing = isShowingSpaces })
-end)
+    -- Only the set of windows decides whether pills are rebuilt; title changes just refresh the label text.
+    local signature = table.concat(parts, ",")
+    if signature ~= current_signature then
+        current_signature = signature
+        rebuild(windows)
+    else
+        for _, window in ipairs(windows) do
+            local app = apps[window.id]
+            local label = app and full_label(window.app, window.title)
+            if app and label ~= app._label_full then
+                app._label_full = label
+                if app._selected or app._hovered then
+                    app:set({ label = { string = label } })
+                end
+            end
+        end
+    end
+
+    apply_selection(state.focused_id)
+end
+
+-- == Events ==
+aerospace.subscribe(update)

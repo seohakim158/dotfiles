@@ -1,4 +1,3 @@
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <net/if.h>
@@ -47,6 +46,19 @@ static inline void network_init(struct network* net, char* ifname) {
   }
 }
 
+static inline void scale_rate(double bytes_per_sec, int* value, enum unit* unit) {
+  if (bytes_per_sec < 1e3) {
+    *unit = UNIT_BPS;
+    *value = (int)bytes_per_sec;
+  } else if (bytes_per_sec < 1e6) {
+    *unit = UNIT_KBPS;
+    *value = (int)(bytes_per_sec / 1e3);
+  } else {
+    *unit = UNIT_MBPS;
+    *value = (int)(bytes_per_sec / 1e6);
+  }
+}
+
 static inline void network_update(struct network* net) {
   gettimeofday(&net->tv_n, NULL);
   timersub(&net->tv_n, &net->tv_nm1, &net->tv_delta);
@@ -63,28 +75,6 @@ static inline void network_update(struct network* net) {
   double delta_obytes = (double)(net->data.ifmd_data.ifi_obytes - obytes_nm1)
                         / time_scale;
 
-  double exponent_ibytes = log10(delta_ibytes);
-  double exponent_obytes = log10(delta_obytes);
-
-  if (exponent_ibytes < 3) {
-    net->down_unit = UNIT_BPS;
-    net->down = delta_ibytes;
-  } else if (exponent_ibytes < 6) {
-    net->down_unit = UNIT_KBPS;
-    net->down = delta_ibytes / 1000.0;
-  } else if (exponent_ibytes < 9) {
-    net->down_unit = UNIT_MBPS;
-    net->down = delta_ibytes / 1000000.0;
-  }
-
-  if (exponent_obytes < 3) {
-    net->up_unit = UNIT_BPS;
-    net->up = delta_obytes;
-  } else if (exponent_obytes < 6) {
-    net->up_unit = UNIT_KBPS;
-    net->up = delta_obytes / 1000.0;
-  } else if (exponent_obytes < 9) {
-    net->up_unit = UNIT_MBPS;
-    net->up = delta_obytes / 1000000.0;
-  }
+  scale_rate(delta_ibytes, &net->down, &net->down_unit);
+  scale_rate(delta_obytes, &net->up, &net->up_unit);
 }
