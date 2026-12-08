@@ -3,8 +3,9 @@
 CONFIG_DIR="$HOME/.config/sketchybartwo"
 ITEM_DIR="$CONFIG_DIR/items"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
-STATE_FILE="$HOME/.config/startup.txt"
-STATE=$(cat "$STATE_FILE" 2>/dev/null || echo "0")
+STATE_FILE="$HOME/.config/sketchybar/state.txt"
+STATE=$(awk -F= '/^\[bar\]/{s=1; next} /^\[/{s=0} s && $1=="mode"{print $2; exit}' "$STATE_FILE" 2>/dev/null)
+[ -n "$STATE" ] || STATE=0
 
 if [ "$STATE" -eq 0 ]; then
     sketchybartwo --bar hidden=on

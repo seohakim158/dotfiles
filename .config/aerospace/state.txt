@@ -1,0 +1,3 @@
+sticky_window=
+focused_window=38964
+mac_fullscreen=true

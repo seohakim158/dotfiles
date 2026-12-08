@@ -67,12 +67,17 @@ current_list=$(echo "$windows" | while IFS= read -r line; do
     echo "$ws:$id:$app"
 done | sort)
 
-state_file="$HOME/.dotfiles/.config/sketchybar_apps_state.txt"
-prev_list=""
-[ -f "$state_file" ] && prev_list=$(cat "$state_file")
+# Apps live in the [apps] section of sketchybar's shared state file; keep other sections intact.
+state_file="$HOME/.config/sketchybar/state.txt"
+prev_list=$(awk '/^\[[a-z]+\]$/{section=$0; next} section=="[apps]"{print}' "$state_file" 2>/dev/null)
 
 if [ "$current_list" != "$prev_list" ]; then
-    echo "$current_list" > "$state_file"
+    tmp="$(mktemp "$(dirname "$state_file")/.state.XXXXXX")"
+    awk '/^\[[a-z]+\]$/{skip=($0=="[apps]"); if(!skip) print; next} !skip{print}' "$state_file" > "$tmp" 2>/dev/null || true
+    [ -s "$tmp" ] && [ "$(tail -n 1 "$tmp")" != "" ] && echo "" >> "$tmp"
+    echo "[apps]" >> "$tmp"
+    echo "$current_list" >> "$tmp"
+    mv "$tmp" "$state_file"
     reload_bar
 else
     focused_window=$(aerospace list-windows --focused --format '%{window-id}')

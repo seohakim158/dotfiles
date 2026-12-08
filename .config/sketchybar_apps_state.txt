@@ -1,4 +1,0 @@
-1:1362:Zed
-1:2219:System Settings
-1:896:ChatGPT
-2:2203:qutebrowser

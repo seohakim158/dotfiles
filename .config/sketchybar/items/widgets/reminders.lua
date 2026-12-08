@@ -10,7 +10,8 @@ local popupRows = require("util.popup")
 
 -- == Config ==
 local name = constants.items.REMINDERS
-local reminder_file = os.getenv("HOME") .. "/.dotfiles/.config/reminders.txt"
+-- Reminders live in the [reminders] section of sketchybar's shared state file.
+local state_file = os.getenv("HOME") .. "/.config/sketchybar/state.txt"
 
 -- == State ==
 local todos = {}   -- { "text", ... }
@@ -21,27 +22,52 @@ local interactions
 local function load_reminders()
     todos, dailies = {}, {}
 
-    local file = io.open(reminder_file, "r")
+    local file = io.open(state_file, "r")
     if not file then
-        local created = io.open(reminder_file, "w")
+        local created = io.open(state_file, "w")
         if created then created:close() end
         return
     end
 
+    local in_reminders = false
     for line in file:lines() do
-        if line:match("^todo:") then
-            todos[#todos + 1] = line:sub(6)
-        elseif line:match("^daily:") then
-            local text, done = line:match("^daily:(.*)|([01])$")
-            dailies[#dailies + 1] = { text = text or line:sub(7), done = done == "1" }
+        if line:match("^%[%w+%]$") then
+            in_reminders = (line == "[reminders]")
+        elseif in_reminders then
+            if line:match("^todo:") then
+                todos[#todos + 1] = line:sub(6)
+            elseif line:match("^daily:") then
+                local text, done = line:match("^daily:(.*)|([01])$")
+                dailies[#dailies + 1] = { text = text or line:sub(7), done = done == "1" }
+            end
         end
     end
     file:close()
 end
 
 local function save_reminders()
-    local file = io.open(reminder_file, "w")
+    -- Keep every section except [reminders] verbatim, then append ours.
+    local others, in_reminders = {}, false
+    local file = io.open(state_file, "r")
+    if file then
+        for line in file:lines() do
+            if line:match("^%[%w+%]$") then
+                in_reminders = (line == "[reminders]")
+                if not in_reminders then others[#others + 1] = line end
+            elseif not in_reminders then
+                others[#others + 1] = line
+            end
+        end
+        file:close()
+    end
+
+    file = io.open(state_file, "w")
     if not file then return end
+    for _, line in ipairs(others) do
+        file:write(line .. "\n")
+    end
+    if #others > 0 and others[#others] ~= "" then file:write("\n") end
+    file:write("[reminders]\n")
     for _, daily in ipairs(dailies) do
         file:write(string.format("daily:%s|%s\n", daily.text, daily.done and "1" or "0"))
     end
