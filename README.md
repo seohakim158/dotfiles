@@ -12,8 +12,8 @@ The repo mirrors `$HOME`, so it doubles as the map of what is managed:
   ghostty, karabiner, linearmouse, look, mpd, ncmpcpp, nvim, ollama, opencode, pi,
   rift, riftborders, sketchybar, spicetify, starship, tmux, yazi, zed, …)
   — most tools natively use `$XDG_CONFIG_HOME`
-- `.zshrc`, `.zprofile`, `.gitconfig`, `.npmrc`, `.oh-my-zsh`, `.qutebrowser`,
-  `wm-swap.sh` → `$HOME`
+- `.zshrc`, `.zprofile`, `.gitconfig`, `.npmrc`, `.oh-my-zsh`, `.qutebrowser`
+  → `$HOME`
   (plus `.look` → `.config/look` compat symlink: Look.app reads ~/.look/config)
 
 Clone to `~/.dotfiles`, then run `./install.sh` (idempotent, safe to re-run).

@@ -21,8 +21,7 @@ HOME_FILES=(.zshrc .zprofile .gitconfig .npmrc .oh-my-zsh .qutebrowser)
 # macOS-only entries, never linked on Linux.
 # wm-swap.sh drives AeroSpace/Rift; .look is Look.app; spicetify's config has
 # macOS Spotify paths (works on Linux, but needs its own config there).
-MACOS_ONLY_HOME=(wm-swap.sh)
-MACOS_ONLY_CONFIG=(aerospace borders karabiner linearmouse rift riftborders sketchybar spicetify)
+MACOS_ONLY_CONFIG=(aerospace borders karabiner linearmouse rift riftborders sketchybar spicetify wm-swap.sh)
 
 MACOS=0
 [[ "$(uname -s)" == Darwin ]] && MACOS=1
@@ -61,11 +60,6 @@ link() {
 for name in "${HOME_FILES[@]}"; do
     link "$DOTFILES/$name" "$HOME/$name"
 done
-if (( MACOS )); then
-    for name in "${MACOS_ONLY_HOME[@]}"; do
-        link "$DOTFILES/$name" "$HOME/$name"
-    done
-fi
 
 # Everything in .config/ mirrors into ~/.config/ (dotfiles like .DS_Store
 # skipped by the glob); macOS-only tools are skipped when not on macOS.
