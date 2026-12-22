@@ -4,8 +4,7 @@
 # Layout mirrors the target, so the repo doubles as the map:
 #   ~/.dotfiles/.config/<tool>  ->  ~/.config/<tool>
 #   ~/.dotfiles/.zshrc          ->  ~/.zshrc     (and .zprofile, .gitconfig,
-#                                                .oh-my-zsh, .qutebrowser,
-#                                                wm-swap.sh)
+#                                                .npmrc, .qutebrowser)
 # To manage a new tool: put its config folder in .config/, run this script.
 # Safe to re-run. Refuses to overwrite real files/dirs it doesn't manage.
 # Works on macOS and Linux: macOS-only tools are skipped on Linux.
@@ -16,7 +15,7 @@ CONFIG="$HOME/.config"
 mkdir -p "$CONFIG"
 
 # Home-level dotfiles (explicit list: repo root also holds README, .gitignore, .git).
-HOME_FILES=(.zshrc .zprofile .gitconfig .npmrc .oh-my-zsh .qutebrowser)
+HOME_FILES=(.zshrc .zprofile .gitconfig .npmrc .qutebrowser)
 
 # macOS-only entries, never linked on Linux.
 # wm-swap.sh drives AeroSpace/Rift; .look is Look.app; spicetify's config has
@@ -26,8 +25,8 @@ MACOS_ONLY_CONFIG=(aerospace borders karabiner linearmouse rift riftborders sket
 MACOS=0
 [[ "$(uname -s)" == Darwin ]] && MACOS=1
 
-# A fresh clone has empty submodules (oh-my-zsh, zsh-autosuggestions, tmux
-# plugins); populate them so the shell config works right after this script.
+# A fresh clone has empty submodules (zsh-autosuggestions, tmux plugins);
+# populate them so the shell config works right after this script.
 if [[ -d "$DOTFILES/.git" ]] && command -v git >/dev/null 2>&1; then
     git -C "$DOTFILES" submodule update --init --recursive --quiet 2>/dev/null \
         || printf 'warn: submodule init failed; run: git -C %s submodule update --init --recursive\n' "$DOTFILES" >&2

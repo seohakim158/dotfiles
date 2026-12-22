@@ -12,8 +12,7 @@ The repo mirrors `$HOME`, so it doubles as the map of what is managed:
   ghostty, karabiner, linearmouse, look, mpd, ncmpcpp, nvim, ollama, opencode, pi,
   rift, riftborders, sketchybar, spicetify, starship, tmux, yazi, zed, …)
   — most tools natively use `$XDG_CONFIG_HOME`
-- `.zshrc`, `.zprofile`, `.gitconfig`, `.npmrc`, `.oh-my-zsh`, `.qutebrowser`
-  → `$HOME`
+- `.zshrc`, `.zprofile`, `.gitconfig`, `.npmrc`, `.qutebrowser` → `$HOME`
   (plus `.look` → `.config/look` compat symlink: Look.app reads ~/.look/config)
 
 Clone to `~/.dotfiles`, then run `./install.sh` (idempotent, safe to re-run).
@@ -44,10 +43,9 @@ cd ~/.dotfiles && ./install.sh
 
 `install.sh` detects the OS. On Linux it skips the macOS-only configs
 (aerospace, borders, karabiner, linearmouse, rift, riftborders, sketchybar,
-spicetify, `wm-swap.sh`, `~/.look`) and links everything else (zsh,
-oh-my-zsh, tmux, starship, ghostty, nvim, yazi, opencode, …). A plain
-`git clone` without `--recurse-submodules` also works: `install.sh`
-initializes the submodules.
+spicetify, `wm-swap.sh`, `~/.look`) and links everything else (zsh, tmux,
+starship, ghostty, nvim, yazi, opencode, …). A plain `git clone` without
+`--recurse-submodules` also works: `install.sh` initializes the submodules.
 
 Things the shell config uses if present (each is guarded, nothing breaks
 without them): tmux, fzf, zoxide, starship, eza, btop, yazi, neovim.

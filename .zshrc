@@ -21,7 +21,7 @@ fi
 path=($_new_path $path)
 unset _new_path
 
-# tmux: start before anything slow below (oh-my-zsh, starship, fzf...) so a
+# tmux: start before anything slow below (compinit, starship, fzf...) so a
 # new terminal is inside tmux almost instantly. Each new terminal window
 # gets its own session (no -A -s main), so a new Ghostty window is a fresh
 # tmux session instead of a second client on an existing one.
@@ -51,21 +51,30 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 mkdir -p "$XDG_CACHE_HOME/zsh" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/zsh"
 
-# Oh My Zsh (no theme: Starship, at end below, is the prompt)
-export ZSH="$HOME/.oh-my-zsh"
+# Completions (no framework: Starship, at end below, is the prompt)
 export ZSH_CUSTOM="$XDG_CONFIG_HOME/zsh/custom"
-plugins=(git zsh-autosuggestions)
-# Autosuggestion colour: explicit gray, instead of the plugin default
-# fg=8 (ANSI bright black, whose shade depends on the terminal theme).
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#808080'
 export ZSH_CACHE_DIR="$XDG_CACHE_HOME/zsh"
 export ZSH_COMPDUMP="$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION"
 [[ -d "$HOMEBREW_PREFIX/share/zsh/site-functions" ]] && fpath+=("$HOMEBREW_PREFIX/share/zsh/site-functions")
-source "$ZSH/oh-my-zsh.sh"
+autoload -Uz compinit add-zsh-hook
+compinit -i -d "$ZSH_COMPDUMP"
+# Completion behaviour (the subset of styles previously inherited from OMZ)
+zstyle ':completion:*:*:*:*:*' menu select
+zstyle ':completion:*' special-dirs true
+zstyle ':completion:*' list-colors ''
+zstyle ':completion:*:cd:*' tag-order local-directories directory-stack path-directories
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR"
+zstyle '*' single-ignored show
 
-# History (after Oh My Zsh, which otherwise overrides HISTSIZE; SHARE_HISTORY
-# implies incremental append + importing from other shells, and
-# HIST_IGNORE_ALL_DUPS supersedes HIST_IGNORE_DUPS)
+# zsh-autosuggestions (submodule in $ZSH_CUSTOM)
+# Autosuggestion colour: explicit gray, instead of the plugin default
+# fg=8 (ANSI bright black, whose shade depends on the terminal theme).
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#808080'
+source "$ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+# History (SHARE_HISTORY implies incremental append + importing from other
+# shells, and HIST_IGNORE_ALL_DUPS supersedes HIST_IGNORE_DUPS)
 HISTFILE="$XDG_DATA_HOME/zsh/.zsh_history"
 HISTSIZE=10000
 SAVEHIST=10000
@@ -152,6 +161,8 @@ done
 unset _f
 
 # Key bindings: vi mode (^? already deletes in viins by default; only vicmd needs it)
+# KEYTIMEOUT=1 (10ms) keeps the switch between insert and command mode snappy.
+KEYTIMEOUT=1
 bindkey -v
 bindkey -M vicmd '^?' backward-delete-char
 if (( ${+widgets[history-substring-search-up]} )); then

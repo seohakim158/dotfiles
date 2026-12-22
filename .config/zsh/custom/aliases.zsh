@@ -1,8 +1,6 @@
 # Typical interactive aliases.
-# Oh My Zsh loads $ZSH_CUSTOM/*.zsh after its plugins, so the aliases here
-# take precedence over plugin defaults (notably the eza-based ls family).
-# Oh My Zsh's git plugin and common-aliases plugin already provide g*, ..,
-# ..., -, 1-9, history, etc., so those are deliberately not redefined.
+# Sourced by ~/.zshrc; nothing else defines aliases first, so this file is
+# the single place for them (notably the eza-based ls family below).
 
 # Navigation
 alias home='cd ~'
