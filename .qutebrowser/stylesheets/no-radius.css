@@ -1,0 +1,21 @@
+/* Square corners everywhere: zero every border radius on all pages.
+   The :not(#...) chain only raises specificity (those IDs never exist),
+   so this also beats site rules that use !important. */
+*:not(#qute-square-none#qute-square-none#qute-square-none),
+*:not(#qute-square-none#qute-square-none#qute-square-none)::before,
+*:not(#qute-square-none#qute-square-none#qute-square-none)::after {
+    border-radius: 0 !important;
+    -webkit-border-radius: 0 !important;
+    border-start-start-radius: 0 !important;
+    border-start-end-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+}
+
+::-webkit-scrollbar,
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+    border-radius: 0 !important;
+}

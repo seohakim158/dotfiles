@@ -1,0 +1,43 @@
+# TCP loopback works on every OS (mpd.conf binds 127.0.0.1:6600).
+# To enable ncmpcpp's local-filesystem browser, use mpd's Unix socket
+# instead: mpd_host = "~/.config/mpd/mpd.socket" (ncmpcpp does not
+# expand ~ there; use an absolute path).
+mpd_host = "127.0.0.1"
+mpd_port = "6600"
+mpd_music_dir = "~/.config/mpd/music"
+mpd_crossfade_time = 2
+
+# Visualizer (screen: press v) — data from the MPD fifo output in mpd.conf
+visualizer_data_source = "/tmp/mpd.fifo"
+visualizer_output_name = "my_fifo"
+visualizer_in_stereo = yes
+visualizer_type = spectrum
+visualizer_look = "●▮"
+visualizer_color = "blue, cyan, green, yellow, magenta, red"
+visualizer_spectrum_smooth_look_legacy_chars = no
+
+# Display
+playlist_display_mode = columns
+browser_display_mode = columns
+search_engine_display_mode = columns
+song_status_format = "{{%a{ \"%b\"{ (%y)}} - }{%t}}|{%f}"
+song_library_format = "{%n - }{%t}|{%f}"
+statusbar_visibility = yes
+autocenter_mode = yes
+incremental_seeking = yes
+seek_time = 1
+volume_change_step = 2
+clock_display_seconds = no
+default_place_to_search_in = database
+default_find_mode = wrapped
+browser_sort_mode = type
+startup_screen = playlist
+
+# Lyrics: press "l" on a song (best-effort, needs internet)
+lyrics_directory = "~/.local/share/ncmpcpp/lyrics"
+
+# Keys are in ~/.config/ncmpcpp/bindings
+#   Space add, Enter play, Tab switch screen, ? help
+#   s = search library, q quit, p/[/] play-pause/prev/next, +/- volume
+#   v = visualizer(reverse selection; screen 8 = visualizer), l = lyrics
+#   D = download search (YouTube), Ctrl-D = download search (Internet Archive)

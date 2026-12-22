@@ -1,0 +1,105 @@
+MPD + ncmpcpp — how to use
+============================
+Set up 2026-12-10. All tools free/open-source: mpd, ncmpcpp, yt-dlp, ffmpeg, fzf, jq.
+
+DAILY USE
+  ncmpcpp                     # the music player UI (main way to listen)
+  In ncmpcpp:  Space = add song to queue, Enter = play, p = pause,
+               > / < = next/prev, +/- volume, f/b seek, 1..8 screens,
+               3 = search screen, D = download search (see below), ? = help, q = quit
+  mpc status / mpc play / mpc pause / mpc next   # command-line control
+  mpc ls | head               # list library
+
+MPD runs automatically at login via LaunchAgent:
+  ~/Library/LaunchAgents/com.davidseohakim.mpd.plist
+  Restart:  launchctl kickstart -k gui/$(id -u)/com.davidseohakim.mpd
+  Logs:     ~/.config/mpd/mpd.log , launchd.log
+  NOTE: do NOT also run `brew services start mpd` — it lacks the config-path
+  env and conflicts on port 6600. (Original brew config backed up as
+  mpd.conf.bak.2026-12-10, ncmpcpp config as config.bak.2026-12-10.)
+
+LIBRARY
+  Songs live in ~/.config/mpd/music/  (48 songs after setup test)
+  After adding files manually there:  mpc update
+  Saved playlists (ncmpcpp S key) go to ~/.config/mpd/playlists_m3u/
+  OLD NOTE: ~/.config/mpd/playlists/ contains 216 MB of duplicate MP3 copies
+  from before (unused now). Delete if you want the space:
+    rm -rf ~/.config/mpd/playlists
+  (then, if you want, those duplicates are still in music/ — check first)
+
+SEARCH & DOWNLOAD SONGS ONLINE (free)
+  mpdl "artist title"              # YouTube search → pick (fzf) → MP3 → added to MPD
+  mpdl --first "artist title"      # no picker, top result
+  mpdl --play "artist title"       # queue + play when downloaded
+  mpdl --url URL                   # direct YouTube/SoundCloud/Bandcamp/etc URL
+  mpdl --list "query"              # list results only
+  mpdsearch "query"                # same as mpdl --list
+
+  mpdl --archive "query"           # Internet Archive: public-domain / CC music
+  mpdl --archive --first "query"   # top Archive result, no picker
+  mpdl --archive-list "query"      # list Archive results only
+
+  In ncmpcpp:  D = mpdl search,  Ctrl-D = mpdl --archive search
+               (type query, pick with ↑/↓ + Enter; Ctrl-C cancels)
+
+Examples:
+  mpdl "JVKE golden hour"
+  mpdl --first "djo end of beginning"
+  mpdl --url https://soundcloud.com/artist/track
+  mpdl --url https://artist.bandcamp.com/track/name
+  mpdl --archive "Beethoven Moonlight Sonata"
+
+  Downloaded files: best-quality MP3 (VBR) with embedded cover/metadata
+  (YouTube path), saved to ~/.config/mpd/music/, `mpc update`d + queued.
+
+LEGAL NOTE: Only download music you own/have rights to, or that is
+Creative Commons / public domain (Internet Archive, many Bandcamp/SoundCloud
+tracks). Downloading commercial recordings you don't own may violate
+copyright/ToS — that's on the downloader.
+
+FILES CREATED
+  ~/.local/bin/mpdl          main search/download tool (mpdl --help)
+  ~/.local/bin/mpdsearch     shortcut lister
+  ~/.config/mpd/mpd.conf     (fixed playlist dir; metadata_to_gapless removed
+                              — unsupported in this MPD build)
+  ~/.config/ncmpcpp/config   (0.10-valid options; visualizer via /tmp/mpd.fifo)
+  ~/.config/ncmpcpp/bindings (D / Ctrl-D download keys)
+  ~/Library/LaunchAgents/com.davidseohakim.mpd.plist
+
+Config checked: ncmpcpp launches (pty test) and playback verified
+(`mpc play` golden hour.mp3, CoreAudio). Test downloads verified:
+YouTube (Kevin MacLeod Gymnopedie, kept in library) and Archive
+(nursery-rhyme test file removed afterwards).
+
+CAVA VISUALIZER (added later)
+  Run `cava` in any terminal while MPD plays — it visualizes MPD only
+  (not system-wide audio / mic).
+  Chain: MPD --(fifo output "cava_fifo", 44100:16:2 PCM)--> /tmp/mpd-cava.fifo
+         --> cava [input] method=fifo, source=/tmp/mpd-cava.fifo,
+             sample_rate=44100, sample_bits=16
+  This is a SEPARATE fifo from ncmpcpp's /tmp/mpd.fifo — two readers on
+  one fifo would split the PCM stream and break both visualizers.
+  Keys in cava: q quit, r reload config, m mono/stereo.
+  Expect AV lag of up to ~0.5s (MPD fifo buffering); not sample-sync.
+  Files: mpd.conf gained cava_fifo output (backup mpd.conf.bak.pre-cava),
+         ~/.config/cava/config source changed (backup config.bak.pre-cava).
+  Verified: raw-mode capture had 128/224 non-zero spectrum frames while
+  playing; terminal mode rendered bars in a pty with no errors.
+
+UNIX SOCKET (added later, required for local-filesystem browsing)
+  MPD now listens on BOTH transports:
+    TCP:   127.0.0.1:6600
+    Unix:  /Users/davidseohakim/.config/mpd/mpd.socket
+           (mpd.conf: bind_to_address "~/.config/mpd/mpd.socket")
+  ncmpcpp uses the Unix socket (mpd_host = "/Users/.../mpd.socket";
+  status line shows "Connected to .../mpd.socket"). TCP stays up for
+  mpc and other clients, so nothing else had to change.
+  Use the socket in other clients with e.g.:
+    mpc -h /Users/davidseohakim/.config/mpd/mpd.socket status
+    MPD_HOST=/Users/davidseohakim/.config/mpd/mpd.socket mpc status
+    (in a GUI client: host = that socket path, port ignored)
+  Local-filesystem browsing in ncmpcpp: press 2 (browser), then press
+  2 again to cycle browse modes until the listing shows your home
+  directory (Desktop, Documents, Downloads, ...). Verified via pty.
+  Socket file is recreated by MPD on each start (srw-rw-rw-).
+  Backups: mpd.conf.bak.pre-unix-socket, ncmpcpp config.bak.pre-unix-socket.

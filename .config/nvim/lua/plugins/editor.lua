@@ -26,6 +26,7 @@ return {
         { "<leader>t", group = "terminal" },
         { "<leader>x", group = "diagnostics" },
         { "<leader>S", group = "session" },
+        { "<leader>l", group = "latex" },
       },
     },
   },

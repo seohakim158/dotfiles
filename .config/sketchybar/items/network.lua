@@ -1,152 +1,48 @@
--- Network upload/download graphs; labels show current rates and dim/brighten on hover.
+-- Network rates as two vertical bars (upload, download), log-scaled so
+-- typical rates stay visible: fraction = log(rate) / log(cap).
 
 -- == Modules ==
 local settings = require("config.settings")
+local constants = require("constants")
 local ui = require("config.ui")
 
 -- == Config ==
-local graphLength = 50
-local interface = "en0"
-
--- == State ==
-local isHovered = false
-local upload, download = "", ""
-local shown_key
-local pushHistory = ui.graph_feeder(graphLength)
+local interface = constants.network_interface
+local cap_kbps = settings.dimens.stats.network_cap_kbps
+local log_cap = math.log(cap_kbps + 1, 10)
 
 -- == Helpers ==
--- Splits "<arrow>012 KBps" into the number and its unit.
-local function parse_rate(rate)
+-- Turns "<arrow>012 KBps" into kilobytes per second.
+local function rate_kbps(rate)
     local num, unit = rate:match("([%d%.]+)%s*(%a+)")
-    return tonumber(num) or 0, unit
+    local value = tonumber(num) or 0
+    if unit == "MBps" then return value * 1024
+    elseif unit == "GBps" then return value * 1024 * 1024
+    elseif unit == "KBps" then return value
+    else return 0 end
 end
 
-local function graph_value(rate)
-    local num, unit = parse_rate(rate)
-    if unit == "Bps" then
-        return num / 100000
-    elseif unit == "KBps" then
-        return num / 100
-    elseif unit == "MBps" then
-        return num * 10
-    end
-    return 0
-end
-
-local function is_idle(rate)
-    local num, unit = parse_rate(rate)
-    return num == 0 and unit == "Bps"
+local function fraction(kbps)
+    return math.log(kbps + 1, 10) / log_cap
 end
 
 -- == Items ==
-sbar.add("item", "wifi.background", {
-    position = "q",
-    icon = { drawing = false },
-    label = { drawing = false },
-    background = {
-        border_color = settings.colors.gra4,
-        height = 30,
-        drawing = true,
-    },
-    width = 50,
-    padding_right = 13,
-})
-
-local wifiDownGraph = sbar.add("graph", "wifi.Down", graphLength, {
-    position = "q",
-    graph = {
-        color = settings.colors.gra4,
-        fill_color = "0x00000000",
-    },
-    background = {
-        border_color = { alpha = 0 },
-        drawing = true,
-        padding_left = 0,
-    },
-    icon = { drawing = false },
-    label = {
-        string = "\u{100129}dn ??%",
-        font = { size = 10.0 },
-        align = "right",
-        padding_right = 0,
-        width = 0,
-        y_offset = -5,
-    },
-    padding_right = -46,
-})
-
-local wifiUpGraph = sbar.add("graph", "wifi.Up", graphLength, {
-    position = "q",
-    graph = {
-        color = settings.colors.gra1,
-        fill_color = "0x00000000",
-    },
-    background = {
-        border_color = { alpha = 0 },
-        drawing = true,
-        padding_left = 0,
-    },
-    icon = { drawing = false },
-    label = {
-        string = "\u{100128}up ??%",
-        font = { size = 10.0 },
-        align = "right",
-        padding_right = 0,
-        width = 0,
-        y_offset = 5,
-    },
-    padding_right = -50,
-})
-
--- == Actions ==
--- Labels are bright while hovered (graph dimmed) and the other way round at rest.
-local function style(graph, rate, active_color)
-    local color = is_idle(rate) and settings.colors.gray or active_color
-    local label_alpha, graph_alpha = 0.3, 1
-    if isHovered then label_alpha, graph_alpha = 1, 0.3 end
-
-    graph:set({
-        label = { string = rate, color = settings.colors.with_alpha(color, label_alpha) },
-        graph = { color = settings.colors.with_alpha(color, graph_alpha) },
-    })
-end
-
-local function render(animate)
-    -- Skip when nothing visible changed (an idle link reports the same text every tick).
-    local key = upload .. "|" .. download .. "|" .. tostring(isHovered)
-    if key == shown_key then return end
-    shown_key = key
-
-    local function apply()
-        style(wifiUpGraph, upload, settings.colors.gra1)
-        style(wifiDownGraph, download, settings.colors.gra4)
-    end
-
-    if animate then ui.animate(apply) else apply() end
-end
+-- 'q' items stack right-to-left, so create the download bar first: visually
+-- the order left-to-right is upload, download.
+ui.container_gap("stat.gap_disk_net", "q", settings.dimens.container.gap)
+local down = ui.vbar("stat.network_down", { stagger = 0.12 })
+ui.container_gap("stat.gap_net_inner", "q", settings.dimens.stats.inner_gap)
+local up = ui.vbar("stat.network_up", { stagger = 0.08 })
 
 -- == Events ==
-wifiUpGraph:subscribe("network_update", function(env)
-    upload = env.upload or upload
-    download = env.download or download
-
-    pushHistory({
-        { wifiUpGraph, graph_value(upload) + 0.5 },
-        { wifiDownGraph, 0.5 - graph_value(download) },
-    })
-    render(false)
-end)
-
-wifiUpGraph:subscribe("mouse.entered", function()
-    isHovered = true
-    render(true)
-end)
-
-wifiUpGraph:subscribe("mouse.exited", function()
-    isHovered = false
-    render(true)
+local network = { up = up, down = down }
+network.up:subscribe("network_update", function(env)
+    local up_fraction = fraction(rate_kbps(env.upload or ""))
+    local down_fraction = fraction(rate_kbps(env.download or ""))
+    ui.vbar_set(up, up_fraction)
+    ui.vbar_set(down, down_fraction)
 end)
 
 -- == Init ==
 sbar.exec("killall network_load >/dev/null 2>&1; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load " ..
-    interface .. " network_update 3.0 &")
+    interface .. " network_update " .. constants.refresh.stats .. " &")

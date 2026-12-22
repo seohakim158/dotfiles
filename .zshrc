@@ -1,17 +1,46 @@
 # PATH
-# $HOMEBREW_PREFIX comes from brew shellenv (/etc/zprofile); default is Apple Silicon.
-: ${HOMEBREW_PREFIX:=/opt/homebrew}
+# $HOMEBREW_PREFIX comes from brew shellenv in .zprofile when brew exists.
+# Fallbacks: Apple Silicon default on macOS, Linuxbrew on Linux. It stays
+# empty when Homebrew is not installed; every use of it below is guarded.
+if [[ "$OSTYPE" == darwin* ]]; then
+    : ${HOMEBREW_PREFIX:=/opt/homebrew}
+elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+    : ${HOMEBREW_PREFIX:=/home/linuxbrew/.linuxbrew}
+fi
 # typeset -U path is tied to $PATH (already exported) and deduplicates entries.
 typeset -U path
-path=(
-    "$HOME/.local/bin"
-    /usr/local/bin
-    "$HOMEBREW_PREFIX/bin"
-    /Library/Frameworks/Python.framework/Versions/3.13/bin
-    "$HOME/Library/Python/3.13/bin"
-    $path
-    "$HOME/.lmstudio/bin"
-)
+_new_path=("$HOME/.local/bin")
+[[ -n $HOMEBREW_PREFIX ]] && _new_path+=("$HOMEBREW_PREFIX/bin")
+_new_path+=(/usr/local/bin)
+if [[ "$OSTYPE" == darwin* ]]; then
+    _new_path+=(
+        /Library/Frameworks/Python.framework/Versions/3.13/bin
+        "$HOME/Library/Python/3.13/bin"
+    )
+fi
+path=($_new_path $path)
+unset _new_path
+
+# tmux: start before anything slow below (oh-my-zsh, starship, fzf...) so a
+# new terminal is inside tmux almost instantly. Each new terminal window
+# gets its own session (no -A -s main), so a new Ghostty window is a fresh
+# tmux session instead of a second client on an existing one.
+# TMUX can be inherited from the launching environment (e.g. a GUI terminal
+# started from inside a tmux pane) pointing at a server that is long gone;
+# that would make the guard below skip the attach. Validate the socket and
+# server pid with builtins only (no forks) and drop the value if it is stale.
+if [[ -n $TMUX ]]; then
+    _tmux_socket=${TMUX%%,*}
+    _tmux_server=${TMUX#*,}
+    _tmux_server=${_tmux_server%%,*}
+    if [[ ! -S $_tmux_socket ]] || ! kill -0 "$_tmux_server" 2>/dev/null; then
+        unset TMUX TERM_PROGRAM
+    fi
+    unset _tmux_socket _tmux_server
+fi
+if [[ -z $TMUX ]] && command -v tmux >/dev/null 2>&1; then
+    exec tmux new-session >/dev/null 2>&1
+fi
 
 # Editor
 export EDITOR=nvim VISUAL=nvim
@@ -24,6 +53,7 @@ mkdir -p "$XDG_CACHE_HOME/zsh" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/zsh"
 
 # Oh My Zsh (no theme: Starship, at end below, is the prompt)
 export ZSH="$HOME/.oh-my-zsh"
+export ZSH_CUSTOM="$XDG_CONFIG_HOME/zsh/custom"
 plugins=(git zsh-autosuggestions)
 # Autosuggestion colour: explicit gray, instead of the plugin default
 # fg=8 (ANSI bright black, whose shade depends on the terminal theme).
@@ -41,12 +71,85 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt EXTENDED_HISTORY SHARE_HISTORY NO_BANG_HIST HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS
 
-# Integrations
-[[ -f "$XDG_CONFIG_HOME/iterm2/.iterm2_shell_integration.zsh" ]] && source "$XDG_CONFIG_HOME/iterm2/.iterm2_shell_integration.zsh"
+_hist_word() {
+  local cmd="$1" w
+  local -a words
+  setopt localoptions shwordsplit noglob
+  words=($cmd)
+  w=${words[1]:-}
+  [[ $w == "(("* ]] && { print -r -- '(('; return; }
+  while [[ $w == "("* ]]; do w=${w#"("}; words[1]=$w; done
+  w=${w//\'/}; w=${w//\"/}
+  while [[ $w == *=* ]]; do
+    case $w in (*'$('*|*'`'*) print -r -- '$('; return;; esac
+    words[1]=(); w=${words[1]:-}; w=${w//\'/}; w=${w//\"/}
+  done
+  while [[ $w == (sudo|doas|command|builtin|exec|env|time|nice|noglob|nohup|stdbuf) ]]; do
+    words[1]=(); w=${words[1]:-}
+    while [[ $w == -* || $w == *=* ]]; do words[1]=(); w=${words[1]:-}; done
+    w=${w//\'/}; w=${w//\"/}
+  done
+  while [[ $w == "("* ]]; do w=${w#"("}; done
+  while [[ -n $w ]]; do
+    case ${w[-1]} in (';'|'|'|'&'|')') w=${w[1,-2]}; continue ;; esac
+    if [[ $w == *\\ ]]; then w=${w%?}; else break; fi
+  done
+  print -r -- "$w"
+}
+zshaddhistory() {
+  local w p; w=$(_hist_word "$1")
+  case $w in ""|"(("*|*"()"|'$'*|*'`'*|*'*'*|*'?'*|*'['*) return 0;; esac
+  if [[ $w == */* ]]; then p=$w; [[ $p == "~/"* ]] && p="$HOME/${p[3,-1]}"; [[ -e $p ]] && return 0 || return 1; fi
+  whence -w "$w" >/dev/null 2>&1
+}
+clean_invalid_history() {
+  local apply=0; [[ $1 == --apply ]] && apply=1
+  local hist=${HISTFILE:-$HOME/.local/share/zsh/.zsh_history}
+  local backup="${hist}.bak.$(date +%Y%m%d%H%M%S)"
+  local -a kept dropped entries
+  local -a keep_words=(yabai mas displayplacer qutebrowser phosphor lunar goose exec-and-forget macshot spotify)  # formerly-valid names from dry-run
+  local entry="" cmd w line first=1
+  while IFS= read -r line || [[ -n $line ]]; do
+    if [[ $first == 0 && $line == ": "[0-9]*":"[0-9]*";"* ]]; then
+      entries+=("$entry"); entry=$line
+    elif [[ $first == 1 ]]; then
+      entry=$line
+    else
+      entry+=$'\n'"$line"
+    fi
+    first=0
+  done < "$hist"
+  [[ -n $entry ]] && entries+=("$entry")
+  for entry in "${entries[@]}"; do
+    case $entry in (": "[0-9]*":"[0-9]*";"*) cmd=${entry#*;} ;; (*) cmd=$entry ;; esac
+    w=$(_hist_word "$cmd")
+    case $w in
+      ""|"(("*|*"()"|'$'*|*'`'*|*'*'*|*'?'*|*'['*|*/*|"#"*) kept+=("$entry"); continue ;;
+    esac
+    (( ${keep_words[(I)$w]} )) && { kept+=("$entry"); continue; }
+    if whence -w "$w" >/dev/null 2>&1; then kept+=("$entry"); else dropped+=("$entry"); fi
+  done
+  print -r -- "entries=${#entries[@]} keep=${#kept[@]} drop=${#dropped[@]}"
+  print -r -- "--- WOULD DROP ---"
+  print -l -- "${dropped[@]}"
+  if (( apply )); then
+    cp "$hist" "$backup"
+    printf '%s\n' "${kept[@]}" > "$hist.tmp" && mv "$hist.tmp" "$hist"
+    print -r -- "applied; backup: $backup"
+  else
+    print -r -- "(dry-run: nothing written)"
+  fi
+}
 
-history_substring_search="$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh"
-[[ -f "$history_substring_search" ]] && source "$history_substring_search"
-unset history_substring_search
+# history-substring-search: brew first, then the common Linux package
+# locations (Debian/Ubuntu, Arch, Fedora).
+for _f in \
+    "$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh" \
+    /usr/share/zsh-history-substring-search/zsh-history-substring-search.zsh \
+    /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh; do
+    [[ -f $_f ]] && { source "$_f"; break; }
+done
+unset _f
 
 # Key bindings: vi mode (^? already deletes in viins by default; only vicmd needs it)
 bindkey -v
@@ -56,15 +159,28 @@ if (( ${+widgets[history-substring-search-up]} )); then
     bindkey -M viins '^[[B' history-substring-search-down
 fi
 
-# fzf (Homebrew; the upstream installer's ~/.fzf.zsh does not exist here):
-# key bindings (Ctrl-R/T, Alt-C) and ** tab completion. Sourced after
+# fzf: key bindings (Ctrl-R/T, Alt-C) and ** tab completion. Source it after
 # `bindkey -v` above so completion.zsh's plain `bindkey '^I' fzf-completion`
 # lands in viins (by then the default keymap) instead of emacs;
 # key-bindings.zsh binds emacs/vicmd/viins explicitly either way.
-fzf_shell="$HOMEBREW_PREFIX/opt/fzf/shell"
-[[ -f "$fzf_shell/key-bindings.zsh" ]] && source "$fzf_shell/key-bindings.zsh"
-[[ -f "$fzf_shell/completion.zsh" ]] && source "$fzf_shell/completion.zsh"
-unset fzf_shell
+# Locations vary by install method: Homebrew, Arch/Fedora (/usr/share/fzf),
+# Debian/Ubuntu (examples dir under /usr/share/doc).
+fzf_shell=""
+for _d in \
+    "$HOMEBREW_PREFIX/opt/fzf/shell" \
+    /usr/share/fzf/shell \
+    /usr/share/fzf \
+    /usr/share/doc/fzf/examples; do
+    if [[ -f "$_d/key-bindings.zsh" ]]; then
+        fzf_shell=$_d
+        break
+    fi
+done
+if [[ -n $fzf_shell ]]; then
+    [[ -f "$fzf_shell/key-bindings.zsh" ]] && source "$fzf_shell/key-bindings.zsh"
+    [[ -f "$fzf_shell/completion.zsh" ]] && source "$fzf_shell/completion.zsh"
+fi
+unset fzf_shell _d
 
 # fzf-cd-widget: upstream binds Alt-C (Option-C), which this terminal
 # cannot deliver (Option-C types ç rather than Meta-C), so move it to
@@ -89,20 +205,33 @@ fi
 
 # Cursor: steady block (\e[2 q) in insert and command modes.
 # Hooked alongside Starship's zle widgets rather than replacing them.
+# add-zle-hook-widget ships with zsh, but it is only auto-loaded by some
+# plugins (e.g. syntax highlighting), so check fpath before using it.
 _set_block_cursor() { echo -ne '\e[2 q'; }
 zle -N _set_block_cursor
-add-zle-hook-widget zle-line-init _set_block_cursor
-add-zle-hook-widget zle-keymap-select _set_block_cursor
+_zle_hook=0
+for _d in $fpath; do
+    [[ -f "$_d/add-zle-hook-widget" ]] && { _zle_hook=1; break; }
+done
+if (( _zle_hook )); then
+    autoload -Uz add-zle-hook-widget
+    add-zle-hook-widget zle-line-init _set_block_cursor
+    add-zle-hook-widget zle-keymap-select _set_block_cursor
+fi
+unset _zle_hook _d
 
 # Syntax highlighting: must be sourced after zsh-autosuggestions
 # (Oh My Zsh, above) and history-substring-search. It hooks
 # zle-line-pre-redraw and, via ZSH_HIGHLIGHT_VERSION, makes
 # history-substring-search drop its dummy _zsh_highlight hooks, so the
-# former dummy-clearing workaround is no longer needed. Brew-installed,
-# like history-substring-search above.
-syntax_highlighting="$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-[[ -f "$syntax_highlighting" ]] && source "$syntax_highlighting"
-unset syntax_highlighting
+# former dummy-clearing workaround is no longer needed. Brew or distro package.
+for _f in \
+    "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
+    /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+    [[ -f $_f ]] && { source "$_f"; break; }
+done
+unset _f
 
 # zoxide: replaces autojump. Provides z/zi frecency jumping; its chpwd
 # hook records visited directories. Initialized near the end of the config,
@@ -200,12 +329,8 @@ _starship_blank_between_prompts() {
 }
 add-zsh-hook precmd _starship_blank_between_prompts
 
-# tmux
+# tmux exit cleanup (auto-start lives at the top of this file)
 TRAPEXIT() {
     # No clients attached: shut the server down (silent no-op if tmux is absent/stopped).
     tmux list-clients >/dev/null 2>&1 || tmux kill-server >/dev/null 2>&1
 }
-
-if command -v tmux >/dev/null 2>&1 && [[ -z "$TMUX" ]]; then
-    exec tmux new-session -A -s main >/dev/null 2>&1
-fi

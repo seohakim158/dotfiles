@@ -1,19 +1,29 @@
 # dotfiles
-macOS system dotfiles
+macOS + Linux system dotfiles
 
-This is the private repo to store my macOS system dotfiles.
+This is the private repo to store my macOS system dotfiles. The same repo
+(and `install.sh`) also works on Linux.
 
 ## Install / layout
 
 The repo mirrors `$HOME`, so it doubles as the map of what is managed:
 
-- `.config/<tool>` → `~/.config/<tool>` (aerospace, borders, btop, fastfetch,
-  iterm2, karabiner, leaderkey, linearmouse, mpd, nvim, ollama, opencode,
-  sketchybar, starship, tmux, yazi, …) — most tools natively use `$XDG_CONFIG_HOME`
-- `.zshrc`, `.zprofile`, `.gitconfig`, `.oh-my-zsh`, `.qutebrowser` → `$HOME`
+- `.config/<tool>` → `~/.config/<tool>` (aerospace, borders, btop, cava, fastfetch,
+  ghostty, karabiner, linearmouse, look, mpd, ncmpcpp, nvim, ollama, opencode, pi,
+  rift, riftborders, sketchybar, spicetify, starship, tmux, yazi, zed, …)
+  — most tools natively use `$XDG_CONFIG_HOME`
+- `.zshrc`, `.zprofile`, `.gitconfig`, `.npmrc`, `.oh-my-zsh`, `.qutebrowser`,
+  `wm-swap.sh` → `$HOME`
+  (plus `.look` → `.config/look` compat symlink: Look.app reads ~/.look/config)
+- `.codex/config.toml`, `.codex/keybindings.json` → `~/.codex/` (only these two
+  files: the rest of `~/.codex` is runtime state)
 
 Clone to `~/.dotfiles`, then run `./install.sh` (idempotent, safe to re-run).
-To manage a new tool: drop its folder into `.config/` and re-run.
+Pi itself is installed via `npm install -g @earendil-works/pi-coding-agent`; its agent dir is pointed at `.config/pi/agent` via `PI_CODING_AGENT_DIR` in `.zprofile`.
+To manage a new tool: drop its folder into `.config/` and re-run. If a tool's
+folder is mostly runtime state (sessions, sqlite, logs), put just its config
+files under a matching folder in the repo root and add them to the file list in
+`install.sh` instead (as done for `.codex`).
 
 Not tracked, deliberately:
 
@@ -24,6 +34,37 @@ Not tracked, deliberately:
 - App state/cache in `~/.local/share` and `~/.local/state` (yazi, zsh history…)
 - Starship lives in a folder via `STARSHIP_CONFIG` (see `.zshrc`), since it
   has no native folder convention
+
+## Linux
+
+Same repo, same script:
+
+```sh
+git clone --recurse-submodules git@github.com:seohakim158/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles && ./install.sh
+```
+
+`install.sh` detects the OS. On Linux it skips the macOS-only configs
+(aerospace, borders, karabiner, linearmouse, rift, riftborders, sketchybar,
+spicetify, `wm-swap.sh`, `~/.look`) and links everything else (zsh,
+oh-my-zsh, tmux, starship, ghostty, nvim, yazi, opencode, …). A plain
+`git clone` without `--recurse-submodules` also works: `install.sh`
+initializes the submodules.
+
+Things the shell config uses if present (each is guarded, nothing breaks
+without them): tmux, fzf, zoxide, starship, eza, btop, yazi, neovim.
+`zsh-syntax-highlighting` and `zsh-history-substring-search` are found in
+either Homebrew or the distro package locations. On a desktop: Ghostty and
+the SpaceMono Nerd Font.
+
+Homebrew on Linux is optional: if present in `/home/linuxbrew/.linuxbrew`,
+`.zprofile` picks it up; distro packages work too.
+
+- opencode: install it, then `opencode auth login` on the Linux side
+  (secrets are gitignored, not part of this repo).
+- mpd: `.config/mpd/mpd.conf` ships the macOS CoreAudio output; on Linux
+  comment it out and uncomment the pulse/alsa output.
+- ncmpcpp connects over TCP (`127.0.0.1`) so it works on both OSes.
 
 
 Descriptions regarding specific attributes are attached below for: 

@@ -1,0 +1,24 @@
+[submodule ".config/tmux/plugins/extrakto"]
+	path = .config/tmux/plugins/extrakto
+	url = https://github.com/laktak/extrakto
+[submodule ".config/tmux/plugins/tmux-sensible"]
+	path = .config/tmux/plugins/tmux-sensible
+	url = https://github.com/tmux-plugins/tmux-sensible
+[submodule ".config/tmux/plugins/tmux-tea"]
+	path = .config/tmux/plugins/tmux-tea
+	url = https://github.com/2kabhishek/tmux-tea
+[submodule ".config/tmux/plugins/tmux-tilit"]
+	path = .config/tmux/plugins/tmux-tilit
+	url = https://github.com/2kabhishek/tmux-tilit
+[submodule ".config/tmux/plugins/tmux2k"]
+	path = .config/tmux/plugins/tmux2k
+	url = https://github.com/2kabhishek/tmux2k
+[submodule ".config/tmux/plugins/tpm"]
+	path = .config/tmux/plugins/tpm
+	url = https://github.com/tmux-plugins/tpm
+[submodule ".config/zsh/custom/plugins/zsh-autosuggestions"]
+	path = .config/zsh/custom/plugins/zsh-autosuggestions
+	url = https://github.com/zsh-users/zsh-autosuggestions
+[submodule ".oh-my-zsh"]
+	path = .oh-my-zsh
+	url = https://github.com/ohmyzsh/ohmyzsh.git

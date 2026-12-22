@@ -8,7 +8,7 @@ local popupRows = require("util.popup")
 
 -- == Config ==
 local name = constants.items.EVENTS
-local count_ttl = 60 -- seconds a hover count stays valid
+local count_ttl = constants.refresh.events_ttl
 
 -- == State ==
 local interactions
@@ -32,26 +32,33 @@ local function parsePairs(output)
 end
 
 -- == Items ==
+ui.container_gap("widgets.events.gap")
+
 local events = sbar.add("item", name, {
     position = "right",
-    icon = {
-        width = 38,
-        align = "center",
-        string = settings.icons.text.calendar,
-        color = settings.colors.evt,
-    },
+    update_freq = constants.refresh.events,
+    icon = { drawing = false, padding_left = 0, padding_right = 0 },
     label = {
-        width = 0,
-        padding_left = 1,
-        padding_right = 13,
-        color = settings.colors.evt,
+        width = "dynamic",
+        padding_left = 0,
+        padding_right = 0,
+        color = settings.colors.white,
     },
-    padding_right = settings.dimens.padding.spacing,
-    background = { drawing = true, border_color = settings.colors.evt },
-    popup = { drawing = false, background = { border_color = settings.colors.evt } },
+    padding_left = settings.dimens.container.padding,
+    padding_right = settings.dimens.container.padding,
+    background = { drawing = false },
 })
 
-local rows = popupRows.new(name, { accent = settings.colors.evt, padding_left = 15 })
+sbar.add("bracket", name .. ".bracket", { events.name }, {
+    background = ui.container_style(),
+})
+
+-- The popup opens from the header and is left aligned with it.
+local eventsHeader = ui.header("widgets.events.header", settings.icons.text.headers.events, "right", {
+    popup = ui.popup_style(true),
+})
+
+local rows = popupRows.new(eventsHeader.name, { accent = settings.colors.white })
 
 -- == Actions ==
 local function renderToday(output)
@@ -106,7 +113,7 @@ local function renderUpcoming(output)
 end
 
 local function showCount()
-    events:set({ label = { string = tostring(count_cache.value) } })
+    events:set({ label = { string = tostring(count_cache.value), width = "dynamic" } })
 end
 
 local function refreshCount()
@@ -139,14 +146,18 @@ local function renderPopup(mode)
         if interactions.mode() ~= mode then return end
         rows.clear()
         render(output or "")
-        events:set({ popup = { width = 240 } })
     end)
 end
 
 -- == Events ==
-interactions = ui.attach_interactions(name, settings.colors.evt, {
-    icon_base = settings.icons.text.calendar,
-    on_hover = refreshCount,
+interactions = ui.attach_interactions(name, {
+    bracket_name = eventsHeader.name,
+    click_item = eventsHeader.name,
     on_render_popup = renderPopup,
     on_clear_popup = rows.clear,
 })
+
+events:subscribe("routine", refreshCount)
+
+-- == Init ==
+refreshCount()

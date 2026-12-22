@@ -1,0 +1,12 @@
+# Mirrors ~/.config/borders/bordersrc (JankyBorders):
+#   style=round width=5.0 hidpi=on active_color=0xffff5f6d
+#   inactive_color=0xff5b8cff order=above
+# JankyBorders ARGB colors -> riftborders #RRGGBB (alpha dropped; riftborders is opaque by default).
+color = "#ff5f6d"
+inactive_color = "#5b8cff"
+width = 3
+corner_radius = "auto" # style=round: follow each window's own corner radius
+placement = "center"
+order = "above" # order=above
+exclude_apps = []
+suppress_maximized = false

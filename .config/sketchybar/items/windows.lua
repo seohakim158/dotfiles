@@ -6,9 +6,9 @@ local ui = require("config.ui")
 local aerospace = require("util.aerospace")
 
 -- == Config ==
-local barWidth = 1600
-local popupHeight = 36
-local itemHeight = 36
+local barWidth = settings.dimens.graphics.popup.windows_width
+local popupHeight = settings.dimens.graphics.popup.windows_row_height
+local itemHeight = settings.dimens.graphics.popup.windows_row_height
 local hiddenOffset = -popupHeight - 30
 local shownOffset = 10
 local special_workspace = "\u{1003A1}" -- not listed
@@ -37,11 +37,6 @@ local function truncateTitle(title, itemWidth)
 end
 
 -- == Items ==
-sbar.add("item", "WINDOWS_PADDING", {
-    position = "left",
-    width = 20,
-})
-
 local anchor = sbar.add("item", "WINDOWS_ANCHOR", {
     position = "left",
     width = 0,
@@ -50,7 +45,7 @@ local anchor = sbar.add("item", "WINDOWS_ANCHOR", {
 local windowsBracket = sbar.add("bracket", "WINDOWS_BRACKET", { anchor.name }, {
     popup = {
         align = "left",
-        background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7), border_width = 0 },
+        background = { color = settings.colors.popup.bg, border_width = 0 },
         drawing = false,
         horizontal = true,
     },
@@ -66,38 +61,26 @@ local function createWindowItem(w, itemWidth)
     local item = sbar.add("item", "window_" .. w.id, {
         label = {
             string = "[" .. w.workspace .. "] " .. truncateTitle(w.title, itemWidth),
-            align = "center",
+            align = "left",
         },
         icon = {
             font = settings.fonts.icons(),
             string = settings.icons.apps[w.app] or settings.icons.apps.default,
-            align = "center",
+            align = "left",
         },
         width = itemWidth,
         padding_left = 0,
         padding_right = 0,
         position = "popup." .. windowsBracket.name,
         align = "center",
-        background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7), height = itemHeight },
+        background = { color = settings.colors.popup.bg, height = itemHeight },
     })
-
-    item:subscribe("mouse.entered", function()
-        ui.animate(function()
-            item:set({ background = { color = settings.colors.with_alpha(settings.colors.gra4, 0.3) } })
-        end)
-    end)
-
-    item:subscribe("mouse.exited", function()
-        ui.animate(function()
-            item:set({ background = { color = settings.colors.with_alpha(settings.colors.popup.bg, 0.7) } })
-        end)
-    end)
 
     item:subscribe("mouse.clicked", function(env)
         if env.BUTTON == "right" then
-            sbar.exec("aerospace close --quit-if-last-window --window-id " .. w.id, aerospace.refresh)
+            aerospace.close_window(w)
         else
-            sbar.exec("aerospace focus --window-id " .. w.id, aerospace.refresh)
+            aerospace.focus_window(w)
         end
     end)
 
@@ -112,7 +95,7 @@ local function render(animate)
     for _, w in ipairs(aerospace.state.windows) do
         if w.workspace ~= special_workspace then
             local title = w.title ~= "" and w.title or w.app
-            windows[#windows + 1] = { id = w.id, app = w.app, title = title, workspace = w.workspace }
+            windows[#windows + 1] = { id = w.id, rift_id = w.rift_id, app = w.app, title = title, workspace = w.workspace }
             parts[#parts + 1] = w.id .. w.workspace .. title
         end
     end
@@ -163,7 +146,7 @@ local function hideWindows()
         windowsBracket:set({ popup = { y_offset = hiddenOffset } })
     end)
 
-    sbar.delay(0.15, function()
+    sbar.delay(ui.popup.hide_delay, function()
         if isVisible then return end
         clearPopupItems()
         windowsBracket:set({ popup = { drawing = false } })

@@ -1,6 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama-fast/qwen-coder",
   "providers": {
     "ollama-fast": {
       "name": "Ollama Fast",
@@ -24,7 +23,7 @@
       "donsetch": {
         "type": "local",
         "command": [
-          "/opt/homebrew/bin/donsetch",
+          "donsetch",
           "mcp",
           "--supervised"
         ]

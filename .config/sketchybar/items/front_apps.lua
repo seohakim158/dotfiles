@@ -1,174 +1,214 @@
--- One pill per window on the focused workspace; the focused window's pill expands to show its title.
+-- One pill per window on the focused workspace; the focused window's pill
+-- turns white. Windows that share a Rift container sit flush, and a thin
+-- separator rule is drawn between every pair that does not - the rule's height
+-- encodes how high in the container tree the two split (tall = top-level
+-- branch, short = deep sibling), so nested containers read as a skyline
+-- instead of a flat list.
 
 -- == Modules ==
 local constants = require("constants")
 local settings = require("config.settings")
 local ui = require("config.ui")
 local aerospace = require("util.aerospace")
-local bus = require("util.bus")
 
 -- == Config ==
-local max_name_chars = 25
+local box_size = settings.dimens.container.height -- icon square inside every pill
 
-local name_replacements = {
-    { os.getenv("HOME"), "~" },
-    { "tmux", "Terminal" },
-    { "-Elements Settings", "" },
-    { "- qutebrowser", "" },
-    { "@pupils.nlcsjeju.kr -- North London Collegiate School Jeju Mail", "" },
-    { "@gmail.com", "" },
-    { "Spotify Free", "Spotify" },
-}
+local transparent = settings.colors.with_alpha(settings.colors.white, 0.0)
+local selected_background = settings.colors.white
+local selected_color = settings.colors.black
+local unselected_color = settings.colors.with_alpha(settings.colors.white, settings.colors.alpha.dim)
+
+-- Every window pill shares one shade; the separators, not the colors, carry
+-- the container structure.
+local pill_shade = settings.colors.with_alpha(settings.colors.white, 0.28)
+local separator_color = settings.colors.with_alpha(settings.colors.white, 0.55)
+local separator_width = 2
+local separator_heights = { 10, 18, 26 } -- index = gap level, deepest first
 
 -- == State ==
 local apps = {}             -- window id -> item
 local current_signature = nil
 
--- == Helpers ==
-local function replace_plain(str, from, to)
-    if not from or from == "" then return str end
-    local parts, pos = {}, 1
-    while true do
-        local first, last = str:find(from, pos, true)
-        if not first then break end
-        parts[#parts + 1] = str:sub(pos, first - 1)
-        parts[#parts + 1] = to
-        pos = last + 1
-    end
-    parts[#parts + 1] = str:sub(pos)
-    return table.concat(parts)
+-- Length of the shared prefix of two container paths (root first, parent last).
+local function common_prefix(a, b)
+    local length = math.min(#a, #b)
+    local i = 1
+    while i <= length and a[i] == b[i] do i = i + 1 end
+    return i - 1
 end
 
-local function utf8_truncate(str, max_chars)
-    local count, i = 0, 1
-    while i <= #str do
-        count = count + 1
-        if count > max_chars then return str:sub(1, i - 1) .. "..." end
-        local byte = str:byte(i)
-        i = i + (byte <= 127 and 1 or byte <= 223 and 2 or byte <= 239 and 3 or 4)
-    end
-    return str
-end
+-- Puts the pills in container order (layout tree order). Each window keeps its
+-- parent container id and the separator level before it, sized by the depth at
+-- which its path splits from the previous window's.
+local function arrange(windows, state)
+    local order = {}
+    for i, id in ipairs(state.layout_order or {}) do order[id] = i end
 
-local function full_label(app_name, title)
-    if title == "" then
-        title = "?"
-    else
-        for _, pair in ipairs(name_replacements) do
-            title = replace_plain(title, pair[1], pair[2])
+    local original = {}
+    for i, w in ipairs(windows) do original[w] = i end
+
+    table.sort(windows, function(a, b)
+        local oa, ob = order[a.id], order[b.id]
+        if oa and ob then return oa < ob end
+        if oa then return true end
+        if ob then return false end
+        return original[a] < original[b]
+    end)
+
+    local paths = state.paths or {}
+    local last_group, previous_path = nil, nil
+    for _, w in ipairs(windows) do
+        local path = paths[w.id] or {}
+        w._path = path
+        w._group = path[#path]
+
+        local same_container = w._group ~= nil and w._group == last_group
+        if previous_path and not same_container then
+            -- Root is shared by every tiled window, so the shared prefix is
+            -- deep inside a tight group and shallow across big branches.
+            local shared = common_prefix(previous_path, path)
+            w._level = math.max(1, math.min(#separator_heights, #separator_heights + 1 - shared))
+        else
+            w._level = 0
         end
+
+        last_group = w._group
+        previous_path = path
     end
-    return app_name .. " > " .. utf8_truncate(title, max_name_chars)
 end
+
+-- == Items ==
+-- Gap between the workspaces container and the front apps container.
+ui.container_gap("FRONT_APPS_GAP", "left")
 
 -- == Actions ==
 local function style(app)
-    local color = app._selected and settings.colors.acc1 or settings.colors.acc2
-    app:set({
-        icon = { color = color, width = app._selected and 20 or 24 },
-        label = {
-            string = app._label_full,
-            color = color,
-            width = app._selected and app._app_width or 0,
-        },
-    })
+    if app._selected then
+        app:set({
+            icon = { color = selected_color },
+            background = { color = selected_background },
+        })
+    else
+        app:set({
+            icon = { color = unselected_color },
+            background = { color = pill_shade },
+        })
+    end
 end
 
 -- Only touches pills whose selected state changed.
 local function apply_selection(focused_id)
-    ui.animate_fast(function()
-        for id, app in pairs(apps) do
-            local selected = id == focused_id
-            if app._selected ~= selected then
-                app._selected = selected
-                style(app)
-            end
+    local updates = {}
+    for id, app in pairs(apps) do
+        local selected = id == focused_id
+        if app._selected ~= selected then
+            app._selected = selected
+            updates[#updates + 1] = app
+        end
+    end
+
+    if #updates == 0 then return end
+
+    ui.animate(function()
+        for _, app in ipairs(updates) do
+            style(app)
         end
     end)
+end
+
+local function createSeparatorItem(window, level)
+    return sbar.add("item", constants.items.FRONT_APPS .. ".sep." .. window.id, {
+        position = "left",
+        width = separator_width,
+        icon = { drawing = false, padding_left = 0, padding_right = 0 },
+        label = { drawing = false, padding_left = 0, padding_right = 0 },
+        background = {
+            drawing = true,
+            color = separator_color,
+            corner_radius = 0,
+            height = separator_heights[level],
+        },
+        padding_left = 0,
+        padding_right = 0,
+    })
 end
 
 local function createAppItem(window)
+    local glyph = settings.icons.apps[window.app] or settings.icons.apps.default
+
     local item = sbar.add("item", constants.items.FRONT_APPS .. "." .. window.app .. "." .. window.id, {
         position = "left",
+        width = box_size,
         icon = {
-            string = settings.icons.apps[window.app] or settings.icons.apps.default,
-            font = { family = "sketchybar-app-font", size = 12 },
+            string = glyph,
+            width = box_size,
+            align = "center",
+            font = { family = settings.fonts.app_icon, size = settings.dimens.text.app_icon },
             y_offset = -1,
-            width = 24,
-            color = settings.colors.with_alpha(settings.colors.acc2, 0.0),
+            color = unselected_color,
+            padding_left = 0,
+            padding_right = 0,
         },
-        label = {
-            string = window.app,
-            width = 0,
-            color = settings.colors.with_alpha(settings.colors.acc2, 0.0),
+        label = { drawing = false, padding_left = 0, padding_right = 0 },
+        background = {
+            drawing = true,
+            color = pill_shade,
+            corner_radius = 0,
+            height = box_size,
         },
+        padding_left = 0,
+        padding_right = 0,
     })
 
-    item._app_width = #window.app * 7.3 + 11
-    item._label_full = full_label(window.app, window.title)
+    item._selected = false
     apps[window.id] = item
-
-    item:subscribe("mouse.clicked", function(env)
-        if env.BUTTON == "right" then
-            sbar.exec("aerospace close --quit-if-last-window --window-id " .. window.id, aerospace.refresh)
-        else
-            apply_selection(window.id)
-            sbar.exec("aerospace focus --window-id " .. window.id)
-        end
-    end)
-
-    item:subscribe("mouse.entered", function()
-        item._hovered = true
-        bus.emit("geek_hide")
-        ui.animate(function()
-            item:set({ label = { string = item._label_full, width = "dynamic" } })
-        end)
-        aerospace.refresh() -- picks up a changed window title
-    end)
-
-    item:subscribe("mouse.exited", function()
-        item._hovered = false
-        bus.emit("geek_show")
-        ui.animate(function()
-            item:set({ label = { width = item._selected and item._app_width or 0 } })
-        end)
-    end)
+    return item
 end
 
+local container_name = "FRONT_APPS_CONTAINER"
+local container
+
 local function rebuild(windows)
+    if container then
+        sbar.remove(container_name)
+        container = nil
+    end
     sbar.remove("/" .. constants.items.FRONT_APPS .. "\\.*/")
     apps = {}
 
-    for _, window in ipairs(windows) do
-        createAppItem(window)
+    local names = {}
+    for i, window in ipairs(windows) do
+        if i > 1 and (window._level or 0) > 0 then
+            names[#names + 1] = createSeparatorItem(window, window._level).name
+        end
+        names[#names + 1] = createAppItem(window).name
+    end
+
+    if #names > 0 then
+        container = ui.container(container_name, names)
     end
 end
 
 local function update(state)
-    local windows, parts = {}, {}
+    local windows = {}
     for _, window in ipairs(state.windows) do
         if window.workspace == state.workspace then
             windows[#windows + 1] = window
-            parts[#parts + 1] = window.id .. window.app
         end
     end
 
-    -- Only the set of windows decides whether pills are rebuilt; title changes just refresh the label text.
+    arrange(windows, state)
+
+    local parts = {}
+    for _, window in ipairs(windows) do
+        parts[#parts + 1] = window.id .. window.app .. table.concat(window._path or {}, ".") .. (window._level or "")
+    end
+
     local signature = table.concat(parts, ",")
     if signature ~= current_signature then
         current_signature = signature
         rebuild(windows)
-    else
-        for _, window in ipairs(windows) do
-            local app = apps[window.id]
-            local label = app and full_label(window.app, window.title)
-            if app and label ~= app._label_full then
-                app._label_full = label
-                if app._selected or app._hovered then
-                    app:set({ label = { string = label } })
-                end
-            end
-        end
     end
 
     apply_selection(state.focused_id)

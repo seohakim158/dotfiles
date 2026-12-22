@@ -28,3 +28,31 @@
 .config/mpd/playlists/
 .config/mpd/mpd.db
 .config/mpd/mpdstate
+
+# Pi credentials/sessions/trust (settings.json/models.json/AGENTS.md are tracked; these are not)
+.config/pi/agent/auth.json
+.config/pi/agent/sessions/
+.config/pi/agent/trust.json
+.config/pi/agent/bin/
+.config/pi/agent/crashes.json
+.config/pi/agent/models-store.json
+
+# Look runtime cache
+.config/look/cache/
+
+# ncmpcpp runtime log
+.config/ncmpcpp/error.log
+
+# Zed runtime prompt library
+.config/zed/prompts/
+
+# Spicetify installed content (only config-xpui.ini is managed)
+.config/spicetify/CustomApps/
+.config/spicetify/Extensions/
+.config/spicetify/Themes/
+
+# Local caches/backups (not config)
+__pycache__/
+.config/pi/agent/cache/
+.config/karabiner/*.bak-*
+.config/tmux/*.bak-*

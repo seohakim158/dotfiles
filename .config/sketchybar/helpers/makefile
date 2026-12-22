@@ -3,8 +3,7 @@ PROVIDERS = event_providers
 
 all: $(PROVIDERS)/cpu_load/bin/cpu_load \
      $(PROVIDERS)/memory_load/bin/memory_load \
-     $(PROVIDERS)/network_load/bin/network_load \
-     menus/bin/menus
+     $(PROVIDERS)/network_load/bin/network_load
 
 $(PROVIDERS)/cpu_load/bin/cpu_load: $(PROVIDERS)/cpu_load/cpu_load.c $(PROVIDERS)/cpu_load/cpu.h $(PROVIDERS)/sketchybar.h
 	@mkdir -p $(@D)
@@ -18,11 +17,7 @@ $(PROVIDERS)/network_load/bin/network_load: $(PROVIDERS)/network_load/network_lo
 	@mkdir -p $(@D)
 	clang $(CFLAGS) $< -o $@
 
-menus/bin/menus: menus/menus.c
-	@mkdir -p $(@D)
-	clang $(CFLAGS) -F/System/Library/PrivateFrameworks/ -framework Carbon -framework SkyLight $< -o $@
-
 clean:
-	rm -rf $(PROVIDERS)/*/bin menus/bin
+	rm -rf $(PROVIDERS)/*/bin
 
 .PHONY: all clean

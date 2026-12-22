@@ -4,7 +4,7 @@ edit = [
 ]
 
 pdf = [
-  { run = '~/.config/yazi/pdfview.sh %s', block = true, desc = "chafa pdf", for = "unix" },
+  { run = '~/.config/yazi/pdfview.sh %s', block = true, desc = "pdfview (kitty placeholders)", for = "unix" },
 ]
 
 image = [

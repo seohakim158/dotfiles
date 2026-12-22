@@ -37,6 +37,13 @@ return {
         },
       })
 
+      -- LTeX's bundled JDK 11 is x86_64-only and dies on Apple Silicon
+      -- ("Bad CPU type in executable"). Its launcher uses the bundled JDK
+      -- only when JAVA_HOME is unset, so point it at the system JDK (arm64).
+      vim.lsp.config("ltex", {
+        cmd_env = { JAVA_HOME = vim.fn.trim(vim.fn.system("/usr/libexec/java_home")) },
+      })
+
       require("mason-lspconfig").setup(opts)
 
       vim.diagnostic.config({

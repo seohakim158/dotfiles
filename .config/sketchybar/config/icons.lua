@@ -20,12 +20,12 @@ local apps <const> = {
     ["System Preferences"] = ":gear:",
     ["System Settings"] = ":gear:",
     ["Gemini"] = ":gemini:",
+    ["Ghostty"] = ":ghostty:",
     ["Goodnotes"] = ":goodnotes:",
     ["Google Chrome"] = ":google_chrome:",
     ["Helium"] = ":helium:",
     ["IINA"] = ":iina:",
     ["iPhone Mirroring"] = ":iphone_mirroring:",
-    ["iTerm2"] = ":iterm:",
     ["KakaoTalk"] = ":kakaotalk:",
     ["Karabiner-Elements"] = ":karabiner_elements:",
     ["Karabiner-EventViewer"] = ":karabiner_elements_event_viewer:",
@@ -36,7 +36,6 @@ local apps <const> = {
     ["MacVim"] = ":vim:",
     ["Messages"] = ":messages:",
     ["Microsoft Teams"] = ":microsoft_teams:",
-    ["mpv"] = ":mpv:",
     ["Music"] = ":music:",
     ["Neovim"] = ":neovim:",
     ["neovim"] = ":neovim:",
@@ -54,6 +53,8 @@ local apps <const> = {
     ["Screenshots"] = ":preview:",
     ["Podcasts"] = ":podcasts:",
     ["qutebrowser"] = ":qute_browser:",
+    ["qutebrowser612"] = ":qute_browser:",
+    ["Qutebrowser612"] = ":qute_browser:",
     ["Tinycast"] = ":raycast:",
     ["Reminders"] = ":reminders:",
     ["Safari"] = ":safari:",
@@ -75,58 +76,18 @@ local apps <const> = {
 }
 
 local text <const> = {
-    plus = "􀅼",
-    minus = "􀅽",
-    apple = "􀣺",
-    windows = "",
-    change = "􀄬",
-    peace = "􀺎",
-    airpods = {
-        full = "􀪷",
-        left = "􀲎",
-        right = "􀲍",
-        case = "􀹬",
+    headers = {
+        workspaces = "ws",
+        apps = "app",
+        stats = "sys",
+        clock = "clk",
+        battery = "bat",
+        wifi = "wif",
+        volume = "vol",
+        events = "cal",
+        input_source = "inp",
+        event_source = "sub",
     },
-    geek = {
-        cpu = "􀧓",
-        temp = "􂬮",
-        mem = "􀧖",
-        swap = "􁁀",
-        disk = "􀤃",
-    },
-    reminders = "􀋲",
-    calendar = "􀉉",
-    volume = {
-        _100 = "􀊩",
-        _66 = "􀊧",
-        _33 = "􀊥",
-        _10 = "􀊡",
-        _0 = "􀊣",
-    },
-    battery = {
-        _100 = "􀛨",
-        _75 = "􀺸",
-        _50 = "􀺶",
-        _25 = "􀛩",
-        _0 = "􀛪",
-        charging = "􀢋",
-    },
-    brightness = {
-        _100 = "􀆮",
-        _66 = "􀆭",
-        _33 = "􀆬",
-    },
-    wifi = {
-        connected = "􀙇",
-        hotspot = "􀉤",
-        disconnected = "􀙈",
-    },
-    slider = {
-        knob = "􀀁"
-    },
-    github = {
-        cat = ""
-    }
 }
 
 return {

@@ -1,15 +1,13 @@
 -- Shared UI behaviour for every bar item. Edit a value or function here and it changes everywhere.
 --
 --   ui.animate / animate_fast                    animation wrappers (curve + durations), skipped during startup
---   ui.attach_interactions(name, color, opts)    hover label + click popup for the widgets
---   ui.hover_fill(item)                          icon turns black + pill fills on hover
---   ui.expand_label_on_hover(item)               label slides out while hovered
---   ui.label_flash(item)                         label slides out briefly after a value change
---   ui.startup_label_width()                     0 while startup animations are blocked, else nil
---   ui.popup_style(accent, draw_background)      popup table for a bracket
---   ui.popup_controller(item, bracket, accent)   open / close / toggle / escape for a popup
---   ui.graph_feeder(length)                      pushes values to graphs, prefilling the history once
---   ui.level_color(value, high, mid)             green / yellow / red by threshold
+--   ui.attach_interactions(name, opts)           click popup for the widgets
+--   ui.popup_style(draw_background)              popup table for a header
+--   ui.popup_controller(popup_owner, hooks)      open / close / toggle / escape for a popup
+--   ui.container(name, members)                  gray square bracket behind a group of items
+--   ui.header(name, glyph, position)             white square icon attached to a container
+--   ui.vbar(name, extra)                         vertical stat bar
+--   ui.vbar_set(item, fraction)                  sets a vbar's height from a 0..1 fraction
 --   ui.debounce(delay, fn)                       runs fn once, `delay` seconds after the last call
 --   ui.batch_scroll(delay, fn)                   sums scroll deltas and calls fn(total) once per `delay`
 
@@ -26,19 +24,11 @@ ui.duration = {
     normal = 15,
 }
 
-ui.label = {
-    flash_delay = 1, -- seconds a flashed label stays visible
-}
-
 ui.popup = {
-    open_alpha = 0.7,        -- popup background while open
+    open_alpha = 1.0,        -- popup background while open
     closed_alpha = 0.0,      -- popup background while closed
-    item_open_alpha = 0.3,   -- widget fill while its popup is open
-    item_closed_alpha = 0.0, -- widget fill while its popup is closed
     hide_delay = 0.2,        -- seconds before the popup is hidden after fading out
 }
-
-ui.hover_fill_alpha = 1.0 -- pill fill while hovered
 
 -- == Startup lock ==
 -- Animations are skipped (changes apply instantly) until the bar has settled after boot.
@@ -90,99 +80,28 @@ function ui.batch_scroll(delay, fn)
     end
 end
 
--- == Hover ==
-function ui.hover_fill(item)
-    item:subscribe("mouse.entered", function()
-        ui.animate(function()
-            item:set({
-                icon = { color = settings.colors.black },
-                background = { color = settings.colors.with_alpha(settings.colors.acc2, ui.hover_fill_alpha) },
-            })
-        end)
-    end)
-
-    item:subscribe("mouse.exited", function()
-        ui.animate(function()
-            item:set({
-                icon = { color = settings.colors.acc1 },
-                background = { color = settings.colors.with_alpha(settings.colors.acc1, 0.0) },
-            })
-        end)
-    end)
-end
-
-function ui.expand_label_on_hover(item)
-    item:subscribe("mouse.entered", function()
-        ui.animate(function()
-            item:set({ label = { width = "dynamic" } })
-        end)
-    end)
-
-    item:subscribe("mouse.exited", function()
-        ui.animate(function()
-            item:set({ label = { width = 0 } })
-        end)
-    end)
-end
-
--- == Labels ==
--- Returns 0 while the global startup lock (_G.allowAnimation) is still on, otherwise nil (leave width alone).
-function ui.startup_label_width()
-    return (not _G.allowAnimation) and 0 or nil
-end
-
--- Returns a function that slides the label out and hides it again after ui.label.flash_delay.
--- Repeated calls extend the visible time. Does nothing while the startup lock is on.
-function ui.label_flash(item)
-    local version = 0
-    local expanded = false
-
-    return function()
-        if not _G.allowAnimation then return end
-
-        if not expanded then
-            expanded = true
-            ui.animate(function()
-                item:set({ label = { width = "dynamic" } })
-            end)
-        end
-
-        version = version + 1
-        local mine = version
-
-        sbar.delay(ui.label.flash_delay, function()
-            if mine == version then
-                expanded = false
-                ui.animate(function()
-                    item:set({ label = { width = 0 } })
-                end)
-            end
-        end)
-    end
-end
-
 -- == Popups ==
 local function popup_background(alpha)
     return { color = settings.colors.with_alpha(settings.colors.popup.bg, alpha) }
 end
 
-function ui.popup_style(accent, draw_background)
+function ui.popup_style(draw_background)
     local background = {
         color = settings.colors.with_alpha(settings.colors.popup.bg, ui.popup.closed_alpha),
-        border_color = accent,
+        border_color = settings.colors.white,
+        border_width = 1,
+        corner_radius = 0,
     }
     if draw_background then background.drawing = true end
 
-    return { align = "center", background = background }
+    return { align = "left", background = background }
 end
 
 -- hooks (all optional):
 --   on_open()                  after the popup starts opening
 --   on_close()                 as soon as the popup starts closing
 --   on_hidden()                after the popup has been hidden
---   escape_only_when_open      ignore popup_escape while closed
---   escape_item_props          extra item properties applied when closed through popup_escape
-function ui.popup_controller(item, bracket, accent, hooks)
+function ui.popup_controller(popup_owner, hooks)
     hooks = hooks or {}
     local ctl = { visible = false }
     local version = 0
@@ -191,36 +110,28 @@ function ui.popup_controller(item, bracket, accent, hooks)
         ctl.visible = true
         version = version + 1
 
-        ui.animate(function()
-            item:set({ background = { color = settings.colors.with_alpha(accent, ui.popup.item_open_alpha) } })
-        end)
-
-        bracket:set({ popup = { drawing = true } })
+        popup_owner:set({ popup = { drawing = true } })
 
         ui.animate(function()
-            bracket:set({ popup = { background = popup_background(ui.popup.open_alpha) } })
+            popup_owner:set({ popup = { background = popup_background(ui.popup.open_alpha) } })
         end)
 
         if hooks.on_open then hooks.on_open() end
     end
 
-    function ctl.close(extra_item_props)
+    function ctl.close()
         ctl.visible = false
         version = version + 1
         local mine = version
 
         ui.animate(function()
-            local props = { background = { color = settings.colors.with_alpha(accent, ui.popup.item_closed_alpha) } }
-            for k, v in pairs(extra_item_props or {}) do props[k] = v end
-            item:set(props)
-
-            bracket:set({ popup = { background = popup_background(ui.popup.closed_alpha) } })
+            popup_owner:set({ popup = { background = popup_background(ui.popup.closed_alpha) } })
         end)
 
         -- Skipped when the popup was reopened in the meantime.
         sbar.delay(ui.popup.hide_delay, function()
             if mine ~= version then return end
-            bracket:set({ popup = { drawing = false } })
+            popup_owner:set({ popup = { drawing = false } })
             if hooks.on_hidden then hooks.on_hidden() end
         end)
 
@@ -236,39 +147,29 @@ function ui.popup_controller(item, bracket, accent, hooks)
     end
 
     function ctl.escape()
-        if hooks.escape_only_when_open and not ctl.visible then return end
-        ctl.close(hooks.escape_item_props)
+        ctl.close()
     end
 
     return ctl
 end
 
--- Hover label slide-out, click-to-toggle popup and escape handling for a widget.
+-- Click-to-toggle popup and escape handling for a widget.
 -- Left click opens the "left" popup, right click the "right" one.
 -- opts:
 --   bracket_name       item or bracket that owns the popup (default: the item itself)
---   icon_base          icon restored when the popup closes
---   icon_active        icon shown while the popup is open
+--   click_item         item that receives the clicks (default: the item itself)
 --   right_popup        false = right click only runs on_right_click and never opens a popup
---   on_hover           runs on mouse enter
 --   on_render_popup    function(mode) fills the popup
 --   on_clear_popup     runs after the popup was hidden
 --   on_left_click / on_right_click
 -- Returns { mode = function() -> "left" | "right" | nil, close = function() }
-function ui.attach_interactions(item_name, base_color, opts)
+function ui.attach_interactions(item_name, opts)
     opts = opts or {}
     local target_name = opts.bracket_name or item_name
+    local click_name = opts.click_item or item_name
     local right_popup = opts.right_popup ~= false
 
     local state = { mode = nil, version = 0 }
-
-    local bg_base = settings.colors.with_alpha(base_color, ui.popup.item_closed_alpha)
-    local bg_active = settings.colors.with_alpha(base_color, ui.popup.item_open_alpha)
-
-    local icon_base = opts.icon_base
-    local icon_active = opts.icon_active or icon_base
-
-    sbar.set(item_name, { background = { color = bg_base } })
 
     local function close_popup()
         if not state.mode then return end
@@ -278,10 +179,6 @@ function ui.attach_interactions(item_name, base_color, opts)
 
         ui.animate(function()
             sbar.set(target_name, { popup = { background = popup_background(ui.popup.closed_alpha) } })
-            sbar.set(item_name, {
-                background = { color = bg_base },
-                icon = icon_base and { string = icon_base, color = base_color } or nil,
-            })
         end)
 
         -- Skipped when the popup was reopened in the meantime.
@@ -302,27 +199,10 @@ function ui.attach_interactions(item_name, base_color, opts)
 
         ui.animate(function()
             sbar.set(target_name, { popup = { background = popup_background(ui.popup.open_alpha) } })
-            sbar.set(item_name, {
-                background = { color = bg_active },
-                icon = icon_active and { string = icon_active } or nil,
-            })
         end)
     end
 
-    sbar.subscribe(item_name, "mouse.entered", function()
-        if opts.on_hover then opts.on_hover() end
-        ui.animate(function()
-            sbar.set(item_name, { label = { width = "dynamic" } })
-        end)
-    end)
-
-    sbar.subscribe(item_name, "mouse.exited", function()
-        ui.animate(function()
-            sbar.set(item_name, { label = { width = 0 } })
-        end)
-    end)
-
-    sbar.subscribe(item_name, "mouse.clicked", function(env)
+    sbar.subscribe(click_name, "mouse.clicked", function(env)
         local mode = (env.BUTTON == "right") and "right" or "left"
 
         if mode == "right" and not right_popup then
@@ -343,7 +223,7 @@ function ui.attach_interactions(item_name, base_color, opts)
         end
     end)
 
-    sbar.subscribe(item_name, "popup_escape", close_popup)
+    sbar.subscribe(click_name, "popup_escape", close_popup)
 
     return {
         mode = function() return state.mode end,
@@ -351,31 +231,143 @@ function ui.attach_interactions(item_name, base_color, opts)
     }
 end
 
--- == Graphs ==
--- Returns push(entries), entries = { { graph, value }, ... }. The first call fills the whole history.
-function ui.graph_feeder(length)
-    local initialized = false
-
-    return function(entries)
-        local repeats = initialized and 1 or length
-        initialized = true
-
-        for _ = 1, repeats do
-            for _, entry in ipairs(entries) do
-                entry[1]:push({ entry[2] })
-            end
-        end
-    end
+-- == Containers ==
+-- Gray square background shared by the grouped bar sections.
+function ui.container_style()
+    return {
+        drawing = true,
+        color = settings.colors.container,
+        corner_radius = 0,
+        border_width = 0,
+        height = settings.dimens.container.height,
+    }
 end
 
--- == Colors ==
-function ui.level_color(value, high, mid)
-    if value >= high then
-        return settings.colors.gra1
-    elseif value >= mid then
-        return settings.colors.gra2
-    else
-        return settings.colors.gra3
+function ui.container(name, members)
+    return sbar.add("bracket", name, members, { background = ui.container_style() })
+end
+
+-- Invisible gap between two containers.
+function ui.container_gap(name, position, width)
+    return sbar.add("item", name, {
+        position = position or "right",
+        width = width or settings.dimens.container.gap,
+        icon = { drawing = false, padding_left = 0, padding_right = 0 },
+        label = { drawing = false, padding_left = 0, padding_right = 0 },
+        background = { drawing = false },
+        padding_left = 0,
+        padding_right = 0,
+    })
+end
+
+-- White square with an icon, attached to the left of a container.
+function ui.header(name, glyph, position, extra)
+    local size = settings.dimens.container.height
+    local props = {
+        position = position or "right",
+        width = size,
+        icon = {
+            string = glyph,
+            width = size,
+            align = "center",
+            color = settings.colors.black,
+            font = { size = settings.dimens.container.header_font },
+            padding_left = 0,
+            padding_right = 0,
+        },
+        label = { drawing = false, padding_left = 0, padding_right = 0 },
+        background = {
+            drawing = true,
+            color = settings.colors.white,
+            corner_radius = 0,
+            height = size,
+        },
+        padding_left = 0,
+        padding_right = 0,
+    }
+    for k, v in pairs(extra or {}) do props[k] = v end
+    return sbar.add("item", name, props)
+end
+
+-- == Stats ==
+-- Vertical bar item: a graph item bar_width points wide; pushing the same
+-- fraction bar_width times renders a flat white bar filling that fraction
+-- of the background height from the bottom (the grey container behind
+-- shows as the empty track, and the fill can never leave the background).
+-- Spacing between bars is handled by gap items, not padding. Height is
+-- driven by ui.vbar_set.
+function ui.vbar(name, extra)
+    local props = {
+        position = "q",
+        icon = { drawing = false, padding_left = 0, padding_right = 0 },
+        label = { drawing = false, padding_left = 0, padding_right = 0 },
+        background = {
+            drawing = true,
+            color = settings.colors.with_alpha(settings.colors.white, 0.0),
+            corner_radius = 0,
+            height = settings.dimens.container.height,
+        },
+        graph = {
+            color = settings.colors.white,
+            fill_color = settings.colors.white,
+        },
+        padding_left = 0,
+        padding_right = 0,
+    }
+    local stagger = 0
+    if extra then
+        stagger = extra.stagger or 0
+        extra.stagger = nil
+    end
+    for k, v in pairs(extra or {}) do props[k] = v end
+    local item = sbar.add("graph", name, settings.dimens.stats.bar_width, props)
+    item._bar_stagger = stagger
+    item._bar_fraction = 0
+    return item
+end
+
+-- Sets a vbar's height from a 0..1 fraction of the container height.
+-- The fraction is applied directly and unchanged heights are skipped.
+-- Animation is stepped manually (one push per frame for ui.duration.normal
+-- frames, smoothstep-eased): each step pushes the stepped fraction
+-- bar_width times, rendering a flat bar at that height anchored to the
+-- bottom of the background, so the bottom never moves. A newer call
+-- supersedes an in-flight animation via a version counter.
+function ui.vbar_set(item, fraction)
+    local box_height = settings.dimens.container.height
+    fraction = math.max(0, math.min(1, fraction or 0))
+    local target_h = math.floor(fraction * box_height + 0.5)
+    local current_h = math.floor((item._bar_fraction or 0) * box_height + 0.5)
+    if target_h == current_h then return end
+
+    local function push_flat(f)
+        local points = {}
+        for _ = 1, settings.dimens.stats.bar_width do
+            points[#points + 1] = f
+        end
+        item:push(points)
+        item._bar_fraction = f
+    end
+
+    item._bar_version = (item._bar_version or 0) + 1
+    local version = item._bar_version
+
+    if not _G.allowAnimation then
+        push_flat(fraction)
+        return
+    end
+
+    local start_fraction = item._bar_fraction or 0
+    local steps = ui.duration.normal
+    local step_seconds = (ui.duration.normal / 60) / steps
+    local stagger = item._bar_stagger or 0
+    for step = 1, steps do
+        sbar.delay(stagger + step * step_seconds, function()
+            if item._bar_version ~= version then return end
+            local t = step / steps
+            local eased = t * t * (3 - 2 * t)
+            push_flat(start_fraction + (fraction - start_fraction) * eased)
+        end)
     end
 end
 

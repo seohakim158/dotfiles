@@ -1,0 +1,8 @@
+# ncmpcpp bindings (0.10 syntax) — additions only, defaults remain.
+# Full default list: press ? inside ncmpcpp.
+
+def_key "D"
+  run_external_console_command "mpdl"
+
+def_key "ctrl-d"
+  run_external_console_command "mpdl --archive"

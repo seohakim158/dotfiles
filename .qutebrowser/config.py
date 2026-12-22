@@ -1,3 +1,7 @@
+import os
+import shutil
+import sys
+
 from qutebrowser.api import interceptor
 
 config.load_autoconfig(False)
@@ -5,6 +9,11 @@ config.load_autoconfig(False)
 # ==============================
 # UI / General settings
 # ==============================
+# Square corners in the browser UI (hints, keyhint popup, prompts).
+# Web content is squared separately by stylesheets/no-radius.css.
+c.hints.radius = 0
+c.keyhint.radius = 0
+c.prompt.radius = 0
 c.window.hide_decoration = True
 c.content.pdfjs = True
 c.scrolling.smooth = True
@@ -18,24 +27,63 @@ c.url.start_pages = ["https://www.google.com"]
 c.content.tls.certificate_errors = "load-insecurely"
 c.downloads.position = "bottom"
 c.downloads.location.prompt = False
-c.downloads.location.directory = "/Users/davidseohakim/Downloads"
+c.downloads.location.directory = os.path.expanduser("~/Downloads")
 c.downloads.remove_finished = -1
 c.content.javascript.clipboard = "access"
 c.content.register_protocol_handler = True
 c.auto_save.session = True
 c.history_gap_interval = -1
 c.content.fullscreen.window = True
-c.editor.command = [
-    "/Applications/iTerm.app/Contents/MacOS/iTerm2",
-    "/opt/homebrew/bin/nvim",
-    "{file}",
-]
+_nvim = shutil.which("nvim") or "/usr/bin/nvim"
+if sys.platform == "darwin":
+    c.editor.command = [
+        "/usr/bin/open",
+        "-na", "Ghostty.app",
+        "--args", "-e",
+        _nvim,
+        "{file}",
+    ]
+elif shutil.which("ghostty"):
+    c.editor.command = ["ghostty", "-e", _nvim, "{file}"]
+else:
+    c.editor.command = [_nvim, "{file}"]
 c.content.headers.do_not_track = True
 c.content.headers.accept_language = "en-US,en;q=0.9"
 c.content.headers.referer = "same-domain"
 c.content.headers.user_agent = "Mozilla/5.0 ({os_info}) AppleWebKit/{webkit_version} (KHTML, like Gecko) {upstream_browser_key}/{upstream_browser_version_short} Safari/{webkit_version}"
 c.content.headers.custom = {}
 c.content.canvas_reading = True
+# Google Sheets tab crashes on click (Qt 6.11): accelerated 2D canvas is
+# the known Sheets/PDF.js glitch+crash path in QtWebEngine, and the
+# autofilled Hangouts extension segfaults on Google pages in 6.11
+# (qutebrowser #8914; this build does not auto-disable it). Both need a
+# restart to take effect -- :restart after :config-source.
+c.qt.workarounds.disable_accelerated_2d_canvas = "auto"
+c.qt.workarounds.disable_hangouts_extension = True
+# Typing in Sheets segfaulted the main process in QObject::event (posted
+# accessibility/IME events) even with the above. Renderer accessibility
+# is the remaining documented Google-page segfault path (QTBUG-142320);
+# "auto" only disables it on Qt 6.10.1, so force it on 6.11 too.
+c.qt.workarounds.disable_accessibility = "always"
+# Sheets click/type/open segfaults are AutofillPopupController::updateModel
+# crashing in libqcocoa (fault-log stack 2026-12-15): Qt 6.11.0 native
+# popup windows are incompatible with macOS 27.2.1 (qutebrowser #9061;
+# fixed upstream in Qt 6.12, no release ships it yet). Sheets' cell editor
+# triggers autofill popup updates on focus/typing, so disable Chromium's
+# Autofill feature entirely via qt.args (merged into --disable-features).
+c.qt.args = [
+    "enable-features=AutofillDisableFilling",
+    "disable-features=Autofill,AutofillServerCommunication",
+]
+# Undo in Google editors (verified live 2026-12-15): qutebrowser's
+# googledocs JS quirk spoofs navigator.userAgent in the page world to
+# Linux/Firefox 88, which puts Docs into non-Mac mode (Ctrl+Z only)
+# while Sheets still expects Cmd+Z -- no single remap satisfies both.
+# Skipping the quirk makes Docs see the real Mac UA and accept Cmd+Z
+# like Sheets. Tradeoff: the quirk exists for QTBUG-69652 (dead keys
+# in Docs); re-enable it (remove this line) if accented/dead-key
+# typing in Docs regresses. Takes effect on next Docs/Sheets load.
+c.content.site_specific_quirks.skip = ["ua-googledocs"]
 
 # Search engines
 c.url.searchengines = {
@@ -57,6 +105,35 @@ c.completion.scrollbar.width = 5
 c.completion.open_categories = ["history"]
 
 c.fonts.hints = "10pt monospace"
+
+# Map every generic web font family to SpaceMono Nerd Font Mono. This applies at first
+# paint and also covers generic fonts used in canvas / shadow DOM, which the
+# greasemonkey injector cannot reach. Sites naming a concrete/web font are
+# handled by greasemonkey/monospace-injector.js instead.
+for _family in ["standard", "serif", "sans_serif", "fixed", "cursive", "fantasy"]:
+    setattr(c.fonts.web.family, _family, "SpaceMono Nerd Font Mono")
+# No per-site exemptions elsewhere (including Google Docs), except slides:
+# inside Google Slides / slides.com decks the author-chosen fonts must
+# survive, and the generic mapping above would override generic families
+# there even though greasemonkey/monospace-injector.js no longer forces the
+# slide canvas. Reset generic families to the qutebrowser default ("") on
+# those URLs only; the surrounding editor/presentation chrome still gets
+# SpaceMono from the injector's blanket rule.
+for _pattern in (
+    "*://docs.google.com/presentation/*",
+    "*://slides.google.com/*",
+    "*://slides.com/*",
+):
+    for _family in ["standard", "serif", "sans_serif", "fixed", "cursive", "fantasy"]:
+        config.set(f"fonts.web.family.{_family}", "", _pattern)
+
+# SpaceMono Nerd Font Mono runs large/wide for its nominal size (advance is
+# ~0.67em vs JetBrains Mono's 0.6em), so shrink the web defaults to match the
+# previous visual size. Note: this only affects em/rem-sized text; sites
+# specifying absolute px sizes keep them (just rendered in SpaceMono).
+c.fonts.web.size.default = 14
+c.fonts.web.size.default_fixed = 11
+
 c.hints.selectors["all"] = ["*"]
 c.hints.selectors["src"] = ["[src]"]
 
@@ -78,6 +155,7 @@ c.statusbar.widgets = [
 ]
 
 c.colors.statusbar.normal.bg = "#000000"
+c.colors.statusbar.normal.fg = "#ffffff"
 c.colors.statusbar.insert.bg = "#d20f39"
 c.colors.statusbar.caret.bg = "#babbf1"
 c.colors.statusbar.command.bg = "#ffffff"
@@ -137,115 +215,61 @@ c.colors.tabs.pinned.even.fg = "#ffffff"
 # ==============================
 
 # Hint text color
-c.colors.hints.fg = "#ffffff"  # white text
+c.colors.hints.fg = "#000000"  # black text
 
-# Gradient background (top: white, bottom: black)
+# Gradient background (top: near-white, bottom: white)
 c.colors.hints.bg = (
-    "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FBFBFB, stop:1 #000000)"
+    "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FBFBFB, stop:1 #ffffff)"
 )
 
 # Highlight matched characters
-c.colors.hints.match.fg = "#ffffff"
+c.colors.hints.match.fg = "#000000"
 
 c.hints.border = "1px solid #888888"  # 1px solid gray border around each hint
 
 # ==============================
 # Keybindings (lowercase)
 # ==============================
-# ==============================
-# Korean → Latin mapping (normal mode)
-# ==============================
-korean_aliases = {
-    "ㅂ": "q",
-    "ㅈ": "w",
-    "ㄷ": "e",
-    "ㄱ": "r",
-    "ㅅ": "t",
-    "ㅛ": "y",
-    "ㅕ": "u",
-    "ㅑ": "i",
-    "ㅐ": "o",
-    "ㅔ": "p",
-    "ㅁ": "a",
-    "ㄴ": "s",
-    "ㅇ": "d",
-    "ㄹ": "f",
-    "ㅎ": "g",
-    "ㅗ": "h",
-    "ㅓ": "j",
-    "ㅏ": "k",
-    "ㅣ": "l",
-    "ㅋ": "z",
-    "ㅌ": "x",
-    "ㅊ": "c",
-    "ㅍ": "v",
-    "ㅠ": "b",
-    "ㅜ": "n",
-    "ㅡ": "m",
-}
 
-
-def bilingual(key, command):
-    config.bind(key, command, mode="normal")
-    for kr, en in korean_aliases.items():
-        if en == key:
-            config.bind(kr, command, mode="normal")
-
-
-# ==============================
-# Keybindings (lowercase)
-# ==============================
-bilingual("q", "tab-prev")
-bilingual("w", "spawn --userscript tab-protection close")
-bilingual("e", "tab-next")
-bilingual("r", "reload")
-bilingual("t", "cmd-set-text -s :open -t -r")
-bilingual("y", "yank")
-bilingual("u", "undo")
-bilingual("i", "hint inputs -f ;; cmd-later 10 mode-enter insert")
-bilingual("o", "cmd-set-text -s :open ")
-bilingual("p", "tab-pin")
-bilingual("a", "tab-move -")
+# Korean IME keystrokes (normal mode): notify instead of acting on them
+for kr_key in "ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ":
+    config.bind(kr_key, "message-info 'Korean detected'")
+config.bind("q", "tab-prev")
+config.bind("w", "spawn --userscript tab-protection close")
+config.bind("e", "tab-next")
+config.bind("r", "reload")
+config.bind("t", "cmd-set-text -s :open -t -r")
+config.bind("y", "yank")
+config.bind("u", "undo")
+config.bind("i", "hint inputs -f ;; cmd-later 10 mode-enter insert")
+config.bind("o", "cmd-set-text -s :open ")
+config.bind("p", "tab-pin")
+config.bind("a", "tab-move -")
+_mpv = shutil.which("mpv") or "/usr/bin/mpv"
 config.bind(
     "s",
-    "hint src spawn --detach /opt/homebrew/bin/mpv --no-border --force-window=immediate --ontop --autofit-larger=100%x100% {hint-url}",
+    f"hint src spawn --detach {_mpv} --no-border --force-window=immediate --ontop --autofit-larger=100%x100% {{hint-url}}",
 )
-# config.bind(
-#     "sq",
-#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400+7+7 --force-window=immediate --ontop {hint-url}",
-# )
-# config.bind(
-#     "se",
-#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400-7+7 --force-window=immediate --ontop {hint-url}",
-# )
-# config.bind(
-#     "sz",
-#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400+7-7 --force-window=immediate --ontop {hint-url}",
-# )
-# config.bind(
-#     "sc",
-#     "hint url spawn --detach open -na /Applications/mpv.app --args --no-border --geometry=1400-7-7 --force-window=immediate --ontop {hint-url}",
-# )
-bilingual("d", "tab-move +")
-bilingual("f", "hint all")
-bilingual("g", "tab-give")
-bilingual("h", "scroll left")
-bilingual("j", "scroll down")
-bilingual("k", "scroll up")
-bilingual("l", "scroll right")
+config.bind("d", "tab-move +")
+config.bind("f", "hint all")
+config.bind("g", "tab-give")
+config.bind("h", "scroll left")
+config.bind("j", "scroll down")
+config.bind("k", "scroll up")
+config.bind("l", "scroll right")
 config.bind(";", "cmd-set-text -s :quickmark-load -t")
 config.bind("'", "cmd-repeat-last")
 config.bind('"', "cmd-set-text -s :help -t")
-bilingual("z", "back -q")
-bilingual("x", "forward -q")
-bilingual("c", "cmd-set-text -s :session-load")
-bilingual("v", "cmd-set-text -s :session-save")
-bilingual(
+config.bind("z", "back -q")
+config.bind("x", "forward -q")
+config.bind("c", "cmd-set-text -s :session-load")
+config.bind("v", "cmd-set-text -s :session-save")
+config.bind(
     "b",
     "config-cycle statusbar.show in-mode always ;; config-cycle tabs.show switching multiple",
 )
-bilingual("n", "jump-mark scroll")
-bilingual("m", "tab-mute")
+config.bind("n", "jump-mark scroll")
+config.bind("m", "tab-mute")
 config.bind(",", "search-prev")
 config.bind(".", "search-next")
 config.bind("/", "cmd-set-text /")
@@ -293,14 +317,22 @@ config.bind("Tl", "cmd-set-text -s :open -t")
 # config.bind("Yt", "yank title")
 config.bind("Y", "history -t")
 config.bind("U", "undo -w")
-config.bind('I', 'spawn --userscript tab-protection toggle')
+config.bind("I", "spawn --userscript tab-protection toggle")
 config.bind("O", "cmd-set-text :open {url:pretty}")
 config.bind("P", "print")
+# S toggles a true inverse of every webpage colour (stylesheets/inverse.css:
+# filter: invert(1) on <html>). Only content.user_stylesheets is touched, so
+# the top/bottom bars (tabs/statusbar colours) and the preferred colour
+# scheme are never changed by S. Single-setting cycle (startup value below
+# is the second cycle value), so it cannot desync. No spaces inside [...]
+# lists: qutebrowser's command splitter would break the values apart.
 config.bind(
     "S",
-    "config-cycle content.user_stylesheets ['stylesheets/dark.css'] ['stylesheets/light.css']",
+    "config-cycle content.user_stylesheets "
+    "['stylesheets/inverse.css','stylesheets/no-radius.css'] "
+    "['stylesheets/no-radius.css']",
 )
-config.set("content.user_stylesheets", [])
+config.set("content.user_stylesheets", ["stylesheets/no-radius.css"])
 config.unbind("D")
 config.bind("Dd", "download")
 config.bind("Do", "download-open")
@@ -328,5 +360,17 @@ config.bind("<Escape>", "mode-leave", mode="passthrough")
 config.unbind("<Shift-Escape>", mode="passthrough")
 
 config.bind("\\", "mode-enter passthrough", mode="normal")
+
+# Undo/redo in Google editors: with the ua-googledocs quirk skipped
+# (above), Docs sees the Mac UA and -- like Sheets -- accepts Cmd+Z.
+# Karabiner remaps both Cmd+Z and Ctrl+Z (and Shift/redo variants) to
+# a single Cmd+Z / Cmd+Shift+Z for qutebrowser (bundle ids
+# org.qutebrowser.qutebrowser(612) / org.python.python), so either
+# physical chord undoes in Docs, Sheets (insert and passthrough),
+# and plain editable pages. Do not remap to Ctrl unless the quirk
+# is re-enabled: with the quirk, Docs is Linux-mode (Ctrl only)
+# while Sheets still wants Cmd, and no single remap satisfies both.
+# (No Z bindings here: fake-key events lack native scan codes which
+# Google editors' undo shortcut matcher rejects. Direct events work.)
 
 config.source("adblock.py")

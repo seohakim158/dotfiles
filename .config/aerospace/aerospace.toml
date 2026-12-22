@@ -1,9 +1,9 @@
 after-login-command = []
-after-startup-command = []
+after-startup-command = ['exec-and-forget ~/.config/borders/browsers-square.sh']
 
 # exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE; ~/.config/aerospace/pip-move.sh"]
 
-exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_workspace_change; ~/.config/aerospace/sticky.sh"]
+exec-on-workspace-change = ["/bin/bash", "-c", "sketchybar --trigger aerospace_workspace_change; ~/.config/aerospace/sticky.sh; ~/.config/borders/browsers-square.sh"]
 
 # on-focus-changed = [
 #     "exec-and-forget bash -c 'sketchybar --trigger front_app_switched INFO=\"$(aerospace list-windows --focused --format \"%{app-name}\" | xargs)\"'"
@@ -63,18 +63,12 @@ outer.right = 7
 # alt-left = "exec-and-forget ~/.config/aerospace/focus-left.sh"
 # alt-right = "exec-and-forget ~/.config/aerospace/focus-right.sh"
 
-# Hyperkey Setups
-ctrl-cmd-alt-shift-h = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
-ctrl-cmd-alt-shift-j = 'focus left'
-ctrl-cmd-alt-shift-k = 'focus right'
-ctrl-cmd-alt-shift-l = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
-
 alt-left = 'focus left'
 alt-right = 'focus right'
 alt-up = 'focus --ignore-floating up'
 alt-down = 'focus --ignore-floating down'
 
-alt-enter = 'exec-and-forget open -na iTerm'
+alt-enter = 'exec-and-forget open -na Ghostty'
 ctrl-alt-enter = 'exec-and-forget open -a Finder'
 alt-shift-enter = 'exec-and-forget open -a qutebrowser'
 alt-slash = 'flatten-workspace-tree'
@@ -93,9 +87,6 @@ ctrl-alt-down = 'join-with down'
 
 ctrl-left = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
 ctrl-right = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
-# ctrl-down = 'exec-and-forget sketchybar --trigger ctrl_down_pressed'
-# ctrl-up = 'exec-and-forget sketchybar --trigger ctrl_up_released'
-
 alt-tab = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around next --stdin'
 alt-shift-tab = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace --wrap-around prev --stdin'
 
@@ -177,38 +168,23 @@ alt-shift-x = 'move-node-to-workspace X --focus-follows-window'
 alt-shift-y = 'move-node-to-workspace Y --focus-follows-window'
 alt-shift-z = 'move-node-to-workspace Z --focus-follows-window'
 
-alt-leftSquareBracket = 'focus dfs-prev'
-alt-rightSquareBracket = 'focus dfs-next'
-ctrl-leftSquareBracket = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | aerospace workspace prev --stdin'
-ctrl-rightSquareBracket = 'exec-and-forget aerospace list-workspaces --monitor focused --empty no | grep -v -E "􀎡" | aerospace workspace next --stdin'
-
 ctrl-alt-q = 'enable off'
 ctrl-alt-e = 'balance-sizes'
 # ctrl-alt-t = toggle sound in thock
-ctrl-alt-y = 'exec-and-forget open -a PiP'
 ctrl-alt-p = 'exec-and-forget ~/.config/aerospace/sticky.sh'
 # ctrl-alt-p = toggle pinned mode in topit
 ctrl-alt-d = 'layout floating tiling'
 ctrl-alt-f = 'fullscreen'
 ctrl-alt-g = 'exec-and-forget ~/.config/aerospace/fullscreen.sh'
-ctrl-alt-b = 'exec-and-forget sketchybar --reload'
+ctrl-alt-r = 'exec-and-forget sketchybar --reload'
+# ctrl-alt-n = toggle bar on off
 alt-shift-slash = 'exec-and-forget aerospace list-windows --workspace "􀎡" --format "%{window-id}" | xargs -I{} aerospace close --quit-if-last-window --window-id {}'
 f6 = "workspace-back-and-forth"
-
-ctrl-cmd-alt-shift-c = 'exec-and-forget lookapp clipboard'
-ctrl-cmd-alt-shift-f = 'exec-and-forget lookapp files'
-ctrl-cmd-alt-shift-t = 'exec-and-forget lookapp todo'
-ctrl-cmd-alt-shift-s = 'exec-and-forget lookapp shell'
 f4 = 'exec-and-forget lookapp ai'
-
 alt-shift-semicolon = 'reload-config'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = com.Ebullioscopic.Atoll'
-run = 'layout floating'
-
-[[on-window-detected]]
-if = 'test %{app-bundle-id} = cc.ffitch.shottr'
 run = 'layout floating'
 
 [[on-window-detected]]
@@ -220,10 +196,6 @@ if = 'test %{app-bundle-id} = com.kakao.KakaoTalkMac'
 run = 'layout floating'
 
 [[on-window-detected]]
-if = 'test %{app-name} = mpv'
-run = 'layout floating'
-
-[[on-window-detected]]
 if = 'test %{window-title} = Settings'
 run = 'layout floating'
 
@@ -232,15 +204,11 @@ if = 'test %{app-bundle-id} = com.sw33tlie.macshot.macshot'
 run = 'layout floating'
 
 [[on-window-detected]]
+if = 'test %{app-name} = mpv'
+run = 'layout floating'
+
+[[on-window-detected]]
 if = 'test %{app-bundle-id} = com.objective-see.lulu.app'
-run = 'layout floating'
-
-[[on-window-detected]]
-if = 'test %{app-bundle-id} = com.supercmd.app'
-run = 'layout floating'
-
-[[on-window-detected]]
-if = 'test %{app-bundle-id} = com.tinycast.app'
 run = 'layout floating'
 
 [[on-window-detected]]
@@ -250,5 +218,13 @@ run = 'move-node-to-workspace S'
 [[on-window-detected]]
 if = 'test %{app-bundle-id} = app.zen-browser.zen'
 run = 'move-node-to-workspace 􀎡'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = org.qutebrowser.qutebrowser'
+run = ['layout tiling', 'exec-and-forget ~/.config/borders/browsers-square.sh']
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = org.qutebrowser.qutebrowser612'
+run = ['layout tiling', 'exec-and-forget ~/.config/borders/browsers-square.sh']
 
 [mode.service.binding]

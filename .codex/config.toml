@@ -1,0 +1,208 @@
+personality = "pragmatic"
+
+notify = ["/Users/davidseohakim/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
+model = "gpt-5.6-terra"
+model_reasoning_effort = "medium"
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = "/Users/davidseohakim/.codex/.tmp/bundled-marketplaces/openai-bundled"
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = "/Users/davidseohakim/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
+[plugins."plan@openai-bundled"]
+enabled = true
+
+[features]
+js_repl = false
+
+[mcp_servers.node_repl]
+args = []
+command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_APP_RUNTIME_CLI_PATH"]
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = "/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node"
+NODE_REPL_TRUSTED_CODE_PATHS = "/Users/davidseohakim/.codex:/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+CODEX_HOME = "/Users/davidseohakim/.codex"
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.1215.61830"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/davidseohakim/.codex/plugins/cache/openai-bundled/browser/26.1215.61830/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+SKY_CUA_SERVICE_PATH = "/Users/davidseohakim/.codex/computer-use/Codex Computer Use.app"
+CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
+
+[mcp_servers.computer-use]
+command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"
+args = ["mcp"]
+cwd = "."
+enabled = false
+
+[desktop]
+conversationDetailMode = "STEPS_PROSE"
+sansFontSize = 14
+codeFontSize = 13
+ambient-suggestions-enabled = true
+appearanceTheme = "system"
+migratedFollowUpQueueToSteer = true
+appshotSoundEnabled = false
+appearanceLightCodeThemeId = "absolutely"
+appearanceDarkCodeThemeId = "gruvbox"
+dock-icon-preference = "app-default"
+
+[desktop.appearanceLightChromeTheme]
+accent = "#cc7d5e"
+accentSource = "custom"
+contrast = 45
+ink = "#2d2d2b"
+opaqueWindows = false
+surface = "#f9f9f7"
+
+[desktop.appearanceLightChromeTheme.fonts]
+code = '"Jetbrains Mono"'
+ui = '"SpaceMono Nerd Font"'
+
+[desktop.appearanceLightChromeTheme.semanticColors]
+diffAdded = "#00c853"
+diffRemoved = "#ff5f38"
+skill = "#924ff7"
+
+[desktop.appearanceDarkChromeTheme]
+accent = "#458588"
+accentSource = "custom"
+contrast = 60
+ink = "#ebdbb2"
+opaqueWindows = false
+surface = "#282828"
+
+[desktop.appearanceDarkChromeTheme.fonts]
+ui = '"SpaceMono Nerd Font Mono"'
+
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded = "#ebdbb2"
+diffRemoved = "#cc241d"
+skill = "#ad7bf9"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-07-20/how-do"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-07-20/slack-plugin-slack-openai-curated-remote"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-07-26/files-mentioned-by-the-user-2026"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-08-23/i-w"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-08-24/i"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-08-27/mark"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-08-30/128-65-64-33-96-97"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-08-30/question-1-a-train-decelerates-uniformly"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-08-31/files-mentioned-by-the-user-codex"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-01/a-production-possibility-curve-shows-labour"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-01/other-than-preparing-for-enrichment-weeks"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-02/files-mentioned-by-the-user-codex"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-02/you-are-a-professional-fencing-video"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-09/i-ac"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-09/however-since-there-are-i-have"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-10/junyoung-kim-12mrh"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-13/look-at-this-this-is-a"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-14/1-a-queue-orders-contains-a"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-14/mark"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-14/hey-chatgpt-i-lost-my-grandmother"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-15/mark-x20"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-15/do-yo-x20"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-17/m"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-17/i-m-x20"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-20/re"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-21/ohchhn-remove-jordantnn-s-profile-picture"]
+trust_level = "trusted"
+
+[projects."/Users/davidseohakim/Documents/Codex/2026-09-28/a"]
+trust_level = "trusted"
+
+[shell_environment_policy.set]
+NODE_REPL_TRUSTED_BROWSER_CLIENT_SHA256S = "9230e2bd8b24b7ac7a0ba6774c64bf0d78ecdabbdd91d0ed627b02a587bae2df"

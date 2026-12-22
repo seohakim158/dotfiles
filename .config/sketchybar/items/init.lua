@@ -1,19 +1,19 @@
 -- Loads every bar item. Order matters: it sets the left-to-right creation order.
 
 -- Left side
-require("items.borders")
-require("items.apple")
+require("items.menu_bar")
 require("items.windows")
 require("items.spaces")
 require("items.front_apps")
 
--- Theme switcher and system stats
-require("items.mac_windows_toggle")
-require("items.geek")
-require("items.cpu")
-require("items.memory")
-require("items.network")
+-- System stats
+-- 'q' items stack right-to-left, so load them in reverse of the visual order
+-- (cpu mem net ssd, left to right).
 require("items.storage")
+require("items.network")
+require("items.memory")
+require("items.cpu")
+require("items.stats")
 
 -- Right side widgets
 require("items.widgets")

@@ -7,7 +7,6 @@ options=(
 	active_color=0xffff5f6d
 	inactive_color=0xff5b8cff
 	order=above
-	blacklist="Kando,SuperCmd"
 )
 
 borders "${options[@]}"

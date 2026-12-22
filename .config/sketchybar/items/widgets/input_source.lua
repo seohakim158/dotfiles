@@ -1,93 +1,69 @@
--- Input source widget (ABC / Korean): click to switch layouts; label slides out briefly on change.
+-- Input source widget: "A" (English) or "한" (Korean), with a trailing
+-- "*" while Karabiner's Arrow Mode is on.
 
 -- == Modules ==
+local constants = require("constants")
 local settings = require("config.settings")
 local ui = require("config.ui")
+local shell = require("util.shell")
 
 -- == Config ==
-local im_select = "/opt/homebrew/bin/im-select"
-local abc_source = "com.apple.keylayout.ABC"
-local korean_source = "com.apple.inputmethod.Korean.2SetKorean"
+local name = constants.items.INPUT_SOURCE
 
 -- == State ==
-local last_icon = nil
-local busy = false
-local initialised = false
-local arrowMode = false
+local korean = false
+local arrow_mode = false
+local shown = nil
 
 -- == Items ==
-local inputSource = sbar.add("item", "input_source", {
+ui.container_gap("widgets.input_source.gap")
+
+local input_source = sbar.add("item", name, {
     position = "right",
-    icon = { string = "A", width = 38, align = "center", color = settings.colors.ipt },
-    label = { string = "ABC", width = 0, color = settings.colors.ipt, padding_left = 0, padding_right = 14 },
-    padding_right = settings.dimens.padding.spacing,
-    background = {
-        drawing = true,
-        border_color = settings.colors.ipt,
-        color = settings.colors.with_alpha(settings.colors.ipt, 0.0),
+    update_freq = constants.refresh.input_source,
+    icon = { drawing = false, padding_left = 0, padding_right = 0 },
+    label = {
+        string = "A",
+        width = "dynamic",
+        padding_left = 0,
+        padding_right = 0,
+        color = settings.colors.white,
     },
+    padding_left = settings.dimens.container.padding,
+    padding_right = settings.dimens.container.padding,
+    background = { drawing = false },
 })
 
+sbar.add("bracket", name .. ".bracket", { input_source.name }, {
+    background = ui.container_style(),
+})
+
+ui.header("widgets.input_source.header", settings.icons.text.headers.input_source, "right")
+
 -- == Actions ==
-local flashLabel = ui.label_flash(inputSource)
-
--- Asks im-select which layout is active (in the background) and updates the widget.
--- announce = slide the label out even when the layout did not change.
-local function updateInputSource(announce)
-    sbar.exec(im_select, function(output)
-        local korean = (output or ""):find("Korean", 1, true) ~= nil
-        local icon = (korean and "한" or "A") .. (arrowMode and "*" or "")
-
-        if icon ~= last_icon then
-            last_icon = icon
-            inputSource:set({
-                icon = { string = icon, y_offset = korean and -2 or 0 },
-                label = { string = korean and "Korean" or "ABC" },
-            })
-            if initialised then flashLabel() end
-        elseif announce then
-            flashLabel()
-        end
-        initialised = true
-    end)
+local function render()
+    local text = (korean and "한" or "A") .. (arrow_mode and "*" or "")
+    if text == shown then return end
+    shown = text
+    input_source:set({ label = { string = text, width = "dynamic" } })
 end
 
-local function onLeftClick()
-    if busy then return end
-    busy = true
-
-    inputSource:set({ background = { color = settings.colors.with_alpha(settings.colors.ipt, 0.2) } })
-
-    sbar.exec(im_select, function(output)
-        local korean = (output or ""):find("Korean", 1, true) ~= nil
-        sbar.exec(im_select .. " " .. (korean and abc_source or korean_source), function()
-            updateInputSource(true)
-            inputSource:set({ background = { color = settings.colors.with_alpha(settings.colors.ipt, 0.0) } })
-            busy = false
-        end)
+local function refresh()
+    sbar.exec("im-select", function(output)
+        local id = shell.trim(output)
+        if id == "" then return end
+        korean = id:lower():find("korean") ~= nil or id:lower():find("hangul") ~= nil
+        render()
     end)
 end
 
 -- == Events ==
-ui.expand_label_on_hover(inputSource)
-
-inputSource:subscribe("mouse.entered", function()
-    if not busy then updateInputSource() end
-end)
-
-inputSource:subscribe("mouse.clicked", function(env)
-    if env.BUTTON ~= "right" then onLeftClick() end
-end)
-
-inputSource:subscribe("arrow_mode_changed", function(env)
-    arrowMode = (env.mode == "1")
-    last_icon = nil
-    updateInputSource()
-end)
-
-inputSource:subscribe({ "front_app_switched", "input_source_update" }, function()
-    if not busy then updateInputSource() end
+input_source:subscribe("routine", refresh)
+input_source:subscribe("system_woke", refresh)
+input_source:subscribe("arrow_mode_changed", function(env)
+    arrow_mode = env.mode == "1"
+    render()
 end)
 
 -- == Init ==
-updateInputSource()
+refresh()

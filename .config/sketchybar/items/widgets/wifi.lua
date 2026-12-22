@@ -6,22 +6,32 @@ local settings = require("config.settings")
 local ui = require("config.ui")
 
 -- == Config ==
-local popupWidth <const> = settings.dimens.graphics.popup.width + 50
+local popupWidth <const> = settings.dimens.graphics.popup.width
 local bracket_name = constants.items.WIFI .. ".bracket"
-local popup_position = "popup." .. bracket_name
+local popup_position -- "popup.<header name>", set once the header exists
 
 -- == Helpers ==
 local function makePopupItem(labelText)
+    local popup = settings.dimens.graphics.popup
     return sbar.add("item", {
         position = popup_position,
-        background = { height = 16 },
         icon = {
             align = "left",
             string = labelText,
-            width = popupWidth / 2,
+            width = popup.row_icon_width,
             font = { size = settings.dimens.text.label },
+            padding_left = 0,
+            padding_right = 0,
         },
-        label = { align = "right", string = "—", width = popupWidth / 2 },
+        label = {
+            align = "left",
+            string = "—",
+            width = popup.width - 2 * popup.row_padding - popup.row_icon_width,
+            padding_left = 0,
+            padding_right = 0,
+        },
+        padding_left = popup.row_padding,
+        padding_right = popup.row_padding,
     })
 end
 
@@ -36,32 +46,40 @@ local function parseSummary(summary)
 end
 
 -- == Items ==
+ui.container_gap("widgets.wifi.gap")
+
 local wifi = sbar.add("item", constants.items.WIFI, {
     position = "right",
-    padding_right = settings.dimens.padding.spacing - 3,
-    icon = { width = 38, align = "center" },
-    label = { padding_right = 12, width = 0 },
-    background = {
-        drawing = true,
-        border_color = settings.colors.wfi,
-    },
+    padding_left = settings.dimens.container.padding,
+    padding_right = settings.dimens.container.padding,
+    icon = { drawing = false, padding_left = 0, padding_right = 0 },
+    label = { padding_left = 0, padding_right = 0, width = "dynamic" },
+    background = { drawing = false },
 })
 
-local wifiBracket = sbar.add("bracket", bracket_name, { wifi.name }, {
-    popup = ui.popup_style(settings.colors.wfi, true),
+sbar.add("bracket", bracket_name, { wifi.name }, {
+    background = ui.container_style(),
 })
+
+-- The popup opens from the header and is left aligned with it.
+local wifiHeader = ui.header("widgets.wifi.header", settings.icons.text.headers.wifi, "right", {
+    popup = ui.popup_style(true),
+})
+popup_position = "popup." .. wifiHeader.name
 
 local ssid = sbar.add("item", {
-    align = "center",
+    align = "left",
     position = popup_position,
-    width = popupWidth,
-    background = { height = 16 },
-    icon = { drawing = false },
+    width = popupWidth - 2 * settings.dimens.graphics.popup.row_padding,
+    padding_left = settings.dimens.graphics.popup.row_padding,
+    padding_right = settings.dimens.graphics.popup.row_padding,
+    icon = { drawing = false, padding_left = 0, padding_right = 0 },
     label = {
         font = { style = settings.fonts.styles.bold, size = settings.dimens.text.label },
-        max_chars = 18,
         string = "Loading…",
-        color = settings.colors.wfi,
+        color = settings.colors.white,
+        padding_left = 0,
+        padding_right = 0,
     },
 })
 
@@ -72,30 +90,21 @@ local mac    = makePopupItem("MAC:")
 local sec    = makePopupItem("Security:")
 
 -- == Actions ==
-local flashLabel = ui.label_flash(wifi)
-
 local function updateWifiDisplay()
-    sbar.exec("/usr/sbin/ipconfig getsummary en0 | awk -F' : ' '/ SSID/ { print $2 }'", function(output)
+    sbar.exec("/usr/sbin/ipconfig getsummary " .. constants.network_interface ..
+        " | awk -F' : ' '/ SSID/ { print $2 }'", function(output)
         local currentSSID = (output or ""):gsub("%s+$", "")
 
         if currentSSID == "" then
             wifi:set({
-                icon = { string = settings.icons.text.wifi.disconnected, color = settings.colors.gra1 },
-                label = { string = "Disconnected", color = settings.colors.gra1, padding_left = 0, width = 0 },
+                label = { string = "Disconnected", color = settings.colors.with_alpha(settings.colors.white, settings.colors.alpha.dim), padding_left = 0, width = "dynamic" },
             })
             return
         end
 
-        local truncatedSSID = (#currentSSID > 10) and (currentSSID:sub(1, 10) .. "…") or currentSSID
-        local isHotspot = currentSSID:find("iPhone") ~= nil
-        local color = isHotspot and settings.colors.gra3 or settings.colors.wfi
-        local icon = isHotspot and settings.icons.text.wifi.hotspot or settings.icons.text.wifi.connected
-
         wifi:set({
-            icon = { string = icon, color = color },
-            label = { string = truncatedSSID, color = color, padding_left = 0, width = ui.startup_label_width() },
+            label = { string = currentSSID, color = settings.colors.white, padding_left = 0, width = "dynamic" },
         })
-        flashLabel()
     end)
 end
 
@@ -104,8 +113,10 @@ local function populatePopup()
     for _, row in ipairs({ ip, router, bssid, mac, sec }) do row:set({ label = "—" }) end
 
     sbar.exec(
-        "ipconfig getifaddr en0; echo '@@'; ipconfig getoption en0 router; echo '@@'; " ..
-        "/usr/sbin/ipconfig getsummary en0; echo '@@'; ifconfig en0 | awk '/ether/ {print $2}'",
+        "ipconfig getifaddr " .. constants.network_interface ..
+        "; echo '@@'; ipconfig getoption " .. constants.network_interface ..
+        " router; echo '@@'; /usr/sbin/ipconfig getsummary " .. constants.network_interface ..
+        "; echo '@@'; ifconfig " .. constants.network_interface .. " | awk '/ether/ {print $2}'",
         function(output)
             local parts = {}
             for part in (output .. "@@\n"):gmatch("(.-)@@\n") do parts[#parts + 1] = part end
@@ -128,8 +139,9 @@ local function populatePopup()
 end
 
 -- == Events ==
-ui.attach_interactions(wifi.name, settings.colors.wfi, {
-    bracket_name = wifiBracket.name,
+ui.attach_interactions(wifi.name, {
+    bracket_name = wifiHeader.name,
+    click_item = wifiHeader.name,
     right_popup = false,
     on_render_popup = populatePopup,
     on_right_click = function()

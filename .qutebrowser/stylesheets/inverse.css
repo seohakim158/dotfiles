@@ -1,0 +1,8 @@
+/* True inverse of every colour on the page (per-channel 255 - value),
+   including images and media. Applied via the S binding, which toggles
+   this stylesheet in content.user_stylesheets. Browser UI (tabs,
+   statusbar) is not affected: user stylesheets only apply to webpages. */
+
+html {
+    filter: invert(1) !important;
+}
