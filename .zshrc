@@ -23,7 +23,7 @@ unset _new_path
 
 # tmux: start before anything slow below (compinit, starship, fzf...) so a
 # new terminal is inside tmux almost instantly. Each new terminal window
-# gets its own session (no -A -s main), so a new Ghostty window is a fresh
+# gets its own session (no -A -s main), so a new iTerm2 window is a fresh
 # tmux session instead of a second client on an existing one.
 # TMUX can be inherited from the launching environment (e.g. a GUI terminal
 # started from inside a tmux pane) pointing at a server that is long gone;

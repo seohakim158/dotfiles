@@ -50,8 +50,8 @@ starship, ghostty, nvim, yazi, opencode, …). A plain `git clone` without
 Things the shell config uses if present (each is guarded, nothing breaks
 without them): tmux, fzf, zoxide, starship, eza, btop, yazi, neovim.
 `zsh-syntax-highlighting` and `zsh-history-substring-search` are found in
-either Homebrew or the distro package locations. On a desktop: Ghostty and
-the SpaceMono Nerd Font.
+either Homebrew or the distro package locations. On a desktop: iTerm2
+(macOS) or Ghostty (Linux), plus the SpaceMono Nerd Font.
 
 Homebrew on Linux is optional: if present in `/home/linuxbrew/.linuxbrew`,
 `.zprofile` picks it up; distro packages work too.

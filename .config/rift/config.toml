@@ -208,7 +208,7 @@ ctl2 = "Ctrl + Alt"
 "mod2 + Z" = { move_window_to_workspace = { workspace = 35, follow = true } }
 
 # Launch apps
-"mod + Enter" = { exec = "/usr/bin/open -na /Applications/Ghostty.app" }
+"mod + Enter" = { exec = "/usr/bin/open -na /Applications/iTerm.app" }
 # New Finder window (same as Finder's Cmd+N)
 "ctl + Enter" = { exec = ["/bin/bash", "-c", "osascript -e 'tell application \"Finder\" to make new Finder window'"] }
 

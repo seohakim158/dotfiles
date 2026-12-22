@@ -59,6 +59,8 @@ case ${PDFVIEW_GRAPHICS:-auto} in
     kitty) graphics=kitty ;;
     symbols) graphics=symbols ;;
     auto)
+        # Only Ghostty supports kitty Unicode placeholders; iTerm2 does not,
+        # so it stays on the chafa fallback.
         if [[ $TERM_PROGRAM == ghostty ]]; then
             graphics=kitty
         fi

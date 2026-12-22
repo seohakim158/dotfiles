@@ -68,7 +68,7 @@ alt-right = 'focus right'
 alt-up = 'focus --ignore-floating up'
 alt-down = 'focus --ignore-floating down'
 
-alt-enter = 'exec-and-forget open -na Ghostty'
+alt-enter = 'exec-and-forget open -na iTerm'
 ctrl-alt-enter = 'exec-and-forget open -a Finder'
 alt-shift-enter = 'exec-and-forget open -a qutebrowser'
 alt-slash = 'flatten-workspace-tree'

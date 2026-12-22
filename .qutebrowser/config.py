@@ -36,17 +36,15 @@ c.history_gap_interval = -1
 c.content.fullscreen.window = True
 _nvim = shutil.which("nvim") or "/usr/bin/nvim"
 if sys.platform == "darwin":
-    c.editor.command = [
-        "/usr/bin/open",
-        "-na", "Ghostty.app",
-        "--args", "-e",
-        _nvim,
-        "{file}",
-    ]
-elif shutil.which("ghostty"):
-    c.editor.command = ["ghostty", "-e", _nvim, "{file}"]
+    # iTerm2 has no `-e` flag; ask it via AppleScript to run the editor.
+    _editor = "tell application \"iTerm2\" to create window with default profile command \"%s '{file}'\"" % _nvim
+    c.editor.command = ["/usr/bin/osascript", "-e", _editor]
 else:
-    c.editor.command = [_nvim, "{file}"]
+    # Linux/other: open the editor in the configured or first available terminal.
+    _term = os.environ.get("TERMINAL") or next(
+        (t for t in ("x-terminal-emulator", "kitty", "alacritty", "gnome-terminal", "konsole")
+         if shutil.which(t)), None)
+    c.editor.command = [_term, "-e", _nvim, "{file}"] if _term else [_nvim, "{file}"]
 c.content.headers.do_not_track = True
 c.content.headers.accept_language = "en-US,en;q=0.9"
 c.content.headers.referer = "same-domain"
