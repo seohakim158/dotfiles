@@ -84,10 +84,9 @@ done
 if (( MACOS )); then
     link "$DOTFILES/.config/look" "$HOME/.look"
     # iTerm2 dynamic profiles live in Application Support, not ~/.config.
-    # The JSON mirrors the Ghostty config (font, palette, cursor, blur...).
     ITERM_DYNAMIC_PROFILES="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
     mkdir -p "$ITERM_DYNAMIC_PROFILES"
-    link "$DOTFILES/.config/iterm2/DynamicProfiles/ghostty.json" "$ITERM_DYNAMIC_PROFILES/ghostty.json"
+    link "$DOTFILES/.config/iterm2/DynamicProfiles/main.json" "$ITERM_DYNAMIC_PROFILES/main.json"
 fi
 
 if (( failures > 0 )); then

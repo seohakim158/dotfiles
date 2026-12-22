@@ -5,8 +5,7 @@
 #   kitty    strips are transmitted once as PNG virtual placements and
 #            drawn with Unicode placeholder cells. Tmux stores those
 #            cells, so the page stays visible in an unfocused pane and
-#            scrolling only rewrites cells. Auto-selected for Ghostty
-#            (supports kitty Unicode placeholders).
+#            scrolling only rewrites cells.
 #            Force with PDFVIEW_GRAPHICS=kitty.
 #   symbols  chafa character-cell fallback for other terminals.
 #            Force with PDFVIEW_GRAPHICS=symbols.
@@ -58,13 +57,7 @@ graphics=symbols
 case ${PDFVIEW_GRAPHICS:-auto} in
     kitty) graphics=kitty ;;
     symbols) graphics=symbols ;;
-    auto)
-        # Only Ghostty supports kitty Unicode placeholders; iTerm2 does not,
-        # so it stays on the chafa fallback.
-        if [[ $TERM_PROGRAM == ghostty ]]; then
-            graphics=kitty
-        fi
-        ;;
+    auto) ;;  # symbols; kitty placeholders are opt-in (PDFVIEW_GRAPHICS=kitty)
 esac
 
 for cmd in pdfinfo pdftoppm magick stty; do
