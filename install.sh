@@ -19,8 +19,9 @@ HOME_FILES=(.zshrc .zprofile .gitconfig .npmrc .qutebrowser)
 
 # macOS-only entries, never linked on Linux.
 # wm-swap.sh drives AeroSpace/Rift; .look is Look.app; spicetify's config has
-# macOS Spotify paths (works on Linux, but needs its own config there).
-MACOS_ONLY_CONFIG=(aerospace borders karabiner linearmouse rift riftborders sketchybar spicetify wm-swap.sh)
+# macOS Spotify paths (works on Linux, but needs its own config there);
+# iterm2 is a macOS app.
+MACOS_ONLY_CONFIG=(aerospace borders karabiner linearmouse rift riftborders sketchybar spicetify wm-swap.sh iterm2)
 
 MACOS=0
 [[ "$(uname -s)" == Darwin ]] && MACOS=1

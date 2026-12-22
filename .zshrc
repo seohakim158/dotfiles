@@ -340,6 +340,12 @@ _starship_blank_between_prompts() {
 }
 add-zsh-hook precmd _starship_blank_between_prompts
 
+# iTerm2 shell integration (macOS app): marks, badges, command status.
+# Sourced late so its precmd runs after Starship has captured $?.
+if [[ $TERM_PROGRAM == iTerm.app && -f "$XDG_CONFIG_HOME/iterm2/.iterm2_shell_integration.zsh" ]]; then
+    source "$XDG_CONFIG_HOME/iterm2/.iterm2_shell_integration.zsh"
+fi
+
 # tmux exit cleanup (auto-start lives at the top of this file)
 TRAPEXIT() {
     # No clients attached: shut the server down (silent no-op if tmux is absent/stopped).
