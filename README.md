@@ -15,15 +15,13 @@ The repo mirrors `$HOME`, so it doubles as the map of what is managed:
 - `.zshrc`, `.zprofile`, `.gitconfig`, `.npmrc`, `.oh-my-zsh`, `.qutebrowser`,
   `wm-swap.sh` → `$HOME`
   (plus `.look` → `.config/look` compat symlink: Look.app reads ~/.look/config)
-- `.codex/config.toml`, `.codex/keybindings.json` → `~/.codex/` (only these two
-  files: the rest of `~/.codex` is runtime state)
 
 Clone to `~/.dotfiles`, then run `./install.sh` (idempotent, safe to re-run).
 Pi itself is installed via `npm install -g @earendil-works/pi-coding-agent`; its agent dir is pointed at `.config/pi/agent` via `PI_CODING_AGENT_DIR` in `.zprofile`.
 To manage a new tool: drop its folder into `.config/` and re-run. If a tool's
 folder is mostly runtime state (sessions, sqlite, logs), put just its config
-files under a matching folder in the repo root and add them to the file list in
-`install.sh` instead (as done for `.codex`).
+files under a matching folder in the repo root and add them to the file list
+in `install.sh` instead.
 
 Not tracked, deliberately:
 

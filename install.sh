@@ -67,14 +67,6 @@ if (( MACOS )); then
     done
 fi
 
-# Individual files inside tool dirs that are mostly runtime state (sessions,
-# sqlite, logs…) and therefore not managed as a whole. Only these files are
-# linked; everything else stays in $HOME untouched.
-for name in config.toml keybindings.json; do
-    mkdir -p "$HOME/.codex"
-    link "$DOTFILES/.codex/$name" "$HOME/.codex/$name"
-done
-
 # Everything in .config/ mirrors into ~/.config/ (dotfiles like .DS_Store
 # skipped by the glob); macOS-only tools are skipped when not on macOS.
 for src in "$DOTFILES"/.config/*; do
