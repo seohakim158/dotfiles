@@ -1,136 +1,36 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "builtin",
-    "height": 15,
-    "width": 10,
+    "type": "small",
     "padding": {
-      "top": 4,
-      "left": 3,
+      "top": 1,
+      "left": 2
     },
+    "color": {
+      "1": "#FF9AA2",
+      "2": "#FFB98A",
+      "3": "#FFF3A0",
+      "4": "#B0F0B8",
+      "5": "#A0E8E8",
+      "6": "#A8C4FF",
+      "7": "#D0A8FF"
+    }
+  },
+  "display": {
+    "separator": "  "
   },
   "modules": [
+    "title",
+    { "type": "os", "keyColor": "#FF9AA2" },
+    { "type": "host", "keyColor": "#FFB98A" },
+    { "type": "kernel", "keyColor": "#FFF3A0" },
+    { "type": "uptime", "keyColor": "#B0F0B8" },
+    { "type": "packages", "keyColor": "#A0E8E8" },
+    { "type": "shell", "keyColor": "#A8C4FF" },
+    { "type": "terminal", "keyColor": "#D0A8FF" },
+    { "type": "cpu", "keyColor": "#FFA0E0" },
+    { "type": "memory", "keyColor": "#FF9AA2" },
     "break",
-
-    {
-      "type": "host",
-      "key": " PC",
-      "keyColor": "green",
-    },
-    {
-      "type": "cpu",
-      "key": "│ ├󰍛 CPU",
-      "keyColor": "green",
-    },
-    {
-      "type": "gpu",
-      "key": "│ ├󰍛 GPU",
-      "keyColor": "green",
-    },
-    {
-      "type": "memory",
-      "key": "│ ├󰍛 MEM",
-      "keyColor": "green",
-    },
-    {
-      "type": "disk",
-      "key": "└ └ DIS",
-      "keyColor": "green",
-    },
-
-    "break",
-
-    {
-      "type": "os",
-      "key": " OS",
-      "keyColor": "yellow",
-    },
-    {
-      "type": "kernel",
-      "key": "│ ├ KRN",
-      "keyColor": "yellow",
-    },
-    {
-      "type": "bios",
-      "key": "│ ├ BIO",
-      "keyColor": "yellow",
-    },
-    {
-      "type": "packages",
-      "key": "│ ├󰏖 PKG",
-      "keyColor": "yellow",
-    },
-    {
-      "type": "shell",
-      "key": "└ └ SHL",
-      "keyColor": "yellow",
-    },
-
-    "break",
-
-    {
-      "type": "wm",
-      "key": " WM",
-      "keyColor": "blue",
-    },
-    {
-      "type": "display",
-      "key": "│ ├ DSP",
-      "keyColor": "blue",
-    },
-    {
-      "type": "monitor",
-      "key": "│ ├󰍹 MON",
-      "keyColor": "blue",
-    },
-    {
-      "type": "wmtheme",
-      "key": "│ ├󰉼 WTM",
-      "keyColor": "blue",
-    },
-    {
-      "type": "terminal",
-      "key": "└ └ TRM",
-      "keyColor": "blue",
-    },
-
-    "break",
-
-    {
-      "type": "custom",
-      "key": " MS",
-      "format": "",
-      "keyColor": "magenta",
-    },
-    {
-      "type": "command",
-      "key": "│ ├ Host Age",
-      "keyColor": "magenta",
-      "text": "start=$(date -j -f \"%Y-%m-%d\" \"2025-04-10\" +%s); now=$(date +%s); d=$(( (now - start) / 86400 )); y=$(( d / 365 )); m=$(( (d % 365) / 30 )); da=$(( d % 30 )); echo \"$y yrs $m mns $da dys\"",
-    },
-    {
-      "type": "command",
-      "key": "│ ├ OS Age",
-      "keyColor": "magenta",
-      "text": "start=$(date -j -f \"%Y-%m-%d\" \"2025-09-15\" +%s); now=$(date +%s); d=$(( (now - start) / 86400 )); y=$(( d / 365 )); m=$(( (d % 365) / 30 )); da=$(( d % 30 )); echo \"$y yrs $m mns $da dys\"",
-    },
-    {
-      "type": "uptime",
-      "key": "│ ├ Uptime",
-      "keyColor": "magenta",
-    },
-    {
-      "type": "datetime",
-      "key": "└ └ DateTime",
-      "keyColor": "magenta",
-    },
-
-    "break",
-
-    {
-      "type": "colors",
-      "paddingLeft": 2,
-      "symbol": "circle",
-    },
-  ],
+    "colors"
+  ]
 }
