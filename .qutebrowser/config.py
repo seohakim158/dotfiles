@@ -36,9 +36,9 @@ c.history_gap_interval = -1
 c.content.fullscreen.window = True
 _nvim = shutil.which("nvim") or "/usr/bin/nvim"
 if sys.platform == "darwin":
-    # iTerm2 has no `-e` flag; ask it via AppleScript to run the editor.
-    _editor = "tell application \"iTerm2\" to create window with default profile command \"%s '{file}'\"" % _nvim
-    c.editor.command = ["/usr/bin/osascript", "-e", _editor]
+    # Alacritty: open the editor in a new window with `-e`.
+    _term = shutil.which("alacritty") or "/Applications/Alacritty.app/Contents/MacOS/alacritty"
+    c.editor.command = [_term, "-e", _nvim, "{file}"]
 else:
     # Linux/other: open the editor in the configured or first available terminal.
     _term = os.environ.get("TERMINAL") or next(

@@ -5,6 +5,7 @@ require("items.menu_bar")
 require("items.windows")
 require("items.spaces")
 require("items.front_apps")
+require("items.modifiers")
 
 -- System stats
 -- 'q' items stack right-to-left, so load them in reverse of the visual order

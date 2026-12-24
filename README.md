@@ -32,21 +32,12 @@ Not tracked, deliberately:
 - Starship lives in a folder via `STARSHIP_CONFIG` (see `.zshrc`), since it
   has no native folder convention
 
-## iTerm2 (macOS)
+## Terminal (macOS)
 
-- `.config/iterm2/DynamicProfiles/main.json` is an iTerm2 dynamic profile:
-  SpaceMono Nerd Font 12, the 16-color palette, cursor/selection colors,
-  block cursor without blink, 50% transparency + blur, 1000-line
-  scrollback, Option key as normal.
-  `install.sh` links it into
-  `~/Library/Application Support/iTerm2/DynamicProfiles/`.
-- `.config/iterm2/apply-defaults.sh` makes that profile the default and
-  enables quit-when-all-windows-close. Quit iTerm2 before running it
-  (iTerm2 rewrites its preferences on exit).
-- The `.itermcolors` files are there for manual import.
-- Not settable from a profile file (do it once in the GUI): the window/tab
-  theme and key bindings. For Cmd+[ / Cmd+] tab switching, bind
-  them in Settings > Keys (iTerm2 uses those for pane navigation by default).
+Alacritty is the terminal on macOS. Its config lives at
+`~/.config/alacritty/alacritty.toml` (SpaceMono Nerd Font 12, the IR_Black
+palette, block cursor without blink, 50% transparency with blur, 1000-line
+scrollback, Option key as normal, borderless window).
 
 ## Linux
 
@@ -59,14 +50,14 @@ cd ~/.dotfiles && ./install.sh
 
 `install.sh` detects the OS. On Linux it skips the macOS-only configs
 (aerospace, borders, karabiner, linearmouse, rift, riftborders, sketchybar,
-spicetify, `wm-swap.sh`, `~/.look`) and links everything else (zsh, tmux,
+spicetify, `~/.look`) and links everything else (zsh, tmux,
 starship, nvim, yazi, opencode, …). A plain `git clone` without
 `--recurse-submodules` also works: `install.sh` initializes the submodules.
 
 Things the shell config uses if present (each is guarded, nothing breaks
 without them): tmux, fzf, zoxide, starship, eza, btop, yazi, neovim.
 `zsh-syntax-highlighting` and `zsh-history-substring-search` are found in
-either Homebrew or the distro package locations. On a desktop: iTerm2
+either Homebrew or the distro package locations. On a desktop: Alacritty
 (macOS) or your terminal of choice (Linux), plus the SpaceMono Nerd Font.
 
 Homebrew on Linux is optional: if present in `/home/linuxbrew/.linuxbrew`,

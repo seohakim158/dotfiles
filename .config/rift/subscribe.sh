@@ -18,12 +18,12 @@ for ev in workspace_changed windows_changed focused_window_changed window_title_
 done
 
 # AeroSpace exec-on-workspace-change was:
-#   sketchybar --trigger aerospace_workspace_change; browsers-square.sh
+#   sketchybar --trigger aerospace_workspace_change
 rift-cli subscribe cli --event workspace_changed --command sh --args -c \
-    --args "sketchybar --trigger aerospace_workspace_change; $RIFT_DIR/browsers-square.sh" >/dev/null 2>&1
+    --args "sketchybar --trigger aerospace_workspace_change" >/dev/null 2>&1
 
 rift-cli subscribe cli --event windows_changed --command sh --args -c \
-    --args "sketchybar --trigger aerospace_workspace_change; $RIFT_DIR/browsers-square.sh" >/dev/null 2>&1
+    --args "sketchybar --trigger aerospace_workspace_change" >/dev/null 2>&1
 
 # AeroSpace on-focus-changed was:
 #   sketchybar --trigger front_app_switched
@@ -42,6 +42,4 @@ for ev in stacks_changed layout_changed; do
         --args "sketchybar --trigger aerospace_workspace_change" >/dev/null 2>&1
 done
 
-# Mirror AeroSpace after-startup-command (borders for browser windows).
-"$RIFT_DIR/browsers-square.sh" >/dev/null 2>&1 || true
 sketchybar --trigger aerospace_workspace_change >/dev/null 2>&1 || true

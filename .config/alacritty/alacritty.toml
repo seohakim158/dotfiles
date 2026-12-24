@@ -1,0 +1,57 @@
+[window]
+decorations = "None"
+# 50% transparency with blur behind the window
+opacity = 0.5
+blur = true
+padding = { x = 10, y = 0 }
+# Option key as normal (no Alt/Meta emulation)
+option_as_alt = "None"
+
+[font]
+size = 12
+
+[font.normal]
+family = "SpaceMono Nerd Font Mono"
+
+[colors]
+# draw bold text in bright ANSI colors
+draw_bold_text_with_bright_colors = true
+
+[colors.primary]
+background = "#000000"
+foreground = "#bbbbbb"
+
+[colors.cursor]
+cursor = "#ffffff"
+text = "#000000"
+
+[colors.selection]
+background = "#363983"
+
+[colors.normal]
+black = "#4f4f4f"
+red = "#ff6c60"
+green = "#a8ff60"
+yellow = "#ffffb6"
+blue = "#96cbfe"
+magenta = "#ff73fd"
+cyan = "#c6c5fe"
+white = "#eeeeee"
+
+[colors.bright]
+black = "#7c7c7c"
+red = "#ffb6b0"
+green = "#ceffac"
+yellow = "#ffffcc"
+blue = "#b5dcff"
+magenta = "#ff9cfe"
+cyan = "#dfdffe"
+white = "#ffffff"
+
+[cursor]
+# block cursor, no blink
+style = { shape = "Block", blinking = "Off" }
+
+[scrolling]
+# 1000 lines of scrollback
+history = 1000

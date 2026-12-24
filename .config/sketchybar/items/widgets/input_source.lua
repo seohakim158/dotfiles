@@ -1,5 +1,4 @@
--- Input source widget: "A" (English) or "한" (Korean), with a trailing
--- "*" while Karabiner's Arrow Mode is on.
+-- Input source widget: "A" (English) or "한" (Korean).
 
 -- == Modules ==
 local constants = require("constants")
@@ -12,7 +11,6 @@ local name = constants.items.INPUT_SOURCE
 
 -- == State ==
 local korean = false
-local arrow_mode = false
 local shown = nil
 
 -- == Items ==
@@ -42,7 +40,7 @@ ui.header("widgets.input_source.header", settings.icons.text.headers.input_sourc
 
 -- == Actions ==
 local function render()
-    local text = (korean and "한" or "A") .. (arrow_mode and "*" or "")
+    local text = korean and "한" or "A"
     if text == shown then return end
     shown = text
     input_source:set({ label = { string = text, width = "dynamic" } })
@@ -60,10 +58,6 @@ end
 -- == Events ==
 input_source:subscribe("routine", refresh)
 input_source:subscribe("system_woke", refresh)
-input_source:subscribe("arrow_mode_changed", function(env)
-    arrow_mode = env.mode == "1"
-    render()
-end)
 
 -- == Init ==
 refresh()

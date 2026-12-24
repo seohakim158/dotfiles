@@ -5,8 +5,6 @@
 
 [mgr]
 cwd             = { fg = "white", bold = true }
-hovered         = { fg = "black", bg = "white" }
-preview_hovered = { fg = "black", bg = "gray" }
 find_keyword    = { fg = "white", bold = true, underline = true }
 find_position   = { fg = "gray" }
 marker_copied   = { fg = "black", bg = "gray" }

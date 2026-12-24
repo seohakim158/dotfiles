@@ -11,7 +11,6 @@ local popupHeight = settings.dimens.graphics.popup.windows_row_height
 local itemHeight = settings.dimens.graphics.popup.windows_row_height
 local hiddenOffset = -popupHeight - 30
 local shownOffset = 10
-local special_workspace = "\u{1003A1}" -- not listed
 
 -- == State ==
 local windowItems = {}
@@ -93,11 +92,9 @@ local function render(animate)
 
     local windows, parts = {}, {}
     for _, w in ipairs(aerospace.state.windows) do
-        if w.workspace ~= special_workspace then
-            local title = w.title ~= "" and w.title or w.app
-            windows[#windows + 1] = { id = w.id, rift_id = w.rift_id, app = w.app, title = title, workspace = w.workspace }
-            parts[#parts + 1] = w.id .. w.workspace .. title
-        end
+        local title = w.title ~= "" and w.title or w.app
+        windows[#windows + 1] = { id = w.id, rift_id = w.rift_id, app = w.app, title = title, workspace = w.workspace }
+        parts[#parts + 1] = w.id .. w.workspace .. title
     end
 
     local signature = table.concat(parts, "\n")

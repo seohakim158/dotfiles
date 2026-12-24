@@ -6,14 +6,11 @@ local ui = require("config.ui")
 local aerospace = require("util.aerospace")
 
 -- == Config ==
-local special_workspace = "\u{1003A1}" -- only drawn while focused
-
 local all_possible_workspaces = {
     "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
     "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
     "U", "V", "W", "X", "Y", "Z",
-    special_workspace,
 }
 
 local box_height = settings.dimens.container.height
@@ -235,7 +232,7 @@ local function render(state)
     for _, ws_name in ipairs(all_possible_workspaces) do
         local is_focused = ws_name == state.workspace
         local has_windows = app_icons[ws_name] ~= nil
-        local draw = is_focused or (has_windows and ws_name ~= special_workspace)
+        local draw = is_focused or has_windows
         local icons = has_windows and table.concat(app_icons[ws_name], " ") or ""
         states[#states + 1] = { ws_name, draw, is_focused, icons }
     end

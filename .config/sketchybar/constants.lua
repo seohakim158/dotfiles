@@ -45,6 +45,9 @@ local custom_events <const> = {
     "ctrl_up_released",
     "menu_bar_shown",
     "popup_escape",
+    "modifier_changed",
+    "caps_down",
+    "caps_up",
 }
 
 return {

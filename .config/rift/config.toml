@@ -1,7 +1,7 @@
 # Rift config (v0.9.3) - https://rift.software
 # Translated from AeroSpace 0.22.2-Beta; the AeroSpace config is kept in
 # ~/.config/aerospace/ for revert. Helper scripts live in ~/.config/rift/.
-# Workspace indices: 0 = "", 1-9 = "1"-"9", 10-35 = "A"-"Z".
+# Workspace indices: 0-8 = "1"-"9", 9-34 = "A"-"Z".
 
 [settings]
 animate = true
@@ -46,10 +46,9 @@ enabled = false
 
 [virtual_workspaces]
 mode = "global"
-default_workspace_count = 36
+default_workspace_count = 35
 workspace_auto_back_and_forth = true
 workspace_names = [
-    "\U001003A1",
     "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
     "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
@@ -66,7 +65,6 @@ app_rules = [
     { app_name = "mpv", floating = true },
     { app_id = "com.objective-see.lulu.app", floating = true },
     { app_id = "com.spotify.client", workspace = "S" },
-    { app_id = "app.zen-browser.zen", workspace = "\U001003A1" },
     { app_id = "org.qutebrowser.qutebrowser", floating = false, manage = true },
     { app_id = "org.qutebrowser.qutebrowser612", floating = false, manage = true },
 ]
@@ -128,87 +126,85 @@ ctl2 = "Ctrl + Alt"
 "mod + Minus" = { resize_window_shrink = "smart" }
 "mod + Equal" = { resize_window_grow = "smart" }
 # Snap to the width limits (scrolling: max/min column width)
-"mod2 + Equal" = { resize_window_by = { amount = 1.0 } }
-"mod2 + Minus" = { resize_window_by = { amount = -1.0 } }
+"ctl2 + Equal" = { resize_window_by = { amount = 1.0 } }
+"ctl2 + Minus" = { resize_window_by = { amount = -1.0 } }
 
 # Switch workspace; sticky-switch.sh carries a sticky window and keeps it focused.
-"mod + 0" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 0" }
-"mod + 1" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 1" }
-"mod + 2" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 2" }
-"mod + 3" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 3" }
-"mod + 4" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 4" }
-"mod + 5" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 5" }
-"mod + 6" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 6" }
-"mod + 7" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 7" }
-"mod + 8" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 8" }
-"mod + 9" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 9" }
-"mod + A" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 10" }
-"mod + B" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 11" }
-"mod + C" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 12" }
-"mod + D" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 13" }
-"mod + E" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 14" }
-"mod + F" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 15" }
-"mod + G" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 16" }
-"mod + H" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 17" }
-"mod + I" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 18" }
-"mod + J" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 19" }
-"mod + K" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 20" }
-"mod + L" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 21" }
-"mod + M" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 22" }
-"mod + N" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 23" }
-"mod + O" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 24" }
-"mod + P" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 25" }
-"mod + Q" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 26" }
-"mod + R" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 27" }
-"mod + S" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 28" }
-"mod + T" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 29" }
-"mod + U" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 30" }
-"mod + V" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 31" }
-"mod + W" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 32" }
-"mod + X" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 33" }
-"mod + Y" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 34" }
-"mod + Z" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 35" }
+"mod + 1" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 0" }
+"mod + 2" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 1" }
+"mod + 3" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 2" }
+"mod + 4" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 3" }
+"mod + 5" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 4" }
+"mod + 6" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 5" }
+"mod + 7" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 6" }
+"mod + 8" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 7" }
+"mod + 9" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 8" }
+"mod + A" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 9" }
+"mod + B" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 10" }
+"mod + C" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 11" }
+"mod + D" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 12" }
+"mod + E" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 13" }
+"mod + F" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 14" }
+"mod + G" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 15" }
+"mod + H" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 16" }
+"mod + I" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 17" }
+"mod + J" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 18" }
+"mod + K" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 19" }
+"mod + L" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 20" }
+"mod + M" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 21" }
+"mod + N" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 22" }
+"mod + O" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 23" }
+"mod + P" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 24" }
+"mod + Q" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 25" }
+"mod + R" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 26" }
+"mod + S" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 27" }
+"mod + T" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 28" }
+"mod + U" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 29" }
+"mod + V" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 30" }
+"mod + W" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 31" }
+"mod + X" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 32" }
+"mod + Y" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 33" }
+"mod + Z" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh 34" }
 
 # Move window to workspace (follow = AeroSpace --focus-follows-window)
-"mod2 + 0" = { move_window_to_workspace = { workspace = 0, follow = true } }
-"mod2 + 1" = { move_window_to_workspace = { workspace = 1, follow = true } }
-"mod2 + 2" = { move_window_to_workspace = { workspace = 2, follow = true } }
-"mod2 + 3" = { move_window_to_workspace = { workspace = 3, follow = true } }
-"mod2 + 4" = { move_window_to_workspace = { workspace = 4, follow = true } }
-"mod2 + 5" = { move_window_to_workspace = { workspace = 5, follow = true } }
-"mod2 + 6" = { move_window_to_workspace = { workspace = 6, follow = true } }
-"mod2 + 7" = { move_window_to_workspace = { workspace = 7, follow = true } }
-"mod2 + 8" = { move_window_to_workspace = { workspace = 8, follow = true } }
-"mod2 + 9" = { move_window_to_workspace = { workspace = 9, follow = true } }
-"mod2 + A" = { move_window_to_workspace = { workspace = 10, follow = true } }
-"mod2 + B" = { move_window_to_workspace = { workspace = 11, follow = true } }
-"mod2 + C" = { move_window_to_workspace = { workspace = 12, follow = true } }
-"mod2 + D" = { move_window_to_workspace = { workspace = 13, follow = true } }
-"mod2 + E" = { move_window_to_workspace = { workspace = 14, follow = true } }
-"mod2 + F" = { move_window_to_workspace = { workspace = 15, follow = true } }
-"mod2 + G" = { move_window_to_workspace = { workspace = 16, follow = true } }
-"mod2 + H" = { move_window_to_workspace = { workspace = 17, follow = true } }
-"mod2 + I" = { move_window_to_workspace = { workspace = 18, follow = true } }
-"mod2 + J" = { move_window_to_workspace = { workspace = 19, follow = true } }
-"mod2 + K" = { move_window_to_workspace = { workspace = 20, follow = true } }
-"mod2 + L" = { move_window_to_workspace = { workspace = 21, follow = true } }
-"mod2 + M" = { move_window_to_workspace = { workspace = 22, follow = true } }
-"mod2 + N" = { move_window_to_workspace = { workspace = 23, follow = true } }
-"mod2 + O" = { move_window_to_workspace = { workspace = 24, follow = true } }
-"mod2 + P" = { move_window_to_workspace = { workspace = 25, follow = true } }
-"mod2 + Q" = { move_window_to_workspace = { workspace = 26, follow = true } }
-"mod2 + R" = { move_window_to_workspace = { workspace = 27, follow = true } }
-"mod2 + S" = { move_window_to_workspace = { workspace = 28, follow = true } }
-"mod2 + T" = { move_window_to_workspace = { workspace = 29, follow = true } }
-"mod2 + U" = { move_window_to_workspace = { workspace = 30, follow = true } }
-"mod2 + V" = { move_window_to_workspace = { workspace = 31, follow = true } }
-"mod2 + W" = { move_window_to_workspace = { workspace = 32, follow = true } }
-"mod2 + X" = { move_window_to_workspace = { workspace = 33, follow = true } }
-"mod2 + Y" = { move_window_to_workspace = { workspace = 34, follow = true } }
-"mod2 + Z" = { move_window_to_workspace = { workspace = 35, follow = true } }
+"mod2 + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"mod2 + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"mod2 + 3" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"mod2 + 4" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"mod2 + 5" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"mod2 + 6" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"mod2 + 7" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"mod2 + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"mod2 + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
+"mod2 + A" = { move_window_to_workspace = { workspace = 9, follow = true } }
+"mod2 + B" = { move_window_to_workspace = { workspace = 10, follow = true } }
+"mod2 + C" = { move_window_to_workspace = { workspace = 11, follow = true } }
+"mod2 + D" = { move_window_to_workspace = { workspace = 12, follow = true } }
+"mod2 + E" = { move_window_to_workspace = { workspace = 13, follow = true } }
+"mod2 + F" = { move_window_to_workspace = { workspace = 14, follow = true } }
+"mod2 + G" = { move_window_to_workspace = { workspace = 15, follow = true } }
+"mod2 + H" = { move_window_to_workspace = { workspace = 16, follow = true } }
+"mod2 + I" = { move_window_to_workspace = { workspace = 17, follow = true } }
+"mod2 + J" = { move_window_to_workspace = { workspace = 18, follow = true } }
+"mod2 + K" = { move_window_to_workspace = { workspace = 19, follow = true } }
+"mod2 + L" = { move_window_to_workspace = { workspace = 20, follow = true } }
+"mod2 + M" = { move_window_to_workspace = { workspace = 21, follow = true } }
+"mod2 + N" = { move_window_to_workspace = { workspace = 22, follow = true } }
+"mod2 + O" = { move_window_to_workspace = { workspace = 23, follow = true } }
+"mod2 + P" = { move_window_to_workspace = { workspace = 24, follow = true } }
+"mod2 + Q" = { move_window_to_workspace = { workspace = 25, follow = true } }
+"mod2 + R" = { move_window_to_workspace = { workspace = 26, follow = true } }
+"mod2 + S" = { move_window_to_workspace = { workspace = 27, follow = true } }
+"mod2 + T" = { move_window_to_workspace = { workspace = 28, follow = true } }
+"mod2 + U" = { move_window_to_workspace = { workspace = 29, follow = true } }
+"mod2 + V" = { move_window_to_workspace = { workspace = 30, follow = true } }
+"mod2 + W" = { move_window_to_workspace = { workspace = 31, follow = true } }
+"mod2 + X" = { move_window_to_workspace = { workspace = 32, follow = true } }
+"mod2 + Y" = { move_window_to_workspace = { workspace = 33, follow = true } }
+"mod2 + Z" = { move_window_to_workspace = { workspace = 34, follow = true } }
 
 # Launch apps
-"mod + Enter" = { exec = "/usr/bin/open -na /Applications/iTerm.app" }
+"mod + Enter" = { exec = "/Users/davidseohakim/.local/bin/alacritty-new-window" }
 # New Finder window (same as Finder's Cmd+N)
 "ctl + Enter" = { exec = ["/bin/bash", "-c", "osascript -e 'tell application \"Finder\" to make new Finder window'"] }
 
@@ -219,7 +215,6 @@ ctl2 = "Ctrl + Alt"
 "ctl2 + F" = "toggle_fullscreen_within_gaps"
 # Reload sketchybar and recover vanished riftborders (forces a full window rescan)
 "ctl2 + R" = { exec = ["/bin/bash", "-c", "sketchybar --reload; /opt/homebrew/bin/riftborders reload"] }
-"mod2 + Slash" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/close-special.sh" }
 "mod2 + Semicolon" = "reload_config"
 "F6" = { exec = "/bin/bash /Users/davidseohakim/.config/rift/sticky-switch.sh last" }
 "F4" = { exec = ["/bin/bash", "-c", "lookapp ai"] }
